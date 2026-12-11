@@ -2,3 +2,4 @@
 library;
 
 export 'src/testing/fake_clock.dart';
+export 'src/testing/fake_settings_repository.dart';

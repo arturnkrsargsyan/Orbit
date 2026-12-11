@@ -1,0 +1,34 @@
+import 'package:injectable/injectable.dart';
+import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
+
+/// Keys in the local `settings` table.
+abstract final class SettingKeys {
+  static const deviceId = 'device_id';
+  static const themePreference = 'theme_preference';
+}
+
+/// Plain key/value access to the local `settings` table.
+@lazySingleton
+class SettingsStore {
+  SettingsStore(this._db);
+
+  final OrbitDatabase _db;
+
+  Future<String?> read(String key) async {
+    final row = await (_db.select(
+      _db.settingsEntries,
+    )..where((s) => s.key.equals(key))).getSingleOrNull();
+    return row?.value;
+  }
+
+  Stream<String?> watch(String key) =>
+      (_db.select(_db.settingsEntries)..where((s) => s.key.equals(key)))
+          .watchSingleOrNull()
+          .map((row) => row?.value);
+
+  Future<void> write(String key, String value) => _db
+      .into(_db.settingsEntries)
+      .insertOnConflictUpdate(
+        SettingsEntriesCompanion.insert(key: key, value: value),
+      );
+}

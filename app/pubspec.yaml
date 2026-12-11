@@ -20,6 +20,8 @@ dependencies:
   material_ui: ^1.13.0
   orbit_core:
     path: ../packages/orbit_core
+  path: ^1.9.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   auto_route_generator: ^10.7.0

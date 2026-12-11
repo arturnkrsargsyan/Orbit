@@ -15,6 +15,7 @@ analyzer:
     - "**/*.gr.dart"
     - "**/*.config.dart"
     - "**/*.module.dart"
+    - "**/test/drift/**/generated/**"
     - app/android/**
     - app/ios/**
     - app/windows/**

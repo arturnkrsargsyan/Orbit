@@ -27,8 +27,8 @@ Requires Flutter 3.50 or newer.
 flutter pub get
 
 # Generate code (also needed after every pull; generated files are not committed)
-cd packages/orbit_core && dart run build_runner build --delete-conflicting-outputs && cd ../..
-cd app && dart run build_runner build --delete-conflicting-outputs
+cd packages/orbit_core && dart run build_runner build && cd ../..
+cd app && dart run build_runner build
 
 flutter run
 ```

@@ -1,0 +1,42 @@
+import 'package:orbit_core/src/domain/settings/appearance.dart';
+import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
+import 'package:orbit_core/src/infrastructure/settings/settings_repository_impl.dart';
+import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late OrbitDatabase db;
+  late SettingsStore store;
+  late SettingsRepositoryImpl repository;
+
+  setUp(() {
+    db = OrbitDatabase.inMemory();
+    store = SettingsStore(db);
+    repository = SettingsRepositoryImpl(store);
+  });
+  tearDown(() => db.close());
+
+  test('theme defaults to system', () async {
+    final theme = await repository.getThemePreference();
+    expect(theme.getRight().toNullable(), ThemePreference.system);
+  });
+
+  test('a saved theme is read back', () async {
+    await repository.setThemePreference(ThemePreference.dark);
+    final theme = await repository.getThemePreference();
+    expect(theme.getRight().toNullable(), ThemePreference.dark);
+  });
+
+  test('an unknown stored value falls back to system', () async {
+    await store.write(SettingKeys.themePreference, 'sepia');
+    final theme = await repository.getThemePreference();
+    expect(theme.getRight().toNullable(), ThemePreference.system);
+  });
+
+  test('watch emits changes', () async {
+    final emitted = repository.watchThemePreference().take(2).toList();
+    await Future<void>.delayed(Duration.zero);
+    await repository.setThemePreference(ThemePreference.light);
+    expect(await emitted, [ThemePreference.system, ThemePreference.light]);
+  });
+}

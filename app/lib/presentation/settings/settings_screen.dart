@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,9 +40,11 @@ class SettingsScreen extends StatelessWidget {
                         ButtonSegment(value: option, label: Text(option.label)),
                     ],
                     selected: {theme},
-                    onSelectionChanged: (selection) => context
-                        .read<AppearanceHolderCubit>()
-                        .setTheme(selection.single),
+                    onSelectionChanged: (selection) => unawaited(
+                      context.read<AppearanceHolderCubit>().setTheme(
+                        selection.single,
+                      ),
+                    ),
                   ),
                 ),
           ),

@@ -7,7 +7,8 @@ import 'package:orbit_core/orbit_core.dart';
   initializerName: r'$initGetIt',
   preferRelativeImports: false,
   asExtension: false,
-  externalPackageModulesBefore: [ExternalModule(OrbitCorePackageModule)],
+  // After: the core module needs the database this app registers first.
+  externalPackageModulesAfter: [ExternalModule(OrbitCorePackageModule)],
 )
 Future<void> configureDependencies() async {
   await $initGetIt(GetIt.instance);

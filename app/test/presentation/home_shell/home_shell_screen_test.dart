@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
 import '../../helpers/pump_orbit_app.dart';
@@ -63,7 +64,8 @@ void main() {
   testWidgets('Settings opens from Today and switches to dark mode', (
     tester,
   ) async {
-    await pumpOrbitApp(tester);
+    final settings = FakeSettingsRepository();
+    await pumpOrbitApp(tester, settings: settings);
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
@@ -73,6 +75,17 @@ void main() {
     await tester.pumpAndSettle();
 
     final context = tester.element(find.text('Settings'));
+    expect(Theme.of(context).brightness, Brightness.dark);
+    expect(settings.savedTheme, ThemePreference.dark);
+  });
+
+  testWidgets('starts with the saved theme', (tester) async {
+    await pumpOrbitApp(
+      tester,
+      settings: FakeSettingsRepository(theme: ThemePreference.dark),
+    );
+
+    final context = tester.element(find.text('Today').first);
     expect(Theme.of(context).brightness, Brightness.dark);
   });
 

@@ -11,6 +11,7 @@ import 'package:orbit_core/testing.dart';
 Future<void> pumpOrbitApp(
   WidgetTester tester, {
   FakeClock? clock,
+  FakeSettingsRepository? settings,
   Size size = const Size(400, 800),
 }) async {
   final getIt = GetIt.instance;
@@ -18,7 +19,13 @@ Future<void> pumpOrbitApp(
   getIt
     ..registerSingleton<Clock>(clock ?? FakeClock())
     ..registerSingleton<AppRouter>(AppRouter())
-    ..registerLazySingleton<AppearanceHolderCubit>(AppearanceHolderCubit.new);
+    ..registerSingleton<ISettingsRepository>(
+      settings ?? FakeSettingsRepository(),
+    )
+    ..registerLazySingleton<AppearanceHolderCubit>(
+      () => AppearanceHolderCubit(getIt<ISettingsRepository>()),
+    );
+  await getIt<AppearanceHolderCubit>().load();
 
   tester.view
     ..physicalSize = size

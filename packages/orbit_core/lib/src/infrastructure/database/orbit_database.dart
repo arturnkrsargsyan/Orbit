@@ -1,0 +1,73 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:orbit_core/src/domain/interactions/interaction_type.dart';
+import 'package:orbit_core/src/domain/tags/tag_kind.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/interactions.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/links.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/mood_entries.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/people.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/relations.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/settings_entries.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/sync_metadata.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/tags.dart';
+
+part 'orbit_database.g.dart';
+
+/// Orbit's local SQLite database (plain, not encrypted; vault: D003).
+@DriftDatabase(
+  tables: [
+    People,
+    Tags,
+    PersonTags,
+    Interactions,
+    InteractionParticipants,
+    InteractionTags,
+    MoodEntries,
+    MoodTags,
+    Relations,
+    SettingsEntries,
+  ],
+)
+class OrbitDatabase extends _$OrbitDatabase {
+  OrbitDatabase(super.executor);
+
+  /// Opens (or creates) the database file, running queries on a background
+  /// isolate.
+  factory OrbitDatabase.open(File file) =>
+      OrbitDatabase(NativeDatabase.createInBackground(file));
+
+  /// A fresh database in memory, for tests.
+  factory OrbitDatabase.inMemory() => OrbitDatabase(NativeDatabase.memory());
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      // Temporary tables in memory: mobile temp folders are not reliable.
+      await customStatement('PRAGMA temp_store = MEMORY');
+    },
+  );
+
+  /// Every table that syncs (has the [SyncMetadata] columns).
+  Iterable<TableInfo<Table, Object?>> get syncedTables => [
+    for (final table in allTables)
+      if (table is SyncMetadata) table,
+  ];
+
+  /// The newest HLC stored in any synced table, as text; `null` when empty.
+  /// Seeds this device's [HlcClock] at start-up.
+  Future<String?> latestHlc() async {
+    final perTable = syncedTables
+        .map((t) => 'SELECT MAX(hlc) AS hlc FROM "${t.actualTableName}"')
+        .join(' UNION ALL ');
+    final row = await customSelect('SELECT MAX(hlc) AS hlc FROM ($perTable)')
+        .getSingle();
+    return row.readNullable<String>('hlc');
+  }
+}
