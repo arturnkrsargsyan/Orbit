@@ -1,0 +1,90 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/core/router/app_router.gr.dart';
+import 'package:orbit/presentation/core/ui/layout/breakpoints.dart';
+
+/// The four main tabs: bottom navigation on phones, a side rail on wide
+/// screens (vault: D011 Navigation).
+@RoutePage()
+class HomeShellScreen extends StatelessWidget {
+  const HomeShellScreen({super.key});
+
+  static const _tabs = [
+    _Tab('Today', Icons.wb_sunny_outlined, Icons.wb_sunny),
+    _Tab('People', Icons.people_outline, Icons.people),
+    _Tab('Insights', Icons.insights_outlined, Icons.insights),
+    _Tab('Map', Icons.bubble_chart_outlined, Icons.bubble_chart),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return AutoTabsRouter(
+      routes: const [TodayRoute(), PeopleRoute(), InsightsRoute(), MapRoute()],
+      transitionBuilder: (context, child, animation) =>
+          FadeTransition(opacity: animation, child: child),
+      builder: (context, child) {
+        final tabsRouter = AutoTabsRouter.of(context);
+        final isWide =
+            MediaQuery.sizeOf(context).width >= OrbitBreakpoints.navigationRail;
+
+        if (isWide) {
+          return Scaffold(
+            body: Row(
+              children: [
+                SafeArea(
+                  right: false,
+                  child: NavigationRail(
+                    selectedIndex: tabsRouter.activeIndex,
+                    onDestinationSelected: tabsRouter.setActiveIndex,
+                    groupAlignment: -0.9,
+                    destinations: [
+                      for (final tab in _tabs)
+                        NavigationRailDestination(
+                          icon: Icon(tab.icon),
+                          selectedIcon: Icon(tab.selectedIcon),
+                          label: Text(tab.label),
+                        ),
+                    ],
+                  ),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: child),
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          body: child,
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: Theme.of(context).dividerTheme.color!),
+              ),
+            ),
+            child: NavigationBar(
+              selectedIndex: tabsRouter.activeIndex,
+              onDestinationSelected: tabsRouter.setActiveIndex,
+              destinations: [
+                for (final tab in _tabs)
+                  NavigationDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon),
+                    label: tab.label,
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Tab {
+  const _Tab(this.label, this.icon, this.selectedIcon);
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+}

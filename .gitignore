@@ -1,0 +1,20 @@
+# Dart / Flutter
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.DS_Store
+
+# Generated code: run build_runner after pulling (see README)
+*.g.dart
+*.freezed.dart
+*.gr.dart
+*.config.dart
+*.module.dart
+
+# Real personal data must never be committed (vault: D019 Public GitHub repo)
+*.orbit
+orbit-export/
+obsidian-export/

@@ -1,0 +1,43 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
+import 'package:orbit/di/locator.dart';
+import 'package:orbit/presentation/app/app_global_providers.dart';
+import 'package:orbit/presentation/core/extensions/theme_preference_x.dart';
+import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit_core/orbit_core.dart';
+
+class OrbitApp extends StatefulWidget {
+  const OrbitApp({super.key});
+
+  @override
+  State<OrbitApp> createState() => _OrbitAppState();
+}
+
+class _OrbitAppState extends State<OrbitApp> {
+  // Created once, so changing the theme never resets navigation.
+  late final RouterConfig<UrlState> _routerConfig = Locator.appRouter.config();
+
+  @override
+  Widget build(BuildContext context) {
+    return AppGlobalProviders(
+      child:
+          BlocSelector<
+            AppearanceHolderCubit,
+            AppearanceHolderState,
+            ThemePreference
+          >(
+            selector: (state) => state.theme,
+            builder: (context, theme) => MaterialApp.router(
+              title: 'Orbit',
+              debugShowCheckedModeBanner: false,
+              theme: OrbitTheme.light(),
+              darkTheme: OrbitTheme.dark(),
+              themeMode: theme.themeMode,
+              routerConfig: _routerConfig,
+            ),
+          ),
+    );
+  }
+}

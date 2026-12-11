@@ -1,0 +1,207 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/core/theme/orbit_colors.dart';
+import 'package:orbit/presentation/core/theme/orbit_palette.dart';
+import 'package:orbit/presentation/core/theme/orbit_palettes.dart';
+import 'package:orbit/presentation/core/theme/orbit_radii.dart';
+import 'package:orbit/presentation/core/theme/orbit_spacing.dart';
+import 'package:orbit/presentation/core/theme/orbit_typography.dart';
+
+/// Builds the app's light and dark [ThemeData] from a palette.
+abstract final class OrbitTheme {
+  static ThemeData light([OrbitPalette palette = OrbitPalettes.calmTeal]) =>
+      build(palette, Brightness.light);
+
+  static ThemeData dark([OrbitPalette palette = OrbitPalettes.calmTeal]) =>
+      build(palette, Brightness.dark);
+
+  static ThemeData build(OrbitPalette palette, Brightness brightness) {
+    final c = palette.scheme(brightness);
+    final isLight = brightness == Brightness.light;
+
+    final colorScheme = ColorScheme(
+      brightness: brightness,
+      primary: c.accent,
+      onPrimary: c.onAccent,
+      primaryContainer: c.accentSoft,
+      onPrimaryContainer: c.textPrimary,
+      secondary: c.accent,
+      onSecondary: c.onAccent,
+      secondaryContainer: c.accentSoft,
+      onSecondaryContainer: c.textPrimary,
+      tertiary: c.accent,
+      onTertiary: c.onAccent,
+      error: c.error,
+      onError: isLight ? Colors.white : const Color(0xFF601410),
+      surface: c.surface,
+      onSurface: c.textPrimary,
+      onSurfaceVariant: c.textSecondary,
+      surfaceDim: c.background,
+      surfaceBright: c.surface,
+      surfaceContainerLowest: c.surface,
+      surfaceContainerLow: c.surface,
+      surfaceContainer: c.surface,
+      surfaceContainerHigh: c.surfaceMuted,
+      surfaceContainerHighest: c.surfaceMuted,
+      outline: c.border,
+      outlineVariant: c.border,
+      shadow: Colors.black,
+      scrim: Colors.black,
+      inverseSurface: c.textPrimary,
+      onInverseSurface: c.background,
+      inversePrimary: c.accentSoft,
+      surfaceTint: Colors.transparent,
+    );
+
+    final textTheme = OrbitTypography.textTheme.apply(
+      fontFamily: OrbitTypography.fontFamily,
+      bodyColor: c.textPrimary,
+      displayColor: c.textPrimary,
+    );
+
+    const buttonShape = RoundedRectangleBorder(borderRadius: OrbitRadii.mdAll);
+    const buttonSize = Size(64, 48);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: OrbitSpacing.xl);
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: colorScheme,
+      fontFamily: OrbitTypography.fontFamily,
+      textTheme: textTheme,
+      scaffoldBackgroundColor: c.background,
+      canvasColor: c.background,
+      splashFactory: InkSparkle.splashFactory,
+      visualDensity: VisualDensity.standard,
+      extensions: [OrbitColors.from(palette, brightness)],
+      appBarTheme: AppBarThemeData(
+        backgroundColor: c.background,
+        foregroundColor: c.textPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        centerTitle: false,
+        titleTextStyle: textTheme.titleLarge,
+      ),
+      cardTheme: CardThemeData(
+        color: c.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: OrbitRadii.lgAll,
+          side: BorderSide(color: c.border),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
+      listTileTheme: ListTileThemeData(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: OrbitSpacing.screen,
+        ),
+        iconColor: c.textSecondary,
+        titleTextStyle: textTheme.bodyLarge,
+        subtitleTextStyle: textTheme.bodyMedium?.copyWith(
+          color: c.textSecondary,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: buttonShape,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: buttonShape,
+          foregroundColor: c.textPrimary,
+          side: BorderSide(color: c.border),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          shape: buttonShape,
+          foregroundColor: c.accent,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: c.surface,
+          foregroundColor: c.textSecondary,
+          selectedBackgroundColor: c.accentSoft,
+          selectedForegroundColor: c.textPrimary,
+          side: BorderSide(color: c.border),
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: c.surfaceMuted,
+        hintStyle: textTheme.bodyLarge?.copyWith(color: c.textSecondary),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: OrbitSpacing.lg,
+          vertical: OrbitSpacing.md,
+        ),
+        border: const OutlineInputBorder(
+          borderRadius: OrbitRadii.mdAll,
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: OrbitRadii.mdAll,
+          borderSide: BorderSide(color: c.accent, width: 1.5),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: c.accentSoft,
+        indicatorShape: const StadiumBorder(),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected)
+                ? c.textPrimary
+                : c.textSecondary,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => textTheme.labelMedium?.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? c.textPrimary
+                : c.textSecondary,
+          ),
+        ),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: c.surface,
+        elevation: 0,
+        indicatorColor: c.accentSoft,
+        indicatorShape: const StadiumBorder(),
+        labelType: NavigationRailLabelType.all,
+        selectedIconTheme: IconThemeData(color: c.textPrimary),
+        unselectedIconTheme: IconThemeData(color: c.textSecondary),
+        selectedLabelTextStyle: textTheme.labelMedium?.copyWith(
+          color: c.textPrimary,
+        ),
+        unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(
+          color: c.textSecondary,
+        ),
+      ),
+      iconTheme: IconThemeData(color: c.textSecondary, size: 24),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: c.textPrimary,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: c.background),
+        shape: const RoundedRectangleBorder(borderRadius: OrbitRadii.mdAll),
+      ),
+    );
+  }
+}
