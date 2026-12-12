@@ -9,27 +9,50 @@ extension DatabaseWatch on OrbitDatabase {
   /// Runs [load] now and again after every committed change to [tables].
   ///
   /// Repositories build entities from several tables (a person and their
-  /// tags), so they watch all of them and reload the whole result.
+  /// tags), so they watch all of them and reload the whole result. Changes
+  /// that arrive during a load cause one more load, not one per change.
+  ///
+  /// Built on a [StreamController] rather than `async*`: cancelling an
+  /// `async*` stream parked in `await for` never completes, which leaked the
+  /// table listener every time a screen stopped watching.
   Stream<Result<T>> watchLoad<T>(
     Set<ResultSetImplementation<dynamic, dynamic>> tables,
     String what,
     Future<T> Function() load,
-  ) async* {
-    // Listen before the first load, so a change during it is not missed.
-    final changes = StreamController<void>();
-    final subscription = tableUpdates(TableUpdateQuery.onAllTables(tables))
-        .listen(changes.add);
-    try {
-      yield await guard(what, load);
-      await for (final _ in changes.stream) {
-        yield await guard(what, load);
+  ) {
+    late final StreamController<Result<T>> controller;
+    StreamSubscription<Set<TableUpdate>>? updates;
+    var loading = false;
+    var dirty = false;
+
+    Future<void> reload() async {
+      if (loading) {
+        dirty = true;
+        return;
       }
-    } finally {
-      await subscription.cancel();
-      // Not awaited: if the stream was cancelled before [changes] got a
-      // listener, its close future never completes.
-      unawaited(changes.close());
+      loading = true;
+      do {
+        dirty = false;
+        final result = await guard(what, load);
+        if (controller.isClosed) return;
+        controller.add(result);
+      } while (dirty);
+      loading = false;
     }
+
+    controller = StreamController<Result<T>>(
+      onListen: () {
+        // Listen before the first load, so a change during it is not missed.
+        updates = tableUpdates(TableUpdateQuery.onAllTables(tables))
+            .listen((_) => unawaited(reload()));
+        unawaited(reload());
+      },
+      onCancel: () async {
+        await updates?.cancel();
+        await controller.close();
+      },
+    );
+    return controller.stream;
   }
 
   /// Which of [ids] exist in [table] and are not deleted.
