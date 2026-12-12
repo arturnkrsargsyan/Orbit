@@ -11,6 +11,10 @@ abstract interface class IMoodRepository {
 
   Stream<Result<MoodEntry>> watch(String id);
 
+  /// Whether any mood was ever logged (and not deleted). Today uses it to
+  /// greet a first-time user.
+  Stream<Result<bool>> watchHasAny();
+
   FutureResult<MoodEntry> create(MoodInput input);
 
   FutureResult<MoodEntry> update(String id, MoodInput input);

@@ -31,6 +31,40 @@ void main() {
     expect(created.moment, at(11, 9));
   });
 
+  test('cancelling a watch completes (no leaked listener)', () async {
+    final subscription = h.moods
+        .watchDays(LocalDate(2026, 12, 11), LocalDate(2026, 12, 11))
+        .listen((_) {});
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    await subscription.cancel().timeout(const Duration(seconds: 2));
+  });
+
+  test(
+    'a burst of changes during a load still ends on the latest data',
+    () async {
+      final day = LocalDate(2026, 12, 11);
+      final seen = <int>[];
+      final subscription = h.moods
+          .watchDays(day, day)
+          .listen((result) => seen.add(result.orThrow().length));
+      addTearDown(subscription.cancel);
+      for (var hour = 8; hour < 13; hour++) {
+        await h.moods.create(mood(5, at(11, hour)));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(seen.first, 0);
+      expect(seen.last, 5);
+    },
+  );
+
+  test('watchHasAny follows creating and deleting', () async {
+    expect(await h.moods.watchHasAny().firstValue(), isFalse);
+    final created = (await h.moods.create(mood(6, at(11, 9)))).orThrow();
+    expect(await h.moods.watchHasAny().firstValue(), isTrue);
+    (await h.moods.delete(created.id)).orThrow();
+    expect(await h.moods.watchHasAny().firstValue(), isFalse);
+  });
+
   test('days are chosen by each entry’s own offset', () async {
     // 01:00 on 12 Dec in Manila is 17:00 UTC on 11 Dec.
     await h.moods.create(mood(3, at(12, 1, offsetHours: 8)));

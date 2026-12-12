@@ -57,6 +57,17 @@ class MoodRepositoryImpl implements IMoodRepository {
       _db.watchLoad(_tables, 'load the mood', () => _load(id));
 
   @override
+  Stream<Result<bool>> watchHasAny() =>
+      _db.watchLoad({_db.moodEntries}, 'check for moods', () async {
+        final any =
+            await (_db.select(_db.moodEntries)
+                  ..where((e) => e.deletedAt.isNull())
+                  ..limit(1))
+                .getSingleOrNull();
+        return any != null;
+      });
+
+  @override
   FutureResult<MoodEntry> create(MoodInput input) => guard(
     'save the mood',
     () => _db.transaction(() async {
