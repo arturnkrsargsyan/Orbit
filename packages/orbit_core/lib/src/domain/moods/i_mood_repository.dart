@@ -1,0 +1,19 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:orbit_core/src/domain/core/result.dart';
+import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
+import 'package:orbit_core/src/domain/moods/mood_entry.dart';
+import 'package:orbit_core/src/domain/moods/mood_input.dart';
+
+abstract interface class IMoodRepository {
+  /// Entries whose own local day is within [from]..[to] (both included),
+  /// oldest first. Includes moods logged with interactions.
+  Stream<Result<List<MoodEntry>>> watchDays(LocalDate from, LocalDate to);
+
+  Stream<Result<MoodEntry>> watch(String id);
+
+  FutureResult<MoodEntry> create(MoodInput input);
+
+  FutureResult<MoodEntry> update(String id, MoodInput input);
+
+  FutureResult<Unit> delete(String id);
+}

@@ -22,6 +22,14 @@ void main() {
     expect(getIt<ISettingsRepository>(), isNotNull);
   });
 
+  test('registers every repository', () {
+    expect(getIt<ITagRepository>(), isNotNull);
+    expect(getIt<IPersonRepository>(), isNotNull);
+    expect(getIt<IMoodRepository>(), isNotNull);
+    expect(getIt<IInteractionRepository>(), isNotNull);
+    expect(getIt<IRelationRepository>(), isNotNull);
+  });
+
   test('device identity is ready and stamps every change', () {
     final device = getIt<DeviceIdentity>();
     final stamp = getIt<RecordStamper>().forInsert();

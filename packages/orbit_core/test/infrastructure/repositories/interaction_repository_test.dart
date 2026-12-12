@@ -1,0 +1,173 @@
+import 'package:orbit_core/orbit_core.dart';
+import 'package:test/test.dart';
+
+import 'harness.dart';
+
+void main() {
+  late Harness h;
+  late Person anna;
+  late Person ben;
+
+  setUp(() async {
+    h = Harness();
+    anna = await h.person('Anna');
+    ben = await h.person('Ben');
+  });
+  tearDown(() => h.close());
+
+  LocalMoment at(int day, int hour) => LocalMoment.fromLocal(
+    DateTime(2026, 12, day, hour),
+    const Duration(hours: 4),
+  );
+
+  test('saves everything together, including the mood after', () async {
+    final work = await h.tag(TagKind.interaction, 'work');
+    final defensive = await h.tag(TagKind.mistake, 'got defensive');
+    final calm = await h.tag(TagKind.mood, 'calm');
+
+    final saved = (await h.interactions.create(
+      InteractionInput(
+        moment: at(11, 18),
+        participantIds: {anna.id, ben.id},
+        type: InteractionType.call,
+        rating: Score(6),
+        wentWell: 'Listened',
+        doDifferently: 'Ask more questions',
+        tagIds: {work.id, defensive.id},
+        moodAfter: MoodAfterInput(score: Score(7), tagIds: {calm.id}),
+      ),
+    )).orThrow();
+
+    expect(saved.participantIds, {anna.id, ben.id});
+    expect(saved.interactionTags.single.label, 'work');
+    expect(saved.mistakeTags.single.label, 'got defensive');
+    expect(saved.moodAfter!.score, Score(7));
+    expect(saved.moodAfter!.moment, at(11, 18));
+
+    final moods = await h.moods
+        .watchDays(LocalDate(2026, 12, 11), LocalDate(2026, 12, 11))
+        .firstValue();
+    expect(
+      moods.single.interactionId,
+      saved.id,
+      reason: 'also on the timeline',
+    );
+  });
+
+  test('only "who" is required', () async {
+    final saved = (await h.interactions.create(
+      InteractionInput(moment: at(11, 9), participantIds: {anna.id}),
+    )).orThrow();
+    expect(saved.type, InteractionType.inPerson);
+    expect(saved.rating, isNull);
+
+    final empty = await h.interactions.create(
+      InteractionInput(moment: at(11, 9), participantIds: const {}),
+    );
+    expect(empty.failure(), isA<ValidationFailure>());
+  });
+
+  test('all or nothing: a bad mood tag saves nothing', () async {
+    final friend = await h.tag(TagKind.role, 'friend');
+    final result = await h.interactions.create(
+      InteractionInput(
+        moment: at(11, 9),
+        participantIds: {anna.id},
+        moodAfter: MoodAfterInput(score: Score(5), tagIds: {friend.id}),
+      ),
+    );
+    expect(result.failure(), isA<ValidationFailure>());
+    expect(await h.db.select(h.db.interactions).get(), isEmpty);
+    expect(await h.db.select(h.db.moodEntries).get(), isEmpty);
+  });
+
+  test('removing the mood after in an edit keeps the mood', () async {
+    final saved = (await h.interactions.create(
+      InteractionInput(
+        moment: at(11, 9),
+        participantIds: {anna.id},
+        moodAfter: MoodAfterInput(score: Score(4)),
+      ),
+    )).orThrow();
+    final moodId = saved.moodAfter!.id;
+
+    final edited = (await h.interactions.update(
+      saved.id,
+      InteractionInput(moment: at(11, 9), participantIds: {anna.id, ben.id}),
+    )).orThrow();
+    expect(edited.moodAfter, isNull);
+    expect(edited.participantIds, {anna.id, ben.id});
+    final mood = await h.moods.watch(moodId).firstValue();
+    expect(mood.interactionId, isNull);
+  });
+
+  test('editing the mood after updates the same mood', () async {
+    final saved = (await h.interactions.create(
+      InteractionInput(
+        moment: at(11, 9),
+        participantIds: {anna.id},
+        moodAfter: MoodAfterInput(score: Score(4)),
+      ),
+    )).orThrow();
+    final edited = (await h.interactions.update(
+      saved.id,
+      InteractionInput(
+        moment: at(11, 10),
+        participantIds: {anna.id},
+        moodAfter: MoodAfterInput(score: Score(8)),
+      ),
+    )).orThrow();
+    expect(edited.moodAfter!.id, saved.moodAfter!.id);
+    expect(edited.moodAfter!.score, Score(8));
+    expect(edited.moodAfter!.moment, at(11, 10));
+  });
+
+  test('delete keeps the mood after, unlinked', () async {
+    final saved = (await h.interactions.create(
+      InteractionInput(
+        moment: at(11, 9),
+        participantIds: {anna.id},
+        moodAfter: MoodAfterInput(score: Score(4)),
+      ),
+    )).orThrow();
+
+    (await h.interactions.delete(saved.id)).orThrow();
+
+    expect(
+      (await h.interactions.watch(saved.id).first).failure(),
+      isA<NotFoundFailure>(),
+    );
+    final mood = await h.moods.watch(saved.moodAfter!.id).firstValue();
+    expect(mood.interactionId, isNull);
+  });
+
+  test('per person, newest first; last contact per person', () async {
+    await h.interactions.create(
+      InteractionInput(moment: at(1, 9), participantIds: {anna.id, ben.id}),
+    );
+    final latest = LocalMoment.fromLocal(
+      DateTime(2026, 12, 10, 20),
+      const Duration(hours: 8),
+    );
+    await h.interactions.create(
+      InteractionInput(moment: latest, participantIds: {anna.id}),
+    );
+
+    final forAnna = await h.interactions.watchForPerson(anna.id).firstValue();
+    expect(forAnna.map((i) => i.moment.date.day), [10, 1]);
+
+    final last = await h.interactions.watchLastContacts().firstValue();
+    expect(last[anna.id], latest, reason: 'with its own offset');
+    expect(last[ben.id], at(1, 9));
+    expect(last, hasLength(2));
+  });
+
+  test('archived people can still take part', () async {
+    (await h.people.archive(ben.id)).orThrow();
+    final saved = await h.interactions.create(
+      InteractionInput(moment: at(11, 9), participantIds: {ben.id}),
+    );
+    expect(saved.isRight(), isTrue);
+    expect((await h.people.watch(ben.id).firstValue()).isArchived, isTrue);
+  });
+}

@@ -1,0 +1,60 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:orbit_core/orbit_core.dart';
+import 'package:orbit_core/src/infrastructure/core/uuid_id_generator.dart';
+import 'package:orbit_core/src/infrastructure/database/record_stamper.dart';
+import 'package:orbit_core/src/infrastructure/interactions/interaction_repository_impl.dart';
+import 'package:orbit_core/src/infrastructure/moods/mood_repository_impl.dart';
+import 'package:orbit_core/src/infrastructure/people/person_repository_impl.dart';
+import 'package:orbit_core/src/infrastructure/relations/relation_repository_impl.dart';
+import 'package:orbit_core/src/infrastructure/tags/tag_repository_impl.dart';
+import 'package:orbit_core/testing.dart';
+
+/// An in-memory database with every repository, on a [FakeClock].
+class Harness {
+  Harness() {
+    clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 11, 12));
+    db = OrbitDatabase.inMemory();
+    const device = DeviceIdentity('test-device');
+    final stamper = RecordStamper(
+      clock,
+      UuidIdGenerator(),
+      HlcClock(clock: clock, node: device.id),
+      device,
+    );
+    tags = TagRepositoryImpl(db, stamper);
+    people = PersonRepositoryImpl(db, stamper, clock);
+    moods = MoodRepositoryImpl(db, stamper);
+    interactions = InteractionRepositoryImpl(db, stamper);
+    relations = RelationRepositoryImpl(db, stamper);
+  }
+
+  late final FakeClock clock;
+  late final OrbitDatabase db;
+  late final TagRepositoryImpl tags;
+  late final PersonRepositoryImpl people;
+  late final MoodRepositoryImpl moods;
+  late final InteractionRepositoryImpl interactions;
+  late final RelationRepositoryImpl relations;
+
+  Future<void> close() => db.close();
+
+  Future<Tag> tag(TagKind kind, String label) async =>
+      (await tags.findOrCreate(kind, label)).orThrow();
+
+  Future<Person> person(String name, {Set<String> tagIds = const {}}) async =>
+      (await people.create(
+        PersonInput(name: name, closeness: Score(5), tagIds: tagIds),
+      )).orThrow();
+}
+
+extension ResultOrThrow<T> on Either<Failure, T> {
+  /// The value, or a test failure with the [Failure].
+  T orThrow() => getOrElse((failure) => throw StateError('$failure'));
+
+  Failure failure() =>
+      getLeft().toNullable() ?? (throw StateError('Was Right'));
+}
+
+extension FirstValue<T> on Stream<Either<Failure, T>> {
+  Future<T> firstValue() async => (await first).orThrow();
+}
