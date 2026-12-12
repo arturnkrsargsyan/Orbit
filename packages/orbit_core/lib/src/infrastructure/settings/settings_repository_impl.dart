@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
+import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/i_settings_repository.dart';
 import 'package:orbit_core/src/infrastructure/core/guard.dart';
@@ -26,6 +27,23 @@ class SettingsRepositoryImpl implements ISettingsRepository {
   FutureResult<Unit> setThemePreference(ThemePreference preference) =>
       guard('save the theme', () async {
         await _store.write(SettingKeys.themePreference, preference.name);
+        return unit;
+      });
+
+  @override
+  FutureResult<PeopleSort> getPeopleSort() => guard(
+    'read the people order',
+    () async =>
+        PeopleSort.values.asNameMap()[await _store.read(
+          SettingKeys.peopleSort,
+        )] ??
+        PeopleSort.name,
+  );
+
+  @override
+  FutureResult<Unit> setPeopleSort(PeopleSort sort) =>
+      guard('save the people order', () async {
+        await _store.write(SettingKeys.peopleSort, sort.name);
         return unit;
       });
 

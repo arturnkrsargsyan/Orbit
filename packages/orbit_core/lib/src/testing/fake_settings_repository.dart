@@ -2,14 +2,21 @@ import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
+import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/i_settings_repository.dart';
 
 /// An in-memory [ISettingsRepository].
 class FakeSettingsRepository implements ISettingsRepository {
-  FakeSettingsRepository({this._theme = ThemePreference.system});
+  FakeSettingsRepository({
+    this._theme = ThemePreference.system,
+    this.peopleSort = PeopleSort.name,
+  });
 
   ThemePreference _theme;
+
+  /// The saved People order.
+  PeopleSort peopleSort;
   final _changes = StreamController<ThemePreference>.broadcast();
 
   /// What was saved last.
@@ -19,15 +26,36 @@ class FakeSettingsRepository implements ISettingsRepository {
   FutureResult<ThemePreference> getThemePreference() async => Right(_theme);
 
   @override
-  Stream<ThemePreference> watchThemePreference() async* {
-    yield _theme;
-    yield* _changes.stream;
+  /// A controller, not `async*`: cancelling must complete.
+  Stream<ThemePreference> watchThemePreference() {
+    late final StreamController<ThemePreference> controller;
+    StreamSubscription<ThemePreference>? changes;
+    controller = StreamController<ThemePreference>(
+      onListen: () {
+        changes = _changes.stream.listen(controller.add);
+        controller.add(_theme);
+      },
+      onCancel: () async {
+        await changes?.cancel();
+        await controller.close();
+      },
+    );
+    return controller.stream;
   }
 
   @override
   FutureResult<Unit> setThemePreference(ThemePreference preference) async {
     _theme = preference;
     _changes.add(preference);
+    return const Right(unit);
+  }
+
+  @override
+  FutureResult<PeopleSort> getPeopleSort() async => Right(peopleSort);
+
+  @override
+  FutureResult<Unit> setPeopleSort(PeopleSort sort) async {
+    peopleSort = sort;
     return const Right(unit);
   }
 

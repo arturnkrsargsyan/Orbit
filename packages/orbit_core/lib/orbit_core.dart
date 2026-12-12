@@ -20,6 +20,7 @@ export 'src/domain/moods/i_mood_repository.dart';
 export 'src/domain/moods/mood_entry.dart';
 export 'src/domain/moods/mood_input.dart';
 export 'src/domain/people/i_person_repository.dart';
+export 'src/domain/people/people_sort.dart';
 export 'src/domain/people/person.dart';
 export 'src/domain/people/person_input.dart';
 export 'src/domain/relations/i_relation_repository.dart';

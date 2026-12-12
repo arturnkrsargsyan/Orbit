@@ -5,6 +5,7 @@ import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 abstract final class SettingKeys {
   static const deviceId = 'device_id';
   static const themePreference = 'theme_preference';
+  static const peopleSort = 'people_sort';
 }
 
 /// Plain key/value access to the local `settings` table.

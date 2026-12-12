@@ -1,3 +1,4 @@
+import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_repository_impl.dart';
@@ -31,6 +32,18 @@ void main() {
     await store.write(SettingKeys.themePreference, 'sepia');
     final theme = await repository.getThemePreference();
     expect(theme.getRight().toNullable(), ThemePreference.system);
+  });
+
+  test('people order defaults to name and is saved', () async {
+    expect(
+      (await repository.getPeopleSort()).getRight().toNullable(),
+      PeopleSort.name,
+    );
+    await repository.setPeopleSort(PeopleSort.lastContact);
+    expect(
+      (await repository.getPeopleSort()).getRight().toNullable(),
+      PeopleSort.lastContact,
+    );
   });
 
   test('watch emits changes', () async {
