@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
+import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
+import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/theme_preference_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
@@ -57,8 +59,54 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.router.push(const ThemePreviewRoute()),
             ),
+            const _SampleMoodsTile(),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Debug only (vault: D018): adds two weeks of made-up moods.
+class _SampleMoodsTile extends StatelessWidget {
+  const _SampleMoodsTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => Locator.sampleDataPerformerCubit,
+      child: BlocConsumer<SampleDataPerformerCubit, SampleDataPerformerState>(
+        listener: (context, state) => state.whenOrNull(
+          success: (added) => ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text('Added $added sample moods')),
+            ),
+        ),
+        builder: (context, state) {
+          final isBusy = state.maybeWhen(
+            inProgress: () => true,
+            orElse: () => false,
+          );
+          return ListTile(
+            leading: const Icon(Icons.auto_awesome_outlined),
+            title: const Text('Add sample moods'),
+            subtitle: const Text(
+              'Two weeks of made-up moods, for trying the screens',
+            ),
+            trailing: isBusy
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : null,
+            onTap: isBusy
+                ? null
+                : () => unawaited(
+                    context.read<SampleDataPerformerCubit>().addSampleMoods(),
+                  ),
+          );
+        },
       ),
     );
   }

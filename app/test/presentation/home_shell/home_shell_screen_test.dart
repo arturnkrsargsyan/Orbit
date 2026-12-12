@@ -17,7 +17,7 @@ void main() {
 
     expect(find.text('Today'), findsWidgets);
     expect(find.text('Friday, 11 December'), findsOneWidget);
-    expect(find.text('Your day starts here'), findsOneWidget);
+    expect(find.text('Welcome to Orbit'), findsOneWidget);
   });
 
   testWidgets('uses the saved offset to pick the local day', (tester) async {

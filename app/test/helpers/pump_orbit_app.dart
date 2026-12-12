@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
+import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
+import 'package:orbit/application/moods/day_moods_watcher/day_moods_watcher_cubit.dart';
+import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
+import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
+import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
 import 'package:orbit/presentation/app/app.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -12,18 +17,44 @@ Future<void> pumpOrbitApp(
   WidgetTester tester, {
   FakeClock? clock,
   FakeSettingsRepository? settings,
+  FakeTagRepository? tags,
+  FakeMoodRepository? moods,
   Size size = const Size(400, 800),
 }) async {
   final getIt = GetIt.instance;
   await getIt.reset();
+  final tagRepository = tags ?? FakeTagRepository();
   getIt
     ..registerSingleton<Clock>(clock ?? FakeClock())
     ..registerSingleton<AppRouter>(AppRouter())
     ..registerSingleton<ISettingsRepository>(
       settings ?? FakeSettingsRepository(),
     )
+    ..registerSingleton<ITagRepository>(tagRepository)
+    ..registerSingleton<IMoodRepository>(
+      moods ?? FakeMoodRepository(tags: tagRepository),
+    )
     ..registerLazySingleton<AppearanceHolderCubit>(
       () => AppearanceHolderCubit(getIt<ISettingsRepository>()),
+    )
+    ..registerFactory<DayMoodsWatcherCubit>(
+      () => DayMoodsWatcherCubit(getIt<IMoodRepository>(), getIt<Clock>()),
+    )
+    ..registerFactory<MoodFormHolderCubit>(
+      () => MoodFormHolderCubit(getIt<ITagRepository>(), getIt<Clock>()),
+    )
+    ..registerFactory<MoodPerformerCubit>(
+      () => MoodPerformerCubit(getIt<IMoodRepository>()),
+    )
+    ..registerFactory<MoodTagsWatcherCubit>(
+      () => MoodTagsWatcherCubit(getIt<ITagRepository>()),
+    )
+    ..registerFactory<SampleDataPerformerCubit>(
+      () => SampleDataPerformerCubit(
+        getIt<IMoodRepository>(),
+        getIt<ITagRepository>(),
+        getIt<Clock>(),
+      ),
     );
   await getIt<AppearanceHolderCubit>().load();
 
@@ -32,6 +63,9 @@ Future<void> pumpOrbitApp(
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
+  // Start from an empty tree, so a second call doesn't reuse the old app
+  // (and the old dependencies inside it).
+  await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(const OrbitApp());
   await tester.pumpAndSettle();
 }

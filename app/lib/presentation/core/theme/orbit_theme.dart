@@ -87,6 +87,8 @@ abstract final class OrbitTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         surfaceTintColor: Colors.transparent,
+        // Hover and tap highlights stay inside the rounded corners.
+        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: OrbitRadii.lgAll,
           side: BorderSide(color: c.border),
@@ -196,6 +198,72 @@ abstract final class OrbitTheme {
         ),
       ),
       iconTheme: IconThemeData(color: c.textSecondary, size: 24),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: c.surface,
+        modalBackgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        modalElevation: 0,
+        showDragHandle: true,
+        dragHandleColor: c.border,
+        dragHandleSize: const Size(36, 4),
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(OrbitRadii.xl),
+          ),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(borderRadius: OrbitRadii.xlAll),
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: c.textSecondary,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: c.surface,
+        selectedColor: c.accentSoft,
+        disabledColor: c.surfaceMuted,
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected) ? c.accent : c.border,
+          ),
+        ),
+        shape: const StadiumBorder(),
+        labelStyle: textTheme.labelLarge?.copyWith(color: c.textPrimary),
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(
+          horizontal: OrbitSpacing.xs,
+          vertical: OrbitSpacing.xs,
+        ),
+        elevation: 0,
+        pressElevation: 0,
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: c.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(borderRadius: OrbitRadii.xlAll),
+        headerBackgroundColor: c.surface,
+        headerForegroundColor: c.textPrimary,
+        dividerColor: c.border,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: c.surface,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(borderRadius: OrbitRadii.xlAll),
+        hourMinuteShape: const RoundedRectangleBorder(
+          borderRadius: OrbitRadii.mdAll,
+        ),
+        dayPeriodShape: const RoundedRectangleBorder(
+          borderRadius: OrbitRadii.mdAll,
+        ),
+        dialBackgroundColor: c.surfaceMuted,
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: c.textPrimary,
