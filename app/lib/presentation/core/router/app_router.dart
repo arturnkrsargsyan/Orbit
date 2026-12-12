@@ -21,6 +21,10 @@ class AppRouter extends RootStackRouter {
         AutoRoute(path: 'map', page: MapRoute.page),
       ],
     ),
+    // Above the tabs, so the bottom bar steps aside for a person's page and
+    // the form.
+    AutoRoute(path: '/people/:personId', page: PersonRoute.page),
+    AutoRoute(path: '/person-form', page: PersonFormRoute.page),
     AutoRoute(path: '/settings', page: SettingsRoute.page),
     AutoRoute(path: '/theme-preview', page: ThemePreviewRoute.page),
   ];

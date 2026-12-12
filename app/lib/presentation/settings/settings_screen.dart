@@ -59,7 +59,18 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.router.push(const ThemePreviewRoute()),
             ),
-            const _SampleMoodsTile(),
+            _SampleDataTile(
+              title: 'Add sample moods',
+              subtitle: 'Two weeks of made-up moods, for trying the screens',
+              icon: Icons.auto_awesome_outlined,
+              add: (cubit) => cubit.addSampleMoods(),
+            ),
+            _SampleDataTile(
+              title: 'Add sample people',
+              subtitle: '15 made-up people with tags, dates and goals',
+              icon: Icons.group_add_outlined,
+              add: (cubit) => cubit.addSamplePeople(),
+            ),
           ],
         ],
       ),
@@ -67,9 +78,19 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Debug only (vault: D018): adds two weeks of made-up moods.
-class _SampleMoodsTile extends StatelessWidget {
-  const _SampleMoodsTile();
+/// Debug only (vault: D018): one button that adds made-up data.
+class _SampleDataTile extends StatelessWidget {
+  const _SampleDataTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.add,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Future<void> Function(SampleDataPerformerCubit cubit) add;
 
   @override
   Widget build(BuildContext context) {
@@ -77,10 +98,10 @@ class _SampleMoodsTile extends StatelessWidget {
       create: (_) => Locator.sampleDataPerformerCubit,
       child: BlocConsumer<SampleDataPerformerCubit, SampleDataPerformerState>(
         listener: (context, state) => state.whenOrNull(
-          success: (added) => ScaffoldMessenger.of(context)
+          success: (count, what) => ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text('Added $added sample moods')),
+              SnackBar(content: Text('Added $count sample $what')),
             ),
         ),
         builder: (context, state) {
@@ -89,11 +110,9 @@ class _SampleMoodsTile extends StatelessWidget {
             orElse: () => false,
           );
           return ListTile(
-            leading: const Icon(Icons.auto_awesome_outlined),
-            title: const Text('Add sample moods'),
-            subtitle: const Text(
-              'Two weeks of made-up moods, for trying the screens',
-            ),
+            leading: Icon(icon),
+            title: Text(title),
+            subtitle: Text(subtitle),
             trailing: isBusy
                 ? const SizedBox.square(
                     dimension: 20,
@@ -102,9 +121,8 @@ class _SampleMoodsTile extends StatelessWidget {
                 : null,
             onTap: isBusy
                 ? null
-                : () => unawaited(
-                    context.read<SampleDataPerformerCubit>().addSampleMoods(),
-                  ),
+                : () =>
+                      unawaited(add(context.read<SampleDataPerformerCubit>())),
           );
         },
       ),

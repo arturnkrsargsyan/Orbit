@@ -19,6 +19,7 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
     required this.onAccent,
     required this.accentSoft,
     required this.moodScale,
+    required this.avatarTones,
   });
 
   factory OrbitColors.from(OrbitPalette palette, Brightness brightness) {
@@ -34,7 +35,27 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
       onAccent: scheme.onAccent,
       accentSoft: scheme.accentSoft,
       moodScale: palette.moodScaleFor(brightness),
+      avatarTones: _avatarTonesFor(brightness),
     );
+  }
+
+  /// Hues spread round the colour wheel, so neighbours in a list rarely
+  /// share a tone.
+  static const List<double> _avatarHues = [12, 38, 95, 160, 195, 225, 265, 320];
+
+  /// Soft, low-saturation tones: pale on light, deep on dark. Kept apart
+  /// from the mood scale, so an avatar's colour never reads as a score.
+  static List<Color> _avatarTonesFor(Brightness brightness) {
+    final isLight = brightness == Brightness.light;
+    return [
+      for (final hue in _avatarHues)
+        HSLColor.fromAHSL(
+          1,
+          hue,
+          isLight ? 0.45 : 0.30,
+          isLight ? 0.85 : 0.32,
+        ).toColor(),
+    ];
   }
 
   final Color background;
@@ -49,6 +70,20 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
 
   /// Index 0 is score 1. Prefer [mood] over indexing this directly.
   final List<Color> moodScale;
+
+  /// Background tones for people's initials; see [avatarTone].
+  final List<Color> avatarTones;
+
+  /// The same tone for the same [name] every time.
+  Color avatarTone(String name) {
+    // A simple hash of our own: String.hashCode may change between Dart
+    // versions, and a person's colour shouldn't.
+    var hash = 0;
+    for (final unit in name.trim().toLowerCase().codeUnits) {
+      hash = (hash * 31 + unit) & 0x7fffffff;
+    }
+    return avatarTones[hash % avatarTones.length];
+  }
 
   /// The colour of a 1–10 [score] (mood, interaction rating or closeness).
   Color mood(int score) {
@@ -71,6 +106,7 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
     Color? onAccent,
     Color? accentSoft,
     List<Color>? moodScale,
+    List<Color>? avatarTones,
   }) => OrbitColors(
     background: background ?? this.background,
     surface: surface ?? this.surface,
@@ -82,6 +118,7 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
     onAccent: onAccent ?? this.onAccent,
     accentSoft: accentSoft ?? this.accentSoft,
     moodScale: moodScale ?? this.moodScale,
+    avatarTones: avatarTones ?? this.avatarTones,
   );
 
   @override
@@ -101,6 +138,10 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
       moodScale: [
         for (var i = 0; i < moodScale.length; i++)
           mix(moodScale[i], other.moodScale[i]),
+      ],
+      avatarTones: [
+        for (var i = 0; i < avatarTones.length; i++)
+          mix(avatarTones[i], other.avatarTones[i]),
       ],
     );
   }

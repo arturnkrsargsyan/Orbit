@@ -8,7 +8,7 @@ import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
-import 'package:orbit/presentation/core/ui/widgets/mood_scale_picker.dart';
+import 'package:orbit/presentation/core/ui/widgets/score_picker.dart';
 import 'package:orbit/presentation/moods/widgets/delete_mood_dialog.dart';
 import 'package:orbit/presentation/moods/widgets/mood_tag_chips.dart';
 import 'package:orbit/presentation/moods/widgets/mood_time_row.dart';
@@ -139,7 +139,7 @@ class _MoodSheetState extends State<_MoodSheet> {
                 ],
               ),
               const SizedBox(height: OrbitSpacing.sm),
-              MoodScalePicker(
+              ScorePicker(
                 selected: form.score,
                 onPicked: context.read<MoodFormHolderCubit>().setScore,
               ),

@@ -15,6 +15,7 @@ void main() {
     final moods = FakeMoodRepository(tags: tags);
     final cubit = SampleDataPerformerCubit(
       moods,
+      FakePersonRepository(tags: tags),
       tags,
       clock,
       random: Random(1),
@@ -24,7 +25,7 @@ void main() {
     await cubit.addSampleMoods();
 
     final added = cubit.state.maybeWhen(
-      success: (count) => count,
+      success: (count, _) => count,
       orElse: () => -1,
     );
     expect(added, moods.entries.length);
@@ -39,5 +40,34 @@ void main() {
       greaterThanOrEqualTo(SampleDataPerformerCubit.days - 1),
     );
     expect(tags.tags.every((t) => t.kind == TagKind.mood), isTrue);
+  });
+
+  test('adds people with tags of person kinds only', () async {
+    final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 6));
+    final tags = FakeTagRepository();
+    final people = FakePersonRepository(tags: tags, clock: clock);
+    final cubit = SampleDataPerformerCubit(
+      FakeMoodRepository(tags: tags),
+      people,
+      tags,
+      clock,
+      random: Random(2),
+    );
+    addTearDown(cubit.close);
+
+    await cubit.addSamplePeople();
+
+    expect(people.people, hasLength(15));
+    expect(
+      cubit.state.maybeWhen(
+        success: (count, what) => '$count $what',
+        orElse: () => '',
+      ),
+      '15 people',
+    );
+    expect(
+      tags.tags.every((t) => PersonInput.allowedTagKinds.contains(t.kind)),
+      isTrue,
+    );
   });
 }

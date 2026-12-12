@@ -7,6 +7,11 @@ import 'package:orbit/application/moods/day_moods_watcher/day_moods_watcher_cubi
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
+import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
+import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
+import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
+import 'package:orbit/application/people/person_tags_watcher/person_tags_watcher_cubit.dart';
+import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
 import 'package:orbit/presentation/app/app.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -19,13 +24,16 @@ Future<void> pumpOrbitApp(
   FakeSettingsRepository? settings,
   FakeTagRepository? tags,
   FakeMoodRepository? moods,
+  FakePersonRepository? people,
+  FakeInteractionRepository? interactions,
   Size size = const Size(400, 800),
 }) async {
   final getIt = GetIt.instance;
   await getIt.reset();
   final tagRepository = tags ?? FakeTagRepository();
+  final testClock = clock ?? FakeClock();
   getIt
-    ..registerSingleton<Clock>(clock ?? FakeClock())
+    ..registerSingleton<Clock>(testClock)
     ..registerSingleton<AppRouter>(AppRouter())
     ..registerSingleton<ISettingsRepository>(
       settings ?? FakeSettingsRepository(),
@@ -33,6 +41,12 @@ Future<void> pumpOrbitApp(
     ..registerSingleton<ITagRepository>(tagRepository)
     ..registerSingleton<IMoodRepository>(
       moods ?? FakeMoodRepository(tags: tagRepository),
+    )
+    ..registerSingleton<IPersonRepository>(
+      people ?? FakePersonRepository(tags: tagRepository, clock: testClock),
+    )
+    ..registerSingleton<IInteractionRepository>(
+      interactions ?? FakeInteractionRepository(),
     )
     ..registerLazySingleton<AppearanceHolderCubit>(
       () => AppearanceHolderCubit(getIt<ISettingsRepository>()),
@@ -49,9 +63,33 @@ Future<void> pumpOrbitApp(
     ..registerFactory<MoodTagsWatcherCubit>(
       () => MoodTagsWatcherCubit(getIt<ITagRepository>()),
     )
+    ..registerFactory<PeopleWatcherCubit>(
+      () => PeopleWatcherCubit(
+        getIt<IPersonRepository>(),
+        getIt<IInteractionRepository>(),
+        getIt<ISettingsRepository>(),
+        getIt<Clock>(),
+      ),
+    )
+    ..registerFactory<PersonWatcherCubit>(
+      () => PersonWatcherCubit(getIt<IPersonRepository>()),
+    )
+    ..registerFactory<PersonFormHolderCubit>(
+      () => PersonFormHolderCubit(
+        getIt<IPersonRepository>(),
+        getIt<ITagRepository>(),
+      ),
+    )
+    ..registerFactory<PersonPerformerCubit>(
+      () => PersonPerformerCubit(getIt<IPersonRepository>()),
+    )
+    ..registerFactory<PersonTagsWatcherCubit>(
+      () => PersonTagsWatcherCubit(getIt<ITagRepository>()),
+    )
     ..registerFactory<SampleDataPerformerCubit>(
       () => SampleDataPerformerCubit(
         getIt<IMoodRepository>(),
+        getIt<IPersonRepository>(),
         getIt<ITagRepository>(),
         getIt<Clock>(),
       ),

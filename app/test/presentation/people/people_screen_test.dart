@@ -1,0 +1,274 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orbit_core/orbit_core.dart';
+import 'package:orbit_core/testing.dart';
+
+import '../../helpers/pump_orbit_app.dart';
+
+void main() {
+  const friend = Tag(id: 'friend', kind: TagKind.role, label: 'friend');
+  const kind = Tag(id: 'kind', kind: TagKind.trait, label: 'kind');
+  // Midday on 12 December 2026.
+  FakeClock clock() => FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 12));
+  final created = DateTime.utc(2026);
+
+  ({FakeTagRepository tags, FakePersonRepository people}) seeded() {
+    final tags = FakeTagRepository(tags: const [friend, kind]);
+    final people = FakePersonRepository(
+      tags: tags,
+      people: [
+        Person(
+          id: 'ani',
+          name: 'Ani Petrosyan',
+          closeness: Score(8),
+          desiredCloseness: Score(9),
+          createdAt: created,
+          tags: const [friend, kind],
+          // In two days: shows the birthday mark.
+          birthday: PartialDate(day: 14, month: 12, year: 1995),
+          metDate: PartialDate(month: 6, year: 2019),
+          contactGoalDays: 14,
+          notes: 'Loves hiking',
+        ),
+        Person(
+          id: 'ben',
+          name: 'Ben Carter',
+          closeness: Score(4),
+          createdAt: created,
+        ),
+      ],
+    );
+    return (tags: tags, people: people);
+  }
+
+  Future<void> openPeople(WidgetTester tester) async {
+    await tester.tap(find.text('People'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('adding the first person opens their page', (tester) async {
+    final people = FakePersonRepository();
+    await pumpOrbitApp(tester, clock: clock(), people: people);
+    await openPeople(tester);
+
+    expect(find.text('No one here yet'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Add person'));
+    await tester.pumpAndSettle();
+    expect(find.text('New person'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Save'))
+          .onPressed,
+      isNull,
+    );
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Maya');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(TextButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(people.people.single.name, 'Maya');
+    expect(people.people.single.closeness, Score(5));
+    expect(find.text('Maya'), findsOneWidget);
+    expect(find.text('Closeness 5 of 10'), findsOneWidget);
+    expect(find.text('Nothing more about Maya yet'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Maya'), findsOneWidget);
+    expect(find.text('No contact yet'), findsOneWidget);
+  });
+
+  testWidgets('rows show last contact and a near birthday; search narrows', (
+    tester,
+  ) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+      interactions: FakeInteractionRepository(
+        lastContacts: {
+          'ben': LocalMoment.fromLocal(
+            DateTime(2026, 12, 9, 18),
+            Duration.zero,
+          ),
+        },
+      ),
+    );
+    await openPeople(tester);
+
+    expect(find.text('3 days ago'), findsOneWidget);
+    expect(find.byIcon(Icons.cake_outlined), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search people'),
+      'car',
+    );
+    await tester.pump();
+    expect(find.text('Ben Carter'), findsOneWidget);
+    expect(find.text('Ani Petrosyan'), findsNothing);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search people'),
+      'zz',
+    );
+    await tester.pump();
+    expect(find.text('No one matches'), findsOneWidget);
+  });
+
+  testWidgets('filters narrow the list and show as removable chips', (
+    tester,
+  ) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+    );
+    await openPeople(tester);
+
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilterChip, 'friend'));
+    await tester.pump();
+    expect(find.text('Show 1 person'), findsOneWidget);
+    await tester.tap(find.text('Show 1 person'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ben Carter'), findsNothing);
+    expect(find.widgetWithText(InputChip, 'friend'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ben Carter'), findsOneWidget);
+  });
+
+  testWidgets('a person page shows what is known, and edits save', (
+    tester,
+  ) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+    );
+    await openPeople(tester);
+
+    await tester.tap(find.text('Ani Petrosyan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Would like to be closer (9)'), findsOneWidget);
+    expect(find.text('Birthday in 2 days'), findsOneWidget);
+    expect(find.text('14 December · turns 31 in 2 days'), findsOneWidget);
+    expect(find.text('June 2019 · known for 7 years'), findsOneWidget);
+    expect(find.text('Every 2 weeks'), findsOneWidget);
+    expect(find.text('Loves hiking'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit person'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Ani P.');
+    await tester.tap(find.widgetWithText(TextButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ani P.'), findsOneWidget);
+    expect(data.people.people.first.name, 'Ani P.');
+  });
+
+  testWidgets('closing the form with edits asks first', (tester) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+    );
+    await openPeople(tester);
+    await tester.tap(find.text('Add person'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sam');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('New person'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('New person'), findsNothing);
+    expect(data.people.people, hasLength(2));
+  });
+
+  testWidgets('archiving can be undone, and archived people are filtered', (
+    tester,
+  ) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+    );
+    await openPeople(tester);
+    await tester.tap(find.text('Ben Carter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ben Carter archived'), findsOneWidget);
+    expect(find.text('Archived. Their history stays.'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(data.people.people.last.isArchived, isFalse);
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Ben Carter'), findsNothing);
+  });
+
+  testWidgets('fits a narrow phone', (tester) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+      size: const Size(320, 640),
+    );
+    await openPeople(tester);
+    expect(find.text('Ani Petrosyan'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show 2 people'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ani Petrosyan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('Staying in touch'),
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    // Overflow anywhere above would have failed the test.
+    expect(find.text('Every 2 weeks'), findsOneWidget);
+  });
+}

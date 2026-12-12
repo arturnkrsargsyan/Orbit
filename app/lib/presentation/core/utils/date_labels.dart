@@ -80,6 +80,38 @@ abstract final class DateLabels {
         : 'UTC$sign$hours:${rest.toString().padLeft(2, '0')}';
   }
 
+  /// Month names, for menus. January first.
+  static List<String> get months => _months;
+
+  /// When you last spoke, roughly: "Today", "3 days ago", "2 weeks ago",
+  /// "5 months ago", "2 years ago", or "No contact yet".
+  static String lastContact(LocalMoment? last, LocalDate today) {
+    if (last == null) return 'No contact yet';
+    final days = last.date.daysUntil(today);
+    if (days <= 0) return 'Today';
+    if (days == 1) return 'Yesterday';
+    if (days < _daysInWeek) return '$days days ago';
+    if (days < _daysInMonth) return _ago(days ~/ _daysInWeek, 'week');
+    if (days < _daysInYear) return _ago(days ~/ _daysInMonth, 'month');
+    return _ago(days ~/ _daysInYear, 'year');
+  }
+
+  /// A date with parts missing: "14 March 1995", "14 March", "June 2019",
+  /// "2019". Empty when nothing is known.
+  static String partialDate(PartialDate date) => [
+    ?date.day,
+    if (date.month case final month?) _months[month - 1],
+    ?date.year,
+  ].join(' ');
+
+  /// Rough lengths for "ago" labels: close enough for "3 weeks ago".
+  static const int _daysInWeek = 7;
+  static const int _daysInMonth = 30;
+  static const int _daysInYear = 365;
+
+  static String _ago(int count, String unit) =>
+      count == 1 ? '1 $unit ago' : '$count ${unit}s ago';
+
   static int _weekday(LocalDate day) =>
       DateTime.utc(day.year, day.month, day.day).weekday;
 }

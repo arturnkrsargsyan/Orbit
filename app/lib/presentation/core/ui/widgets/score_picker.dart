@@ -4,14 +4,28 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// The 1–10 scale as numbered circles in the mood colours, low to high.
+/// Which colours the circles use.
+enum ScorePalette {
+  /// Red to green: mood and interaction ratings.
+  mood,
+
+  /// One accent colour, light to strong: closeness. Red to green stays
+  /// reserved for how things feel, so a low closeness never looks "bad".
+  accent,
+}
+
+/// A 1–10 scale as numbered circles, low to high: mood, rating, closeness.
 ///
 /// One row, or two rows (1–5, 6–10) when a screen is too narrow for ten
 /// comfortable circles. Each circle's tap area is the full slot.
-class MoodScalePicker extends StatelessWidget {
-  const MoodScalePicker({
+class ScorePicker extends StatelessWidget {
+  const ScorePicker({
     required this.onPicked,
     this.selected,
+    this.palette = ScorePalette.mood,
+    this.name = 'Mood',
+    this.lowLabel = 'Low',
+    this.highLabel = 'Great',
     this.showEnds = true,
     super.key,
   });
@@ -20,8 +34,14 @@ class MoodScalePicker extends StatelessWidget {
 
   /// The picked score; the others are dimmed while one is picked.
   final Score? selected;
+  final ScorePalette palette;
 
-  /// "Low" and "Great" under the ends of the scale.
+  /// What the scale measures, read by screen readers: "Mood 7 of 10".
+  final String name;
+
+  /// Words under the two ends of the scale.
+  final String lowLabel;
+  final String highLabel;
   final bool showEnds;
 
   /// The narrowest slot that still fits the smallest circle, its gap and
@@ -42,6 +62,8 @@ class MoodScalePicker extends StatelessWidget {
               Expanded(
                 child: _ScaleSlot(
                   value: value,
+                  palette: palette,
+                  name: name,
                   isSelected: selected?.value == value,
                   isDimmed: selected != null && selected!.value != value,
                   onTap: () => onPicked(Score(value)),
@@ -63,7 +85,7 @@ class MoodScalePicker extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    for (final label in const ['Low', 'Great'])
+                    for (final label in [lowLabel, highLabel])
                       Text(
                         label,
                         style: context.text.labelSmall?.copyWith(
@@ -85,6 +107,8 @@ class MoodScalePicker extends StatelessWidget {
 class _ScaleSlot extends StatefulWidget {
   const _ScaleSlot({
     required this.value,
+    required this.palette,
+    required this.name,
     required this.isSelected,
     required this.isDimmed,
     required this.onTap,
@@ -106,6 +130,8 @@ class _ScaleSlot extends StatefulWidget {
   static const double height = 56;
 
   final int value;
+  final ScorePalette palette;
+  final String name;
   final bool isSelected;
   final bool isDimmed;
   final VoidCallback onTap;
@@ -135,6 +161,14 @@ class _ScaleSlotState extends State<_ScaleSlot> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final value = widget.value;
+    final fill = switch (widget.palette) {
+      ScorePalette.mood => colors.mood(value),
+      ScorePalette.accent => Color.lerp(
+        colors.accentSoft,
+        colors.accent,
+        (value - Score.min) / (Score.max - Score.min),
+      )!,
+    };
     final scale = _pressed
         ? _pressedScale
         : (widget.isSelected ? _selectedScale : 1.0);
@@ -142,7 +176,7 @@ class _ScaleSlotState extends State<_ScaleSlot> {
     return Semantics(
       button: true,
       selected: widget.isSelected,
-      label: 'Mood $value of 10',
+      label: '${widget.name} $value of ${Score.max}',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -174,7 +208,7 @@ class _ScaleSlotState extends State<_ScaleSlot> {
                       height: diameter,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: colors.mood(value),
+                        color: fill,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: widget.isSelected
@@ -187,7 +221,7 @@ class _ScaleSlotState extends State<_ScaleSlot> {
                       child: Text(
                         '$value',
                         style: context.text.labelLarge?.copyWith(
-                          color: colors.onMood(value),
+                          color: ColorContrast.textOn(fill),
                           fontWeight: FontWeight.w600,
                         ),
                       ),

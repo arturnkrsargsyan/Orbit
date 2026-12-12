@@ -4,6 +4,10 @@ part of 'sample_data_performer_cubit.dart';
 sealed class SampleDataPerformerState with _$SampleDataPerformerState {
   const factory SampleDataPerformerState.initial() = _Initial;
   const factory SampleDataPerformerState.inProgress() = _InProgress;
-  const factory SampleDataPerformerState.success({required int moodsAdded}) =
-      _Success;
+
+  /// [count] items were added; [what] names them ("moods", "people").
+  const factory SampleDataPerformerState.success({
+    required int count,
+    required String what,
+  }) = _Success;
 }

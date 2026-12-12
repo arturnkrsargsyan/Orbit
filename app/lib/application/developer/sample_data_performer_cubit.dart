@@ -11,11 +11,12 @@ part 'sample_data_performer_state.dart';
 
 /// Debug only: fills the app with realistic-looking data for trying screens
 /// (vault: D018 Sample data without flavors). Settings shows it only in
-/// debug builds. Later stages add people and interactions.
+/// debug builds. Later stages add interactions.
 @injectable
 class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
   SampleDataPerformerCubit(
     this._moods,
+    this._people,
     this._tags,
     this._clock, {
     @ignoreParam Random? random,
@@ -23,6 +24,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
        super(const SampleDataPerformerState.initial());
 
   final IMoodRepository _moods;
+  final IPersonRepository _people;
   final ITagRepository _tags;
   final Clock _clock;
   final Random _random;
@@ -91,6 +93,104 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
       }
     }
     if (isClosed) return;
-    emit(SampleDataPerformerState.success(moodsAdded: added));
+    emit(SampleDataPerformerState.success(count: added, what: 'moods'));
+  }
+
+  /// Made-up first names: no real people.
+  static const _names = [
+    'Ani Petrosyan',
+    'Ben Carter',
+    'Chloe Martin',
+    'Davit Hakobyan',
+    'Elena Rossi',
+    'Felix Wagner',
+    'Grace Kim',
+    'Hugo Laurent',
+    'Isla Murphy',
+    'Jonas Berg',
+    'Lilit Sargsyan',
+    'Maya Cohen',
+    'Noah Silva',
+    'Olivia Brown',
+    'Sam Taylor',
+  ];
+  static const _personTags = {
+    TagKind.role: ['friend', 'family', 'colleague', 'neighbour', 'mentor'],
+    TagKind.feeling: ['love', 'admire', 'trust', 'grateful', 'wary'],
+    TagKind.trait: ['kind', 'direct', 'curious', 'funny', 'ambitious'],
+    TagKind.habit: ['early riser', 'always late', 'runs daily', 'reads a lot'],
+  };
+  static const _howWeMet = [
+    'At university, same study group',
+    'Through a friend’s birthday party',
+    'Started at the same company',
+    'Neighbours for years',
+  ];
+  static const _contactGoals = [7, 14, 30, 90];
+
+  /// Adds [_names.length] people with tags, dates and goals. A couple of
+  /// birthdays fall in the coming week, to show the birthday mark.
+  Future<void> addSamplePeople() async {
+    if (state is _InProgress) return;
+    emit(const SampleDataPerformerState.inProgress());
+
+    final tagsByKind = <TagKind, List<String>>{};
+    for (final MapEntry(key: kind, value: labels) in _personTags.entries) {
+      for (final label in labels) {
+        (await _tags.findOrCreate(kind, label)).match(
+          (failure) => log('SampleData tag: ${failure.message}'),
+          (tag) => (tagsByKind[kind] ??= []).add(tag.id),
+        );
+      }
+    }
+
+    final today = LocalMoment.now(_clock).date;
+    T pick<T>(List<T> items) => items[_random.nextInt(items.length)];
+    bool chance(int inEvery) => _random.nextInt(inEvery) == 0;
+    var added = 0;
+    for (var i = 0; i < _names.length; i++) {
+      final closeness = 2 + _random.nextInt(9);
+      // The first two have birthdays in the next few days.
+      final birthday = i < 2
+          ? today.addDays(1 + i * 3)
+          : LocalDate(
+              1960 + _random.nextInt(45),
+              1 + _random.nextInt(12),
+              1,
+            ).addDays(_random.nextInt(28));
+      final metYear = today.year - _random.nextInt(25);
+      final input = PersonInput(
+        name: _names[i],
+        closeness: Score(closeness.clamp(Score.min, Score.max)),
+        desiredCloseness: chance(2)
+            ? Score((closeness + _random.nextInt(5) - 2).clamp(1, 10))
+            : null,
+        tagIds: {
+          for (final ids in tagsByKind.values)
+            if (!chance(3)) pick(ids),
+        },
+        birthday: i < 2 || chance(2)
+            ? PartialDate(
+                day: birthday.day,
+                month: birthday.month,
+                year: chance(3) ? null : birthday.year,
+              )
+            : PartialDate.empty,
+        metDate: chance(2)
+            ? PartialDate(
+                month: chance(2) ? 1 + _random.nextInt(12) : null,
+                year: metYear,
+              )
+            : PartialDate.empty,
+        howWeMet: chance(2) ? pick(_howWeMet) : null,
+        contactGoalDays: chance(2) ? pick(_contactGoals) : null,
+      );
+      (await _people.create(input)).match(
+        (failure) => log('SampleData person: ${failure.message}'),
+        (_) => added++,
+      );
+    }
+    if (isClosed) return;
+    emit(SampleDataPerformerState.success(count: added, what: 'people'));
   }
 }
