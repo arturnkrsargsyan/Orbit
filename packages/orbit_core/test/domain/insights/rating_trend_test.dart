@@ -65,13 +65,25 @@ void main() {
     expect(trend.previousAverage(TrendRange.all), isNull);
   });
 
-  test('the line is a running average of up to 3', () {
+  test('points average each day, week or month, like mood over time', () {
     final trend = RatingTrend([
-      rated(4, 3),
+      rated(1, 9),
+      rated(1, 7),
       rated(3, 6),
-      rated(2, 9),
-      rated(1, 6),
+      rated(40, 4),
     ], now: now);
-    expect(trend.smoothed(TrendRange.all), [3, 4.5, 6, 7]);
+    // A month in days: 11 Dec has two ratings.
+    expect(
+      [
+        for (final (date, value) in trend.pointsIn(TrendRange.month))
+          (date, value.average, value.count),
+      ],
+      [(LocalDate(2026, 12, 9), 6.0, 1), (LocalDate(2026, 12, 11), 8.0, 2)],
+    );
+    // A year in months: November and December.
+    expect(
+      [for (final (date, _) in trend.pointsIn(TrendRange.year)) date],
+      [LocalDate(2026, 11, 1), LocalDate(2026, 12, 1)],
+    );
   });
 }

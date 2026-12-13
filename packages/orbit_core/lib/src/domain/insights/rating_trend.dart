@@ -1,4 +1,6 @@
+import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
+import 'package:orbit_core/src/domain/insights/mood_over_time.dart';
 import 'package:orbit_core/src/domain/interactions/interaction.dart';
 
 /// The spans the trend chart can show (Stage 06 answers).
@@ -35,10 +37,6 @@ final class RatingTrend {
   /// The range shown first is the shortest with at least this many
   /// ratings: enough to say "lately" without a single visit deciding it.
   static const int minForDefault = 3;
-
-  /// Each point of the line is the average of this many ratings up to it,
-  /// so one bad day doesn't spike the line (Stage 06 answers).
-  static const int smoothing = 3;
 
   bool get isEmpty => _rated.isEmpty;
 
@@ -81,15 +79,24 @@ final class RatingTrend {
     ]);
   }
 
-  /// The line through [range]: each point the average of up to
-  /// [smoothing] ratings ending at it.
-  List<double> smoothed(TrendRange range) {
-    final ratings = [for (final i in ratedIn(range)) i.rating!.value];
+  /// The chart's points for [range], oldest first, stepped like mood over
+  /// time ([MoodOverTime.stepOf]): each the average rating of its day,
+  /// week or month, so the person page draws the same chart as Insights.
+  List<(LocalDate, MoodAverage)> pointsIn(TrendRange range) {
+    final step = MoodOverTime.stepOf(range);
+    final buckets = <LocalDate, List<int>>{};
+    for (final interaction in ratedIn(range)) {
+      final date = interaction.moment.date;
+      final key = switch (step) {
+        MoodStep.day => date,
+        MoodStep.week => date.startOfWeek,
+        MoodStep.month => LocalDate(date.year, date.month, 1),
+      };
+      (buckets[key] ??= []).add(interaction.rating!.value);
+    }
     return [
-      for (var i = 0; i < ratings.length; i++)
-        _mean(
-          ratings.sublist(i + 1 < smoothing ? 0 : i + 1 - smoothing, i + 1),
-        ),
+      for (final MapEntry(:key, :value) in buckets.entries)
+        (key, MoodAverage(_mean(value), value.length)),
     ];
   }
 
