@@ -32,7 +32,7 @@ class OverviewTab extends StatelessWidget {
         if (plans.funnel.made == 0)
           LockedInsightRow(locked: LockedInsight.followThrough(plans.overall))
         else
-          FollowThroughCard(followThrough: plans, people: people),
+          FollowThroughCard(report: report, people: people),
       ],
     );
   }

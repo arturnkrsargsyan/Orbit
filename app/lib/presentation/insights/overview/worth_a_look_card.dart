@@ -6,6 +6,7 @@ import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/utils/worth_a_look.dart';
 import 'package:orbit/presentation/insights/visuals/segment_bar.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
+import 'package:orbit/presentation/insights/widgets/legend_caption.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit/presentation/plans/widgets/plan_sheet.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -44,9 +45,17 @@ class WorthALookCard extends StatelessWidget {
                   (share: 1, color: InsightColors.bad(colors)),
                 ],
               ),
-              caption:
-                  'usual ~${InsightTexts.span(rhythm.usualGapDays)} · now '
-                  '${InsightTexts.span(rhythm.daysSinceLast)}',
+              caption: [
+                (
+                  text: 'usually ~${InsightTexts.span(rhythm.usualGapDays)}',
+                  color: colors.textSecondary,
+                ),
+                (
+                  text:
+                      '${InsightTexts.span(rhythm.daysSinceLast)} since you met',
+                  color: InsightColors.bad(colors),
+                ),
+              ],
             ),
             WishFading(:final wish) => _wishItem(context, wish),
             MistakeAgain(:final stat) => _MistakeItem(stat: stat),
@@ -71,9 +80,10 @@ class WorthALookCard extends StatelessWidget {
         segments: [(share: f.recent / scale, color: colors.accent)],
         markers: [usual / scale],
       ),
-      caption:
-          '${InsightTexts.count(f.recent, 'time')} in ${f.period} days · '
-          'usually about ${usual.round()}',
+      caption: [
+        (text: 'met ${f.recent}× in ${f.period} days', color: colors.accent),
+        (text: 'usually about ${usual.round()}', color: colors.textPrimary),
+      ],
     );
   }
 }
@@ -94,7 +104,9 @@ class _PersonItem extends StatelessWidget {
   final Color tone;
   final String tag;
   final Widget bar;
-  final String caption;
+
+  /// Coloured like the parts of [bar] it names.
+  final List<LegendPart> caption;
 
   @override
   Widget build(BuildContext context) {
@@ -121,12 +133,7 @@ class _PersonItem extends StatelessWidget {
           ),
           const SizedBox(height: OrbitSpacing.xs),
           bar,
-          Text(
-            caption,
-            style: context.text.bodySmall?.copyWith(
-              color: context.colors.textSecondary,
-            ),
-          ),
+          LegendCaption(parts: caption),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(

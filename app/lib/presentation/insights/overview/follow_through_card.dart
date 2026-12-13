@@ -8,23 +8,53 @@ import 'package:orbit/presentation/insights/visuals/segment_bar.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
 import 'package:orbit/presentation/insights/widgets/kpi_tile.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
+import 'package:orbit/presentation/people/utils/insight_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Plans as a funnel, made → ended → done → logged, with the share that
-/// was done and each person's follow-through as a bar (9e).
-class FollowThroughCard extends StatelessWidget {
+/// was done and each person's follow-through as a bar (9e). The range
+/// chips pick which plans: those made in it.
+///
+/// Stateful only for the range, which belongs to this visit.
+class FollowThroughCard extends StatefulWidget {
   const FollowThroughCard({
-    required this.followThrough,
+    required this.report,
     required this.people,
     super.key,
   });
 
-  final PlanFollowThrough followThrough;
+  final InsightReport report;
   final Map<String, Person> people;
+
+  /// Where the card opens, unless it holds no plans (owner, 9e).
+  static const TrendRange preferredRange = TrendRange.threeMonths;
+
+  @override
+  State<FollowThroughCard> createState() => _FollowThroughCardState();
+}
+
+class _FollowThroughCardState extends State<FollowThroughCard> {
+  TrendRange? _picked;
+
+  /// The picked range; first the preferred one, or all time when nothing
+  /// was made in it.
+  TrendRange get _range =>
+      _picked ??
+      (widget
+                  .report
+                  .followThroughIn[FollowThroughCard.preferredRange]!
+                  .funnel
+                  .made >
+              0
+          ? FollowThroughCard.preferredRange
+          : TrendRange.all);
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final people = widget.people;
+    final range = _range;
+    final followThrough = widget.report.followThroughIn[range]!;
     final funnel = followThrough.funnel;
     final overall = followThrough.overall.value;
     final perPerson = [
@@ -35,25 +65,40 @@ class FollowThroughCard extends StatelessWidget {
 
     return InsightCard(
       title: 'Plans',
-      meta: 'all time',
+      meta: InsightLabels.rangeName(range),
       basis: overall == null
           ? 'Follow-through shows at ${InsightThresholds.planFollowThroughMin} '
                 'ended plans (${followThrough.overall.count} so far)'
           : InsightTexts.basis(overall.ended, noun: 'ended plan'),
       children: [
+        Wrap(
+          spacing: OrbitSpacing.xs,
+          runSpacing: OrbitSpacing.xs,
+          children: [
+            for (final option in PlanFollowThrough.ranges)
+              ChoiceChip(
+                label: Text(InsightLabels.rangeChip(option)),
+                selected: option == range,
+                onSelected: (_) => setState(() => _picked = option),
+              ),
+          ],
+        ),
+        if (funnel.made == 0)
+          Text('No plans made in this time.', style: context.text.bodyMedium),
         if (overall != null)
           KpiTile(
             label: 'Followed through',
             value: InsightTexts.percent(overall.rate),
           ),
-        FunnelChart(
-          steps: [
-            (label: 'Made', count: funnel.made),
-            (label: 'Ended', count: funnel.ended),
-            (label: 'Done', count: funnel.done),
-            (label: 'Logged', count: funnel.logged),
-          ],
-        ),
+        if (funnel.made > 0)
+          FunnelChart(
+            steps: [
+              (label: 'Made', count: funnel.made),
+              (label: 'Ended', count: funnel.ended),
+              (label: 'Done', count: funnel.done),
+              (label: 'Logged', count: funnel.logged),
+            ],
+          ),
         for (final (person, value) in perPerson)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

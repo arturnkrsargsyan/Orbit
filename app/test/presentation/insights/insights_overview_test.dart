@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/insights/visuals/funnel_chart.dart';
 import 'package:orbit/presentation/people/person_screen.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -55,7 +56,11 @@ void main() {
     await scrollToInsight(tester, find.text('Plan something'));
     expect(find.text('Worth a look'), findsOneWidget);
     expect(find.text('drifting'), findsOneWidget);
-    expect(find.text('usual ~10 days · now 7 weeks'), findsOneWidget);
+    // The caption names the bar's parts in their colours.
+    expect(
+      find.text('usually ~10 days  ·  7 weeks since you met'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Plan something'));
     await tester.pumpAndSettle();
     expect(find.text('New plan'), findsOneWidget);
@@ -72,6 +77,24 @@ void main() {
     }
     expect(segmentFits(tester, 'Last 7 days'), isTrue);
     expect(find.text('Interactions'), findsOneWidget);
+  });
+
+  testWidgets('saw most: tied names, or a count opening a list', (
+    tester,
+  ) async {
+    final world = InsightsWorld(
+      people: [testPerson('Ani'), testPerson('Ben'), testPerson('Cleo')],
+    );
+    await world.talk(1, {'ani', 'ben', 'cleo'});
+    await world.talk(2, {'ani', 'ben', 'cleo'});
+    await world.open(tester);
+
+    await tester.tap(find.text('3 people'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saw most'), findsNWidgets(2));
+    await tester.tap(find.text('Ben').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(PersonScreen), findsOneWidget);
   });
 
   testWidgets('a name in the week opens their page', (tester) async {
@@ -93,12 +116,25 @@ void main() {
     await world.plan(PlanStatus.open, {'ani'});
     await world.open(tester);
 
-    await scrollToInsight(tester, find.text('Logged · 0'));
-    expect(find.text('Made · 4'), findsOneWidget);
-    expect(find.text('Ended · 3'), findsOneWidget);
-    expect(find.text('Done · 2'), findsOneWidget);
+    Finder inFunnel(String text) => find.descendant(
+      of: find.byType(FunnelChart),
+      matching: find.text(text),
+    );
+
+    await scrollToInsight(tester, find.text('Logged'));
+    // Made at the start of the year: none in 3 months, so all time first.
+    expect(find.text('All time'), findsOneWidget);
+    expect(inFunnel('4'), findsOneWidget);
+    expect(inFunnel('3'), findsOneWidget);
+    expect(inFunnel('2'), findsOneWidget);
     // Done of ended; and the share followed through overall.
     expect(find.text('67%'), findsNWidgets(2));
     expect(find.text('2/3'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Month'));
+    await tester.pumpAndSettle();
+    expect(find.text('Last month'), findsOneWidget);
+    expect(find.text('No plans made in this time.'), findsOneWidget);
+    expect(find.byType(FunnelChart), findsNothing);
   });
 }

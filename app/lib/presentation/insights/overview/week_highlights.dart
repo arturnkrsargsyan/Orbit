@@ -5,6 +5,7 @@ import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit/presentation/insights/utils/insight_colors.dart';
+import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// The week's standouts as small labelled values instead of sentences:
@@ -27,35 +28,31 @@ class WeekHighlights extends StatelessWidget {
     final colors = context.colors;
     String day(LocalDate date) =>
         DateLabels.weekdays[date.weekday - 1].substring(0, _shortDay);
+    Widget plain(String text, Color dot) => _DotValue(text: text, dot: dot);
     final best = summary.bestDay;
     final worst = summary.worstDay;
-    final most = people[summary.mostSeen];
+    final most = [for (final id in summary.mostSeen) ?people[id]]
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     final mistake = summary.topMistake;
     final items = [
       if (best != null)
         _Highlight(
           label: 'Best day',
-          value: day(best),
-          color: InsightColors.good(colors),
+          value: plain(day(best), InsightColors.good(colors)),
         ),
       if (worst != null)
         _Highlight(
           label: 'Hardest day',
-          value: day(worst),
-          color: InsightColors.bad(colors),
+          value: plain(day(worst), InsightColors.bad(colors)),
         ),
-      if (most != null)
-        _Highlight(
-          label: 'Saw most',
-          value: most.name,
-          color: colors.accent,
-          onTap: () => context.router.push(PersonRoute(personId: most.id)),
-        ),
+      if (most.isNotEmpty) _Highlight(label: 'Saw most', value: _Names(most)),
       if (mistake != null)
         _Highlight(
           label: 'Top mistake',
-          value: mistake.label,
-          color: InsightColors.often(colors, summary.mistakeCount),
+          value: plain(
+            mistake.label,
+            InsightColors.often(colors, summary.mistakeCount),
+          ),
         ),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
@@ -68,55 +65,117 @@ class WeekHighlights extends StatelessWidget {
 }
 
 class _Highlight extends StatelessWidget {
-  const _Highlight({
-    required this.label,
-    required this.value,
-    required this.color,
-    this.onTap,
-  });
+  const _Highlight({required this.label, required this.value});
 
   final String label;
-  final String value;
+  final Widget value;
 
-  /// A dot of meaning beside the value; for a name, the name's colour.
-  final Color color;
-  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: context.text.labelSmall?.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
+        value,
+      ],
+    );
+  }
+}
+
+/// A value with a dot of meaning beside it.
+class _DotValue extends StatelessWidget {
+  const _DotValue({required this.text, required this.dot});
+
+  final String text;
+  final Color dot;
 
   static const double _dot = 8;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: context.text.labelSmall?.copyWith(color: colors.textSecondary),
+        Container(
+          width: _dot,
+          height: _dot,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: dot),
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (onTap == null) ...[
-              Container(
-                width: _dot,
-                height: _dot,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-              ),
-              const SizedBox(width: OrbitSpacing.xs),
-            ],
-            Text(
-              value,
-              style: context.text.titleSmall?.copyWith(
-                color: onTap == null ? null : color,
-              ),
-            ),
-          ],
-        ),
+        const SizedBox(width: OrbitSpacing.xs),
+        Text(text, style: context.text.titleSmall),
       ],
     );
-    return onTap == null
-        ? content
-        : InkWell(borderRadius: OrbitRadii.smAll, onTap: onTap, child: content);
   }
+}
+
+/// Who you saw most, in the accent: one or two names, each opening their
+/// page; more than that, "5 people", opening a sheet of them (owner, 9e).
+class _Names extends StatelessWidget {
+  const _Names(this.people);
+
+  final List<Person> people;
+
+  /// Two names still fit beside the other highlights.
+  static const int _namesShown = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.text.titleSmall?.copyWith(
+      color: context.colors.accent,
+    );
+    Widget link(String text, VoidCallback onTap) => InkWell(
+      borderRadius: OrbitRadii.smAll,
+      onTap: onTap,
+      child: Text(text, style: style),
+    );
+    if (people.length > _namesShown) {
+      return link('${people.length} people', () => _showAll(context));
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, person) in people.indexed) ...[
+          if (i > 0) Text(', ', style: style),
+          link(
+            person.name,
+            () => context.router.push(PersonRoute(personId: person.id)),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _showAll(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (sheet) => ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.fromLTRB(
+        OrbitSpacing.screen,
+        0,
+        OrbitSpacing.screen,
+        OrbitSpacing.xl,
+      ),
+      children: [
+        Text('Saw most', style: sheet.text.titleMedium),
+        const SizedBox(height: OrbitSpacing.sm),
+        for (final person in people)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.xs),
+            // The sheet closes as their page opens.
+            child: PersonLink(
+              person: person,
+              onOpen: () => Navigator.pop(sheet),
+            ),
+          ),
+      ],
+    ),
+  );
 }
