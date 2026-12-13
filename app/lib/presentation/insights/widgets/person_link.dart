@@ -36,7 +36,10 @@ class PersonLink extends StatelessWidget {
             Expanded(
               child: Text(
                 person.name,
-                style: context.text.titleSmall,
+                // The accent marks a name as a way to their page.
+                style: context.text.titleSmall?.copyWith(
+                  color: context.colors.accent,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

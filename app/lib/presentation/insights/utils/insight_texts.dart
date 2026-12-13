@@ -48,10 +48,6 @@ abstract final class InsightTexts {
       'Just you two: ${value(split.oneOnOne)} · '
       'In a group: ${value(split.group)}';
 
-  /// "3 of 4 done".
-  static String followThrough(FollowThrough value) =>
-      '${value.done} of ${value.ended} done';
-
   /// Under a bar: "Morning".
   static String dayPart(DayPart part) => switch (part) {
     DayPart.morning => 'Morning',

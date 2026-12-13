@@ -1,35 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
-import 'package:orbit/presentation/insights/widgets/early_sign_badge.dart';
 
-/// One insight on the Insights tabs: a title, its content, and what it is
-/// based on, always (vault: Product, "Honest insights").
+/// One insight on the Insights tabs: a clear title, its period or context
+/// small on the right, the content, and what it's based on, always
+/// (vault: Product, "Honest insights").
 class InsightCard extends StatelessWidget {
   const InsightCard({
     required this.title,
     required this.children,
+    this.meta,
     this.subtitle,
     this.basis,
-    this.earlySign = false,
-    this.action,
+    this.trailing = const [],
     super.key,
   });
 
   final String title;
 
-  /// Under the title: the span or filter it covers.
+  /// Right of the title, small: "last 90 days", "6 – 12 Dec".
+  final String? meta;
+
+  /// Under the title: what the card shows, in a few words.
   final String? subtitle;
   final List<Widget> children;
 
   /// "Based on 6 interactions · 4 in a group".
   final String? basis;
 
-  /// Below the confident count: worth a look, not yet a finding.
-  final bool earlySign;
-
-  /// At the end of the title row, e.g. a filter button.
-  final Widget? action;
+  /// At the end of the title row: a confidence meter, an ⓘ, a button.
+  final List<Widget> trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +45,28 @@ class InsightCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(title, style: context.text.titleSmall)),
-                if (earlySign) const EarlySignBadge(),
-                ?action,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: context.text.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                // Flexible: on a narrow phone the period wraps under
+                // itself rather than pushing the row off the card.
+                if (meta case final meta?)
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: OrbitSpacing.sm),
+                      child: Text(
+                        meta,
+                        textAlign: TextAlign.end,
+                        style: secondary,
+                      ),
+                    ),
+                  ),
+                ...trailing,
               ],
             ),
             if (subtitle case final subtitle?) ...[

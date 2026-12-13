@@ -1,21 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
-import 'package:orbit/presentation/core/ui/widgets/score_dot.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/utils/locked_insight.dart';
+import 'package:orbit/presentation/insights/visuals/diverging_bar.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
+import 'package:orbit/presentation/insights/widgets/insight_info.dart';
 import 'package:orbit/presentation/insights/widgets/locked_insight_row.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// The average with each tag against your usual: moods by mood tag, or
-/// ratings by interaction tag. Says "on tired days", never "tired makes".
+/// Each tag against your usual, as a bar from a centre line: right and
+/// green when the average with that tag is higher, left and red when lower
+/// (9e). Moods by mood tag, or ratings by interaction tag.
 class TagAveragesCard extends StatelessWidget {
   const TagAveragesCard({
     required this.title,
     required this.averages,
     required this.noun,
     required this.lockedNeeds,
+    required this.info,
     super.key,
   });
 
@@ -28,8 +31,14 @@ class TagAveragesCard extends StatelessWidget {
   final String noun;
   final String lockedNeeds;
 
-  /// Within this of your usual reads "about your usual".
-  static const double _sameWithin = 0.3;
+  /// What the card shows, for its ⓘ.
+  final String info;
+
+  /// The bars reach the edge at this many points from your usual.
+  static const double _scale = 3;
+
+  /// Room for the tag's name left of its bar.
+  static const double _labelWidth = 96;
 
   @override
   Widget build(BuildContext context) {
@@ -38,44 +47,45 @@ class TagAveragesCard extends StatelessWidget {
         locked: LockedInsight(title: title, needs: lockedNeeds),
       );
     }
+    final colors = context.colors;
     final secondary = context.text.bodySmall?.copyWith(
-      color: context.colors.textSecondary,
+      color: colors.textSecondary,
     );
     return InsightCard(
       title: title,
-      subtitle: 'Your usual: ${InsightTexts.number(averages.first.overall)}',
+      meta: 'usual ${InsightTexts.number(averages.first.overall)}',
+      trailing: [InsightInfoButton(title: title, body: info)],
       children: [
         for (final tag in averages)
           Row(
             children: [
-              ScoreDot(
-                score: Score(tag.average.round().clamp(Score.min, Score.max)),
-              ),
-              const SizedBox(width: OrbitSpacing.sm),
-              Expanded(
+              SizedBox(
+                width: _labelWidth,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${tag.tag.label} · ${InsightTexts.number(tag.average)}',
+                      tag.tag.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: context.text.bodyMedium,
                     ),
-                    Text(
-                      '${_against(tag.difference)} · '
-                      '${InsightTexts.count(tag.count, noun)}',
-                      style: secondary,
-                    ),
+                    Text(InsightTexts.count(tag.count, noun), style: secondary),
                   ],
                 ),
+              ),
+              const SizedBox(width: OrbitSpacing.sm),
+              Expanded(
+                child: DivergingBar(value: tag.difference, maxAbs: _scale),
+              ),
+              const SizedBox(width: OrbitSpacing.sm),
+              Text(
+                InsightTexts.signed(tag.difference),
+                style: context.text.titleSmall,
               ),
             ],
           ),
       ],
     );
   }
-
-  static String _against(double difference) => difference.abs() < _sameWithin
-      ? 'about your usual'
-      : '${InsightTexts.number(difference.abs())} '
-            '${difference > 0 ? 'above' : 'below'} your usual';
 }
