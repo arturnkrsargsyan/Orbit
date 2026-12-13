@@ -12,6 +12,7 @@ import 'package:orbit_core/src/domain/insights/person_effect.dart';
 import 'package:orbit_core/src/domain/insights/person_frequency.dart';
 import 'package:orbit_core/src/domain/insights/person_rhythm.dart';
 import 'package:orbit_core/src/domain/insights/plan_follow_through.dart';
+import 'package:orbit_core/src/domain/insights/rating_trend.dart';
 import 'package:orbit_core/src/domain/insights/recurring_mistakes.dart';
 import 'package:orbit_core/src/domain/insights/tag_averages.dart';
 import 'package:orbit_core/src/domain/insights/weekly_summary.dart';
@@ -38,6 +39,7 @@ final class InsightReport {
     required this.moodTags,
     required this.interactionTags,
     required this.followThrough,
+    required this.followThroughIn,
     required this.circle,
     required this.closerWishes,
     required this.neverLogged,
@@ -110,6 +112,15 @@ final class InsightReport {
       moodTags: TagAverages.ofMoods(moods),
       interactionTags: TagAverages.ofInteractions(interactions),
       followThrough: PlanFollowThrough.of(data.plans),
+      followThroughIn: {
+        for (final range in PlanFollowThrough.ranges)
+          range: PlanFollowThrough.within(
+            data.plans,
+            range,
+            today: today,
+            offset: now.offset,
+          ),
+      },
       circle: CircleFunnel.of(active, interactions, today: today),
       closerWishes: [
         for (final person in active)
@@ -169,6 +180,9 @@ final class InsightReport {
   final List<TagAverage> moodTags;
   final List<TagAverage> interactionTags;
   final PlanFollowThrough followThrough;
+
+  /// Plans made in each of [PlanFollowThrough.ranges].
+  final Map<TrendRange, PlanFollowThrough> followThroughIn;
 
   /// Everyone you keep, narrowing to who you've seen lately.
   final CircleFunnel circle;

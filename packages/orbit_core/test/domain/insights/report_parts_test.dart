@@ -43,6 +43,21 @@ void main() {
     );
   });
 
+  test('plans in a range are those made in it', () {
+    final plans = [
+      plan({'ani'}, PlanStatus.done, createdAt: DateTime.utc(2026, 12, 1)),
+      plan({'ani'}, PlanStatus.done, createdAt: DateTime.utc(2026, 10, 1)),
+      plan({'ani'}, PlanStatus.open, createdAt: DateTime.utc(2025, 6, 1)),
+    ];
+    int made(TrendRange range) => PlanFollowThrough.within(
+      plans,
+      range,
+      today: today,
+      offset: Duration.zero,
+    ).funnel.made;
+    expect(PlanFollowThrough.ranges.map(made), [1, 2, 2, 3]);
+  });
+
   test('the circle narrows to who you saw lately; groups count for all', () {
     final circle = CircleFunnel.of(
       [person('ani'), person('ben'), person('cleo'), person('dan')],

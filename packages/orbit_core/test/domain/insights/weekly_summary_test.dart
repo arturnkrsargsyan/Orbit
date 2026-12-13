@@ -78,7 +78,7 @@ void main() {
     expect(summary.worstDay, daysAgo(2));
     expect(summary.interactionCount, 3);
     expect(summary.peopleSeen, {'ani', 'ben', 'cleo'});
-    expect(summary.mostSeen, 'ani');
+    expect(summary.mostSeen, {'ani'});
     expect(summary.bestInteraction!.rating!.value, 9);
     expect(summary.mistakeCount, 2);
     expect(summary.topMistake, interrupted);
@@ -86,5 +86,38 @@ void main() {
     // 6 to 12 Dec before: 29 Nov to 5 Dec holds none of the talks.
     expect(summary.previousInteractionCount, 0);
     expect(summary.previousPeopleSeen, 0);
+  });
+
+  test('saw most: everyone tied at the top, nobody when all once', () {
+    WeeklySummary week(List<Interaction> interactions) => WeeklySummary.of(
+      InsightData(
+        moods: const [],
+        interactions: interactions,
+        people: const [],
+        plans: const [],
+      ),
+      DateSpan.last7Days(today),
+      offset: Duration.zero,
+    ).value!;
+
+    expect(
+      week([
+        talk(daysAgo(1), {'ani', 'ben'}),
+        talk(daysAgo(2), {'ani', 'ben', 'cleo'}),
+      ]).mostSeen,
+      {'ani', 'ben'},
+    );
+    expect(
+      week([
+        talk(daysAgo(1), {'ani', 'ben'}),
+      ]).mostSeen,
+      isEmpty,
+    );
+    expect(
+      week([
+        talk(daysAgo(1), {'ani'}),
+      ]).mostSeen,
+      {'ani'},
+    );
   });
 }

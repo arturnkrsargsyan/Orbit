@@ -73,12 +73,17 @@ Person person(
 Tag tag(String label, TagKind kind) =>
     Tag(id: '$kind-$label', kind: kind, label: label);
 
-Plan plan(Set<String> people, PlanStatus status, {DateTime? endedAt}) => Plan(
+Plan plan(
+  Set<String> people,
+  PlanStatus status, {
+  DateTime? endedAt,
+  DateTime? createdAt,
+}) => Plan(
   id: 'p${_ids++}',
   title: 'plan',
   when: PlanWhen.someday,
   status: status,
   personIds: people,
-  createdAt: DateTime.utc(2026),
+  createdAt: createdAt ?? DateTime.utc(2026),
   endedAt: status == PlanStatus.open ? null : endedAt ?? DateTime.utc(2026),
 );

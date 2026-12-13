@@ -1,5 +1,8 @@
+import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
+import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
 import 'package:orbit_core/src/domain/insights/insight.dart';
 import 'package:orbit_core/src/domain/insights/insight_thresholds.dart';
+import 'package:orbit_core/src/domain/insights/rating_trend.dart';
 import 'package:orbit_core/src/domain/plans/plan.dart';
 import 'package:orbit_core/src/domain/plans/plan_status.dart';
 
@@ -41,6 +44,35 @@ final class PlanFunnel {
 /// Follow-through overall and per person. Open plans don't count yet.
 final class PlanFollowThrough {
   PlanFollowThrough._(this.overall, this.perPerson, this.funnel);
+
+  /// The ranges the Plans card offers (9e follow-up): a funnel follows
+  /// the plans made in it, so each step is a share of the one above.
+  static const List<TrendRange> ranges = [
+    TrendRange.month,
+    TrendRange.threeMonths,
+    TrendRange.year,
+    TrendRange.all,
+  ];
+
+  /// [range] keeps plans made in it, by their local day.
+  factory PlanFollowThrough.within(
+    List<Plan> plans,
+    TrendRange range, {
+    required LocalDate today,
+    required Duration offset,
+  }) {
+    final days = range.days;
+    if (days == null) return PlanFollowThrough.of(plans);
+    final start = today.addDays(1 - days);
+    return PlanFollowThrough.of([
+      for (final plan in plans)
+        if (!LocalMoment(
+          utc: plan.createdAt,
+          offset: offset,
+        ).date.isBefore(start))
+          plan,
+    ]);
+  }
 
   factory PlanFollowThrough.of(List<Plan> plans) {
     FollowThrough count(Iterable<Plan> plans) => FollowThrough(

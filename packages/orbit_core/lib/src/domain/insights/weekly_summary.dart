@@ -99,13 +99,13 @@ final class WeeklySummary {
             seen[id] = (seen[id] ?? 0) + 1;
           }
         }
-        final most = seen.entries.isEmpty
-            ? null
-            : seen.entries.reduce((a, b) => b.value > a.value ? b : a);
-        // Only someone seen more than anyone else is "most seen".
-        final tied =
-            most != null &&
-            seen.values.where((n) => n == most.value).length > 1;
+        final top = seen.values.fold(0, (a, b) => a > b ? a : b);
+        final most = {
+          for (final MapEntry(:key, :value) in seen.entries)
+            if (value == top) key,
+        };
+        // Everyone seen once says nothing about "most".
+        final saysNothing = top == 1 && most.length > 1;
 
         final rated = [
           for (final i in interactions)
@@ -139,7 +139,7 @@ final class WeeklySummary {
           worstDay: extreme((a, b) => a < b),
           interactionCount: interactions.length,
           peopleSeen: seen.keys.toSet(),
-          mostSeen: most == null || tied ? null : most.key,
+          mostSeen: saysNothing ? const {} : most,
           bestInteraction: rated.isEmpty
               ? null
               : rated.reduce(
@@ -172,8 +172,9 @@ final class WeeklySummary {
   final int interactionCount;
   final Set<String> peopleSeen;
 
-  /// Who you saw most, when one person stands out.
-  final String? mostSeen;
+  /// Who you saw most: everyone tied at the top. Empty when nobody was
+  /// seen, or everyone just once.
+  final Set<String> mostSeen;
 
   /// The highest rated interaction, if any was rated.
   final Interaction? bestInteraction;
