@@ -11,6 +11,7 @@ sealed class SampleDataPerformerState with _$SampleDataPerformerState {
     required String what,
   }) = _Success;
 
-  /// Sample interactions need people to be with.
+  /// Sample interactions and connections need people (two, for a
+  /// connection).
   const factory SampleDataPerformerState.needsPeople() = _NeedsPeople;
 }

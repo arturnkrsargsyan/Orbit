@@ -161,6 +161,8 @@ void main() {
     await tester.tap(find.text('Ani Petrosyan'));
     await tester.pumpAndSettle();
     expect(find.text('Would like to be closer (9)'), findsOneWidget);
+    // How it's going, interactions and connections come first.
+    await tester.scrollUntilVisible(find.text('Birthday in 2 days'), 200);
     expect(find.text('Birthday in 2 days'), findsOneWidget);
     expect(find.text('14 December · turns 31 in 2 days'), findsOneWidget);
     expect(find.text('June 2019 · known for 7 years'), findsOneWidget);

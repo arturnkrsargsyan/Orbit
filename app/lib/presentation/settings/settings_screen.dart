@@ -77,6 +77,12 @@ class SettingsScreen extends StatelessWidget {
               icon: Icons.forum_outlined,
               add: (cubit) => cubit.addSampleInteractions(),
             ),
+            _SampleDataTile(
+              title: 'Add sample connections',
+              subtitle: '10 made-up connections between your people',
+              icon: Icons.hub_outlined,
+              add: (cubit) => cubit.addSampleConnections(),
+            ),
           ],
         ],
       ),

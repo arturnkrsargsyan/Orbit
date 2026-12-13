@@ -18,6 +18,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     this._moods,
     this._people,
     this._interactions,
+    this._relations,
     this._tags,
     this._clock, {
     @ignoreParam Random? random,
@@ -27,6 +28,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
   final IMoodRepository _moods;
   final IPersonRepository _people;
   final IInteractionRepository _interactions;
+  final IRelationRepository _relations;
   final ITagRepository _tags;
   final Clock _clock;
   final Random _random;
@@ -283,5 +285,69 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     }
     if (isClosed) return;
     emit(SampleDataPerformerState.success(count: added, what: 'interactions'));
+  }
+
+  /// How many sample connections: enough to see sentences on several
+  /// profiles, few enough that the people don't all know each other.
+  static const int connectionCount = 10;
+
+  /// Both kinds: labels that read the same either way round (friend) and
+  /// one-way ones (boss, teacher).
+  static const _relationLabels = [
+    'sister',
+    'brother',
+    'friend',
+    'colleague',
+    'boss',
+    'teacher',
+    'partner',
+    'neighbour',
+    'cousin',
+  ];
+
+  /// Adds up to [connectionCount] connections between people who aren't
+  /// archived, each pair at most once.
+  Future<void> addSampleConnections() async {
+    if (state is _InProgress) return;
+    final people = (await _people.watchAll().first).getOrElse((_) => []);
+    if (isClosed) return;
+    if (people.length < 2) {
+      emit(const SampleDataPerformerState.needsPeople());
+      return;
+    }
+    emit(const SampleDataPerformerState.inProgress());
+
+    final labels = <String>[];
+    for (final label in _relationLabels) {
+      (await _tags.findOrCreate(TagKind.relation, label)).match(
+        (failure) => log('SampleData tag: ${failure.message}'),
+        (tag) => labels.add(tag.id),
+      );
+    }
+    final pairs = <(String, String)>{};
+    var added = 0;
+    // Bounded tries: with few people there are few distinct pairs.
+    for (var tries = 0; tries < connectionCount * 4; tries++) {
+      if (added == connectionCount || labels.isEmpty) break;
+      final from = people[_random.nextInt(people.length)].id;
+      final to = people[_random.nextInt(people.length)].id;
+      if (from == to ||
+          pairs.contains((from, to)) ||
+          pairs.contains((to, from))) {
+        continue;
+      }
+      pairs.add((from, to));
+      final input = RelationInput(
+        fromPersonId: from,
+        toPersonId: to,
+        labelTagId: labels[_random.nextInt(labels.length)],
+      );
+      (await _relations.create(input)).match(
+        (failure) => log('SampleData relation: ${failure.message}'),
+        (_) => added++,
+      );
+    }
+    if (isClosed) return;
+    emit(SampleDataPerformerState.success(count: added, what: 'connections'));
   }
 }

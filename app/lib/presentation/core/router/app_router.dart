@@ -24,6 +24,10 @@ class AppRouter extends RootStackRouter {
     // Above the tabs, so the bottom bar steps aside for a person's page and
     // the form.
     AutoRoute(path: '/people/:personId', page: PersonRoute.page),
+    AutoRoute(
+      path: '/people/:personId/interactions',
+      page: PersonTimelineRoute.page,
+    ),
     AutoRoute(path: '/person-form', page: PersonFormRoute.page),
     AutoRoute(path: '/interaction-form', page: InteractionFormRoute.page),
     AutoRoute(path: '/settings', page: SettingsRoute.page),

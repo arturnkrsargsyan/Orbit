@@ -17,6 +17,7 @@ void main() {
       moods,
       FakePersonRepository(tags: tags),
       FakeInteractionRepository(tags: tags),
+      FakeRelationRepository(tags: tags),
       tags,
       clock,
       random: Random(1),
@@ -51,6 +52,7 @@ void main() {
       FakeMoodRepository(tags: tags),
       people,
       FakeInteractionRepository(tags: tags),
+      FakeRelationRepository(tags: tags),
       tags,
       clock,
       random: Random(2),
@@ -83,6 +85,7 @@ void main() {
       moods,
       people,
       interactions,
+      FakeRelationRepository(tags: tags),
       tags,
       clock,
       random: Random(3),
@@ -101,5 +104,43 @@ void main() {
     expect(added.every((i) => ids.containsAll(i.participantIds)), isTrue);
     expect(moods.entries.every((m) => m.interactionId != null), isTrue);
     expect(moods.entries, isNotEmpty);
+  });
+
+  test('adds connections between different people, each pair once', () async {
+    final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 12));
+    final tags = FakeTagRepository();
+    final people = FakePersonRepository(tags: tags, clock: clock);
+    final relations = FakeRelationRepository(tags: tags);
+    final cubit = SampleDataPerformerCubit(
+      FakeMoodRepository(tags: tags),
+      people,
+      FakeInteractionRepository(tags: tags),
+      relations,
+      tags,
+      clock,
+      random: Random(4),
+    );
+    addTearDown(cubit.close);
+
+    await cubit.addSampleConnections();
+    expect(cubit.state, const SampleDataPerformerState.needsPeople());
+
+    await cubit.addSamplePeople();
+    await cubit.addSampleConnections();
+
+    expect(
+      relations.relations,
+      hasLength(SampleDataPerformerCubit.connectionCount),
+    );
+    // Either way round is the same pair.
+    final pairs = {
+      for (final r in relations.relations)
+        ([r.fromPersonId, r.toPersonId]..sort()).join('|'),
+    };
+    expect(pairs, hasLength(relations.relations.length));
+    expect(
+      relations.relations.every((r) => r.label.kind == TagKind.relation),
+      isTrue,
+    );
   });
 }

@@ -1,0 +1,70 @@
+import 'package:orbit/application/insights/rating_trend.dart';
+import 'package:orbit_core/orbit_core.dart';
+
+/// Words for the profile's "How it's going": trend summaries and the effect
+/// on your mood. Describes what happened, never claims a cause.
+abstract final class InsightLabels {
+  /// Below this, a change reads as "about the same": half a point either
+  /// way is within the noise of a 1–10 scale.
+  static const double _sameWithin = 0.5;
+
+  static String rangeChip(TrendRange range) => switch (range) {
+    TrendRange.week => 'Week',
+    TrendRange.month => 'Month',
+    TrendRange.threeMonths => '3 months',
+    TrendRange.year => 'Year',
+    TrendRange.all => 'All',
+  };
+
+  static String _rangeName(TrendRange range) => switch (range) {
+    TrendRange.week => 'Last week',
+    TrendRange.month => 'Last month',
+    TrendRange.threeMonths => 'Last 3 months',
+    TrendRange.year => 'Last year',
+    TrendRange.all => 'All time',
+  };
+
+  /// "Last month: 7.2 on average, up from 6.1". Without an earlier period
+  /// to compare, how many ratings it is based on instead.
+  static String trendSummary(RatingTrend trend, TrendRange range) {
+    final average = trend.average(range);
+    if (average == null) return 'No ratings in this time';
+    final head = '${_rangeName(range)}: ${number(average)} on average';
+    final previous = trend.previousAverage(range);
+    if (previous == null) {
+      final count = trend.ratedIn(range).length;
+      return '$head · $count ${count == 1 ? 'rating' : 'ratings'}';
+    }
+    final change = average - previous;
+    if (change.abs() < _sameWithin) return '$head, about the same as before';
+    return '$head, ${change > 0 ? 'up' : 'down'} from ${number(previous)}';
+  }
+
+  /// Shown instead of the chart until there is something to draw.
+  static String trendNotYet(int rated) =>
+      'Rate a few interactions to see a trend ($rated rated so far).';
+
+  /// "Your mood is 1.2 higher after time with Ani (5.4 → 6.6)", with
+  /// "Early sign:" while the count is small (Stage 06 answers).
+  static String effect(MoodEffect effect, String name) {
+    final change = effect.change;
+    final sentence = change.abs() < _sameWithin
+        ? 'Your mood is about the same before and after time with $name'
+        : 'Your mood is ${number(change.abs())} '
+              '${change > 0 ? 'higher' : 'lower'} after time with $name';
+    final numbers =
+        '(${number(effect.averageBefore)} → ${number(effect.averageAfter)})';
+    return '${effect.isConfident ? '' : 'Early sign: '}$sentence $numbers';
+  }
+
+  static String effectBasis(MoodEffect effect) =>
+      'All time · based on ${effect.count} '
+      '${effect.count == 1 ? 'interaction' : 'interactions'}';
+
+  static String effectNotYet(MoodEffect effect) =>
+      'Shows once ${MoodEffect.minCount} interactions have a mood logged '
+      'before and after (${effect.count} so far).';
+
+  /// One decimal, the way averages read naturally: "7.2", "6.0".
+  static String number(double value) => value.toStringAsFixed(1);
+}

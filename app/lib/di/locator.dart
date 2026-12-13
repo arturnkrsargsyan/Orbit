@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
+import 'package:orbit/application/insights/mood_effect_watcher/mood_effect_watcher_cubit.dart';
 import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
 import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
 import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
@@ -11,7 +12,10 @@ import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubi
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
+import 'package:orbit/application/people/person_relations_watcher/person_relations_watcher_cubit.dart';
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
+import 'package:orbit/application/people/relation_form_holder/relation_form_holder_cubit.dart';
+import 'package:orbit/application/people/relation_performer/relation_performer_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
@@ -42,6 +46,14 @@ abstract final class Locator {
       _getIt<PeoplePickerWatcherCubit>();
   static PersonInteractionsWatcherCubit get personInteractionsWatcherCubit =>
       _getIt<PersonInteractionsWatcherCubit>();
+  static MoodEffectWatcherCubit get moodEffectWatcherCubit =>
+      _getIt<MoodEffectWatcherCubit>();
+  static PersonRelationsWatcherCubit get personRelationsWatcherCubit =>
+      _getIt<PersonRelationsWatcherCubit>();
+  static RelationFormHolderCubit get relationFormHolderCubit =>
+      _getIt<RelationFormHolderCubit>();
+  static RelationPerformerCubit get relationPerformerCubit =>
+      _getIt<RelationPerformerCubit>();
   static MoodFormHolderCubit get moodFormHolderCubit =>
       _getIt<MoodFormHolderCubit>();
   static MoodPerformerCubit get moodPerformerCubit =>

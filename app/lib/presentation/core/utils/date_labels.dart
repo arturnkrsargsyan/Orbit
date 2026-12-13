@@ -83,6 +83,9 @@ abstract final class DateLabels {
   /// Month names, for menus. January first.
   static List<String> get months => _months;
 
+  /// "December 2026": a heading over a month of entries.
+  static String monthYear(int year, int month) => '${_months[month - 1]} $year';
+
   /// When you last spoke, roughly: "Today", "3 days ago", "2 weeks ago",
   /// "5 months ago", "2 years ago", or "No contact yet".
   static String lastContact(LocalMoment? last, LocalDate today) {
