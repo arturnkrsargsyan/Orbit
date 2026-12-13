@@ -52,6 +52,53 @@ void main() {
     expect(MoodPatterns.of([late]).byDayPart.count, 1);
   });
 
+  group('chart points per range', () {
+    // Moods on 12 Dec, 1 Dec, 20 Oct and 5 Jan.
+    final result = MoodOverTime.of([
+      mood(today, 8),
+      mood(today, 6, hour: 18),
+      mood(daysAgo(11), 4),
+      mood(daysAgo(53), 5),
+      mood(LocalDate(2026, 1, 5), 3),
+    ], today: today);
+
+    test('days for a month, weeks for 3 months, months beyond', () {
+      expect(result.pointsIn(TrendRange.week).map((p) => p.$1), [today]);
+      expect(result.pointsIn(TrendRange.month).map((p) => p.$1), [
+        daysAgo(11),
+        today,
+      ]);
+      expect(result.pointsIn(TrendRange.threeMonths).map((p) => p.$1), [
+        LocalDate(2026, 10, 19),
+        LocalDate(2026, 11, 30),
+        LocalDate(2026, 12, 7),
+      ]);
+      expect(result.pointsIn(TrendRange.year).map((p) => p.$1), [
+        LocalDate(2026, 1, 1),
+        LocalDate(2026, 10, 1),
+        LocalDate(2026, 12, 1),
+      ]);
+      expect(result.months[LocalDate(2026, 12, 1)]!.average, 6);
+    });
+
+    test('3 months first; a week has too few points', () {
+      expect(result.canShow(TrendRange.week), isFalse);
+      expect(result.defaultRange, TrendRange.threeMonths);
+      expect(
+        MoodOverTime.of([mood(today, 5)], today: today).defaultRange,
+        isNull,
+      );
+    });
+
+    test('the average of the range, and of the span before it', () {
+      expect(result.averageIn(TrendRange.month)!.average, 6);
+      expect(result.averageIn(TrendRange.month)!.count, 3);
+      // 30 days before the last 30: 13 Oct to 11 Nov.
+      expect(result.previousAverageIn(TrendRange.month)!.average, 5);
+      expect(result.previousAverageIn(TrendRange.all), isNull);
+    });
+  });
+
   group('patterns', () {
     test('time slots by the local hour', () {
       expect(DayPart.ofHour(4), DayPart.night);
