@@ -43,6 +43,11 @@ abstract final class InsightTexts {
       'You usually meet every ~${span(rhythm.usualGapDays)} · '
       'last time ${ago(rhythm.daysSinceLast)}';
 
+  /// "Just you two: +1.0 · In a group: +2.5" (Stage 08 answers).
+  static String split<T>(Split<T> split, String Function(T) value) =>
+      'Just you two: ${value(split.oneOnOne)} · '
+      'In a group: ${value(split.group)}';
+
   /// "3 of 4 done".
   static String followThrough(FollowThrough value) =>
       '${value.done} of ${value.ended} done';

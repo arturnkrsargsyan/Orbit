@@ -7,8 +7,10 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/empty_state.dart';
 import 'package:orbit/presentation/core/ui/widgets/orbit_page_header.dart';
 import 'package:orbit/presentation/core/ui/widgets/sliding_segments.dart';
+import 'package:orbit/presentation/insights/habits/habits_tab.dart';
 import 'package:orbit/presentation/insights/mood/mood_tab.dart';
 import 'package:orbit/presentation/insights/overview/overview_tab.dart';
+import 'package:orbit/presentation/insights/people/people_tab.dart';
 
 /// The four Insights tabs, each answering one question: how's my week,
 /// how am I, who, what do I keep doing (Stage 09 answers).
@@ -87,11 +89,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return switch (_tab) {
       InsightsTab.overview => OverviewTab(report: report, people: people),
       InsightsTab.mood => MoodTab(report: report),
-      InsightsTab.people || InsightsTab.habits => const EmptyState(
-        icon: Icons.hourglass_empty,
-        title: 'Coming soon',
-        message: 'This part of Insights is on its way.',
+      InsightsTab.people => PeopleTab(
+        report: report,
+        people: people,
+        neverLoggedMinCloseness: state.neverLoggedMinCloseness,
       ),
+      InsightsTab.habits => HabitsTab(report: report),
     };
   }
 }

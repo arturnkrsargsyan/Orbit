@@ -101,7 +101,13 @@ class InsightsWorld {
 
 /// Opens one of the tabs inside Insights.
 Future<void> openInsightsTab(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label).last);
+  // Inside the switch: "People" is also a tab of the app itself.
+  await tester.tap(
+    find.descendant(
+      of: find.byWidgetPredicate((widget) => widget is SlidingSegments),
+      matching: find.text(label),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 

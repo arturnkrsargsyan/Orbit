@@ -1,0 +1,126 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orbit_core/orbit_core.dart';
+
+import 'insights_helpers.dart';
+
+void main() {
+  /// Ani: 3 times just the two of you (mood 5 → 6, rated 6) and 3 times
+  /// with Ben too (5 → 8, rated 9). Cleo and Dan: nothing logged.
+  Future<InsightsWorld> peopleWorld() async {
+    final world = InsightsWorld(
+      people: [
+        testPerson('Ani', closeness: 6, desired: 9),
+        testPerson('Ben'),
+        testPerson('Cleo', closeness: 8),
+        testPerson('Dan', closeness: 5),
+      ],
+    );
+    for (var day = 2; day <= 7; day++) {
+      final group = day > 4;
+      await world.mood(day, 5, hour: 11);
+      await world.talk(
+        day,
+        group ? {'ani', 'ben'} : {'ani'},
+        rating: group ? 9 : 6,
+      );
+      await world.mood(day, group ? 8 : 6, hour: 13);
+    }
+    return world;
+  }
+
+  testWidgets('who lifts you, with the group share and the split', (
+    tester,
+  ) async {
+    final world = await peopleWorld();
+    await world.open(tester);
+    await openInsightsTab(tester, 'People');
+
+    expect(find.text('Lifts you'), findsOneWidget);
+    expect(find.text('+2.0'), findsOneWidget);
+    // Ani's row, and the overall before and after: the same 6.
+    expect(
+      find.text('Based on 6 interactions · 3 in a group'),
+      findsNWidgets(2),
+    );
+    // Ben: only the 3 in a group, so no split.
+    expect(find.text('+3.0'), findsOneWidget);
+    expect(find.text('Based on 3 interactions · 3 in a group'), findsOneWidget);
+
+    // Ben (+3.0) comes first; Ani's row is the second.
+    await tester.tap(find.byTooltip('More').at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Just you two: +1.0 · In a group: +3.0'), findsOneWidget);
+    expect(find.text('Just you two: 6.0 · In a group: 9.0'), findsOneWidget);
+  });
+
+  testWidgets('never logged, with the closeness filter', (tester) async {
+    final world = await peopleWorld();
+    await world.open(tester);
+    await openInsightsTab(tester, 'People');
+
+    await scrollToInsight(tester, find.text('Never logged'));
+    expect(find.text('Closeness 7 and up'), findsOneWidget);
+    expect(find.text('Cleo'), findsOneWidget);
+    expect(find.text('Dan'), findsNothing);
+
+    await tester.tap(find.byTooltip('Closeness filter'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.text('5')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('Closeness 5 and up'), findsOneWidget);
+    await scrollToInsight(tester, find.text('Dan'));
+    expect(find.text('Dan'), findsOneWidget);
+  });
+
+  testWidgets('the People tab on a narrow phone', (tester) async {
+    final world = await peopleWorld();
+    await world.open(tester, size: const Size(320, 640));
+    await openInsightsTab(tester, 'People');
+
+    for (final title in [
+      'Mood before and after',
+      'Rhythm',
+      'Who you see most',
+      'Closer wishes',
+      'Never logged',
+    ]) {
+      await scrollToInsight(tester, find.text(title));
+    }
+    // Overflow anywhere above would have failed the test.
+  });
+
+  testWidgets('habits: a mistake again this week, ratings by tag', (
+    tester,
+  ) async {
+    final world = InsightsWorld(people: [testPerson('Ani')]);
+    final interrupted = await world.tag(TagKind.mistake, 'interrupted');
+    final deep = await world.tag(TagKind.interaction, 'deep talk');
+    await world.talk(1, {'ani'}, tagIds: {interrupted});
+    await world.talk(3, {'ani'}, tagIds: {interrupted});
+    for (var day = 10; day < 15; day++) {
+      await world.talk(day, {'ani'}, rating: 8, tagIds: {deep});
+    }
+    await world.open(tester, size: const Size(320, 640));
+    await openInsightsTab(tester, 'Habits');
+
+    expect(find.text('interrupted'), findsOneWidget);
+    expect(find.text('Again this week'), findsOneWidget);
+    expect(find.text('2 times · last noted yesterday'), findsOneWidget);
+    expect(find.text('deep talk · 8.0'), findsOneWidget);
+  });
+
+  testWidgets('habits with nothing noted yet', (tester) async {
+    final world = InsightsWorld(people: [testPerson('Ani')]);
+    await world.talk(1, {'ani'});
+    await world.open(tester);
+    await openInsightsTab(tester, 'Habits');
+
+    expect(find.text('None noted. Nice.'), findsOneWidget);
+    expect(find.text('Ratings by tag'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+  });
+}

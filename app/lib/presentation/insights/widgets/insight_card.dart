@@ -12,6 +12,7 @@ class InsightCard extends StatelessWidget {
     this.subtitle,
     this.basis,
     this.earlySign = false,
+    this.action,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class InsightCard extends StatelessWidget {
 
   /// Below the confident count: worth a look, not yet a finding.
   final bool earlySign;
+
+  /// At the end of the title row, e.g. a filter button.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,7 @@ class InsightCard extends StatelessWidget {
               children: [
                 Expanded(child: Text(title, style: context.text.titleSmall)),
                 if (earlySign) const EarlySignBadge(),
+                ?action,
               ],
             ),
             if (subtitle case final subtitle?) ...[
