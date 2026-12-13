@@ -1,0 +1,87 @@
+import 'package:orbit_core/orbit_core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  const offset = Duration(hours: 4);
+  LocalMoment at(int day, int hour, [int minute = 0]) =>
+      LocalMoment.fromLocal(DateTime(2026, 12, day, hour, minute), offset);
+
+  var moodId = 0;
+  MoodEntry mood(LocalMoment moment, int score, {String? interactionId}) =>
+      MoodEntry(
+        id: 'm${moodId++}',
+        moment: moment,
+        score: Score(score),
+        interactionId: interactionId,
+      );
+
+  Interaction interaction(String id, LocalMoment moment, {MoodEntry? after}) =>
+      Interaction(
+        id: id,
+        moment: moment,
+        type: InteractionType.inPerson,
+        participantIds: const {'ani'},
+        moodAfter: after,
+      );
+
+  test('pairs the latest mood before with the earliest after', () {
+    final effect = MoodEffect.of(
+      [interaction('i1', at(10, 12))],
+      [
+        mood(at(10, 7), 2),
+        mood(at(10, 11), 4),
+        mood(at(10, 13), 7),
+        mood(at(10, 17), 9),
+      ],
+    );
+    expect(effect.count, 1);
+    expect(effect.averageBefore, 4);
+    expect(effect.averageAfter, 7);
+    expect(effect.change, 3);
+  });
+
+  test('a mood after wins over a later mood; moods further than 6 h away '
+      'and at the same minute are ignored', () {
+    final linked = mood(at(10, 12), 8, interactionId: 'i1');
+    final effect = MoodEffect.of(
+      [
+        interaction('i1', at(10, 12), after: linked),
+        // Before is 6 h 1 min away: no data point.
+        interaction('i2', at(11, 12)),
+      ],
+      [
+        mood(at(10, 9), 3),
+        linked,
+        mood(at(10, 13), 2),
+        mood(at(11, 5, 59), 5),
+        mood(at(11, 12), 6),
+        mood(at(11, 14), 6),
+      ],
+    );
+    expect(effect.count, 1);
+    expect(effect.averageAfter, 8);
+  });
+
+  test('another interaction’s mood after is not this one’s "after"', () {
+    final theirs = mood(at(10, 14), 9, interactionId: 'other');
+    final effect = MoodEffect.of(
+      [interaction('i1', at(10, 12))],
+      [mood(at(10, 10), 4), theirs, mood(at(10, 15), 5)],
+    );
+    expect(effect.averageAfter, 5);
+  });
+
+  test('needs 3 interactions; 5 make it more than an early sign', () {
+    List<Interaction> some(int n) => [
+      for (var d = 1; d <= n; d++) interaction('i$d', at(d, 12)),
+    ];
+    final moods = [
+      for (var d = 1; d <= 5; d++) ...[mood(at(d, 10), 5), mood(at(d, 14), 6)],
+    ];
+    expect(MoodEffect.of(some(2), moods).isEnough, isFalse);
+    expect(MoodEffect.of(some(3), moods).isEnough, isTrue);
+    expect(MoodEffect.of(some(3), moods).isConfident, isFalse);
+    expect(MoodEffect.of(some(5), moods).isConfident, isTrue);
+    expect(MoodEffect.of(const [], moods).count, 0);
+  });
+}

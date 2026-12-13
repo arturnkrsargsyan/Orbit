@@ -12,6 +12,7 @@ export 'src/domain/core/value_objects/local_date.dart';
 export 'src/domain/core/value_objects/local_moment.dart';
 export 'src/domain/core/value_objects/partial_date.dart';
 export 'src/domain/core/value_objects/score.dart';
+export 'src/domain/insights/mood_effect.dart';
 export 'src/domain/interactions/i_interaction_repository.dart';
 export 'src/domain/interactions/interaction.dart';
 export 'src/domain/interactions/interaction_input.dart';
