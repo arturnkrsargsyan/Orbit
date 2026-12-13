@@ -57,14 +57,27 @@ class InsightsWorld {
     );
   }
 
-  Future<void> mood(int days, int score, {int hour = 9}) async {
+  Future<void> mood(
+    int days,
+    int score, {
+    int hour = 9,
+    Set<String> tagIds = const {},
+  }) async {
     await moods.create(
       MoodInput(
         moment: daysAgo(days, hour: hour),
         score: Score(score),
+        tagIds: tagIds,
       ),
     );
   }
+
+  /// A tag's id, made if new.
+  Future<String> tag(TagKind kind, String label) async =>
+      (await tags.findOrCreate(
+        kind,
+        label,
+      )).getOrElse((f) => throw StateError('$f')).id;
 
   /// Opens the app on the Insights tab.
   Future<void> open(

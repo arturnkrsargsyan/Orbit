@@ -65,12 +65,13 @@ class _RatingTrendViewState extends State<RatingTrendView> {
         Text(summary, style: context.text.bodyMedium),
         const SizedBox(height: OrbitSpacing.md),
         RatingChart(
-          ratings: [for (final i in rated) (i.moment.utc, i.rating!)],
+          ratings: [for (final i in rated) (i.moment, i.rating!)],
           smoothed: trend.smoothed(range),
           from: days == null
               ? rated.first.moment.utc
               : trend.now.utc.subtract(Duration(days: days)),
           to: trend.now.utc,
+          today: trend.now.date,
           semanticsLabel: summary,
         ),
       ],

@@ -47,6 +47,20 @@ abstract final class InsightTexts {
   static String followThrough(FollowThrough value) =>
       '${value.done} of ${value.ended} done';
 
+  /// Under a bar: "Morning".
+  static String dayPart(DayPart part) => switch (part) {
+    DayPart.morning => 'Morning',
+    DayPart.afternoon => 'Afternoon',
+    DayPart.evening => 'Evening',
+    DayPart.night => 'Night',
+  };
+
+  /// In a sentence: "in the morning", "at night".
+  static String inDayPart(DayPart part) => switch (part) {
+    DayPart.night => 'at night',
+    _ => 'in the ${dayPart(part).toLowerCase()}',
+  };
+
   /// "78%".
   static String percent(double share) => '${(share * 100).round()}%';
 }

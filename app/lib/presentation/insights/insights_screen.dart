@@ -7,6 +7,7 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/empty_state.dart';
 import 'package:orbit/presentation/core/ui/widgets/orbit_page_header.dart';
 import 'package:orbit/presentation/core/ui/widgets/sliding_segments.dart';
+import 'package:orbit/presentation/insights/mood/mood_tab.dart';
 import 'package:orbit/presentation/insights/overview/overview_tab.dart';
 
 /// The four Insights tabs, each answering one question: how's my week,
@@ -85,9 +86,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final people = state.data!.people;
     return switch (_tab) {
       InsightsTab.overview => OverviewTab(report: report, people: people),
-      InsightsTab.mood ||
-      InsightsTab.people ||
-      InsightsTab.habits => const EmptyState(
+      InsightsTab.mood => MoodTab(report: report),
+      InsightsTab.people || InsightsTab.habits => const EmptyState(
         icon: Icons.hourglass_empty,
         title: 'Coming soon',
         message: 'This part of Insights is on its way.',

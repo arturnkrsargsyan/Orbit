@@ -15,7 +15,8 @@ abstract final class InsightLabels {
     TrendRange.all => 'All',
   };
 
-  static String _rangeName(TrendRange range) => switch (range) {
+  /// "Last 3 months", "All time".
+  static String rangeName(TrendRange range) => switch (range) {
     TrendRange.week => 'Last week',
     TrendRange.month => 'Last month',
     TrendRange.threeMonths => 'Last 3 months',
@@ -28,7 +29,7 @@ abstract final class InsightLabels {
   static String trendSummary(RatingTrend trend, TrendRange range) {
     final average = trend.average(range);
     if (average == null) return 'No ratings in this time';
-    final head = '${_rangeName(range)}: ${number(average)} on average';
+    final head = '${rangeName(range)}: ${number(average)} on average';
     final previous = trend.previousAverage(range);
     if (previous == null) {
       final count = trend.ratedIn(range).length;
