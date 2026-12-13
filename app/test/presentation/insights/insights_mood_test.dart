@@ -35,10 +35,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Last month: 6.0 on average'), findsOneWidget);
 
-    expect(
-      find.text('This week so far: 6.0, about the same as last week (6.0).'),
-      findsOneWidget,
-    );
+    expect(find.text('This week vs last'), findsOneWidget);
+    expect(find.text('last 6.0'), findsOneWidget);
+    expect(find.text('this 6.0'), findsOneWidget);
 
     await scrollToInsight(tester, find.text('By time of day'));
     expect(
@@ -48,8 +47,14 @@ void main() {
       ),
       findsOneWidget,
     );
-    await scrollToInsight(tester, find.text('tired · 4.0'));
-    expect(find.text('2.0 below your usual · 20 moods'), findsOneWidget);
+    await scrollToInsight(tester, find.text('tired'));
+    expect(find.text('usual 6.0'), findsOneWidget);
+    expect(find.text('20 moods'), findsOneWidget);
+    expect(find.text('−2.0'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('What’s this?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('your average mood when you'), findsOneWidget);
   });
 
   testWidgets('with little logged, each insight says what it needs', (

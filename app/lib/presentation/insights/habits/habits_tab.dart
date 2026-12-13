@@ -23,6 +23,11 @@ class HabitsTab extends StatelessWidget {
           lockedNeeds:
               'Shows an interaction tag once it’s on '
               '${InsightThresholds.tagMin} rated interactions',
+          info:
+              'For each interaction tag on at least '
+              '${InsightThresholds.tagMin} rated interactions: how you rated '
+              'those on average, against your usual rating (the centre line). '
+              'Right and green: rated higher than usual. Left and red: lower.',
         ),
       ],
     );
