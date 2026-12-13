@@ -41,13 +41,13 @@ abstract final class PeopleEffectCards {
       if (lifts.isNotEmpty)
         _EffectCard(
           title: 'Lifts you',
-          subtitle: 'Your mood tends to be higher after time with them',
+          subtitle: 'Mood after time with them, against before',
           rows: lifts,
         ),
       if (drains.isNotEmpty)
         _EffectCard(
           title: 'Drains you',
-          subtitle: 'Your mood tends to be lower after time with them',
+          subtitle: 'Mood after time with them, against before',
           rows: drains,
         ),
       if (steady.isNotEmpty) _SteadyCard(rows: steady),

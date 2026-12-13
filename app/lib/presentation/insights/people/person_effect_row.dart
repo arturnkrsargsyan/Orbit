@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
-import 'package:orbit/presentation/insights/widgets/early_sign_badge.dart';
+import 'package:orbit/presentation/insights/visuals/diverging_bar.dart';
+import 'package:orbit/presentation/insights/visuals/score_dumbbell.dart';
+import 'package:orbit/presentation/insights/widgets/confidence_meter.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// One person's mood change, with how many interactions it's based on and
-/// how many were in a group. Opens to the split (just you two / in a
-/// group) and the ratings (Stage 08 answers). The name opens their page.
+/// One person's mood change as a bar from zero, coloured by direction, with
+/// what it's based on and how sure it is. Opens to before and after on the
+/// scale, the split (just you two / in a group) and the ratings (Stage 08
+/// answers, 9e). The name opens their page.
 ///
 /// Stateful only for being open.
 class PersonEffectRow extends StatefulWidget {
@@ -21,6 +25,9 @@ class PersonEffectRow extends StatefulWidget {
   final PersonEffect effect;
   final Person person;
 
+  /// A change this big reaches the end of the bar.
+  static const double barScale = 3;
+
   @override
   State<PersonEffectRow> createState() => _PersonEffectRowState();
 }
@@ -32,9 +39,13 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
   Widget build(BuildContext context) {
     final effect = widget.effect;
     final mood = effect.mood.value!;
+    final colors = context.colors;
     final secondary = context.text.bodySmall?.copyWith(
-      color: context.colors.textSecondary,
+      color: colors.textSecondary,
     );
+    final tone = mood.change >= 0
+        ? InsightColors.good(colors)
+        : InsightColors.bad(colors);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +57,10 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
                 person: widget.person,
                 trailing: Text(
                   InsightTexts.signed(mood.change),
-                  style: context.text.titleSmall,
+                  style: context.text.titleMedium?.copyWith(
+                    color: tone,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -57,6 +71,7 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
             ),
           ],
         ),
+        DivergingBar(value: mood.change, maxAbs: PersonEffectRow.barScale),
         Wrap(
           spacing: OrbitSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -65,11 +80,17 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
               InsightTexts.basis(mood.count, group: mood.groupCount),
               style: secondary,
             ),
-            if (effect.mood.strength == InsightStrength.earlySign)
-              const EarlySignBadge(),
+            ConfidenceMeter(insight: effect.mood),
           ],
         ),
         if (_open) ...[
+          const SizedBox(height: OrbitSpacing.md),
+          ScoreDumbbell(
+            from: mood.averageBefore,
+            to: mood.averageAfter,
+            fromLabel: 'before ${InsightTexts.number(mood.averageBefore)}',
+            toLabel: 'after ${InsightTexts.number(mood.averageAfter)}',
+          ),
           const SizedBox(height: OrbitSpacing.sm),
           ..._details(context, effect, mood),
         ],
@@ -86,11 +107,6 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
     final body = context.text.bodyMedium;
     final rating = effect.rating;
     return [
-      Text(
-        'Your mood: ${InsightTexts.number(mood.averageBefore)} before → '
-        '${InsightTexts.number(mood.averageAfter)} after',
-        style: body,
-      ),
       if (effect.moodSplit case final split?)
         Text(
           InsightTexts.split(split, (e) => InsightTexts.signed(e.change)),

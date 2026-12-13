@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/insights/people/person_effect_row.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 import 'insights_helpers.dart';
@@ -36,20 +37,38 @@ void main() {
     await world.open(tester);
     await openInsightsTab(tester, 'People');
 
-    expect(find.text('Lifts you'), findsOneWidget);
-    expect(find.text('+2.0'), findsOneWidget);
+    Finder inRows(String text) => find.descendant(
+      of: find.byType(PersonEffectRow),
+      matching: find.text(text),
+    );
+
+    // Ani and Ben seen this week; Cleo and Dan not in 90 days.
+    expect(find.text('Everyone · 4'), findsOneWidget);
+    expect(find.text('This week · 2'), findsOneWidget);
+
+    await scrollToInsight(tester, find.text('Lifts you'));
+    expect(inRows('+2.0'), findsOneWidget);
     // Ani's row, and the overall before and after: the same 6.
     expect(
       find.text('Based on 6 interactions · 3 in a group'),
       findsNWidgets(2),
     );
     // Ben: only the 3 in a group, so no split.
-    expect(find.text('+3.0'), findsOneWidget);
+    expect(inRows('+3.0'), findsOneWidget);
     expect(find.text('Based on 3 interactions · 3 in a group'), findsOneWidget);
+    // Ben's 3 make an early sign; Ani's 6 a finding.
+    expect(inRows('Early sign'), findsOneWidget);
+    await tester.tap(inRows('Early sign'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('This one: 3 of 5.'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
 
     // Ben (+3.0) comes first; Ani's row is the second.
     await tester.tap(find.byTooltip('More').at(1));
     await tester.pumpAndSettle();
+    expect(inRows('before 5.0'), findsOneWidget);
+    expect(inRows('after 7.0'), findsOneWidget);
     expect(find.text('Just you two: +1.0 · In a group: +3.0'), findsOneWidget);
     expect(find.text('Just you two: 6.0 · In a group: 9.0'), findsOneWidget);
   });
@@ -109,8 +128,11 @@ void main() {
 
     expect(find.text('interrupted'), findsOneWidget);
     expect(find.text('Again this week'), findsOneWidget);
-    expect(find.text('2 times · last noted yesterday'), findsOneWidget);
-    expect(find.text('deep talk · 8.0'), findsOneWidget);
+    expect(find.text('2 times'), findsOneWidget);
+    expect(find.text('last noted yesterday'), findsOneWidget);
+    expect(find.text('this week'), findsOneWidget);
+    await scrollToInsight(tester, find.text('deep talk'));
+    expect(find.text('5 ratings'), findsOneWidget);
   });
 
   testWidgets('habits with nothing noted yet', (tester) async {

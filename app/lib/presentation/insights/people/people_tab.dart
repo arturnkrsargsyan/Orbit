@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/insights/people/before_after_card.dart';
+import 'package:orbit/presentation/insights/people/circle_card.dart';
 import 'package:orbit/presentation/insights/people/closer_wishes_card.dart';
 import 'package:orbit/presentation/insights/people/most_seen_card.dart';
 import 'package:orbit/presentation/insights/people/never_logged_card.dart';
@@ -27,6 +28,7 @@ class PeopleTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return InsightTabBody(
       children: [
+        if (report.circle.people > 0) CircleCard(circle: report.circle),
         ...PeopleEffectCards.of(report.people, people),
         BeforeAfterCard(
           overall: report.beforeAfter,

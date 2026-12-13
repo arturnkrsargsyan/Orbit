@@ -51,17 +51,19 @@ class NeverLoggedCard extends StatelessWidget {
       subtitle: minCloseness == Score.min
           ? 'Everyone'
           : 'Closeness $minCloseness and up',
-      action: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('${people.length}', style: context.text.titleMedium),
-          IconButton(
-            tooltip: 'Closeness filter',
-            icon: const Icon(Icons.tune),
-            onPressed: () => _pickCloseness(context),
-          ),
-        ],
-      ),
+      trailing: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${people.length}', style: context.text.titleMedium),
+            IconButton(
+              tooltip: 'Closeness filter',
+              icon: const Icon(Icons.tune),
+              onPressed: () => _pickCloseness(context),
+            ),
+          ],
+        ),
+      ],
       children: [
         if (people.isEmpty)
           Text(

@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
+import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
+import 'package:orbit/presentation/insights/visuals/segment_bar.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Who you've seen most in the last 30 days, against your usual with them.
+/// Who you've seen most in the last 30 days: a bar each against the top,
+/// with a mark at your usual with them; red when it's less than usual.
 class MostSeenCard extends StatelessWidget {
   const MostSeenCard({
     required this.frequencies,
@@ -22,15 +25,20 @@ class MostSeenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final rows = [
       for (final f in frequencies)
         if (f.recent > 0)
           if (people[f.personId] case final person?) (f, person),
-    ].take(_shown);
+    ].take(_shown).toList();
     final period = frequencies.first.period;
+    final top = rows
+        .map((r) => [r.$1.recent.toDouble(), r.$1.usualPerPeriod ?? 0])
+        .expand((v) => v)
+        .reduce((a, b) => a > b ? a : b);
     return InsightCard(
       title: 'Who you see most',
-      subtitle: 'The last $period days',
+      meta: 'last $period days',
       children: [
         for (final (frequency, person) in rows)
           Column(
@@ -39,16 +47,29 @@ class MostSeenCard extends StatelessWidget {
               PersonLink(
                 person: person,
                 trailing: Text(
-                  InsightTexts.count(frequency.recent, 'time'),
-                  style: context.text.bodyMedium,
+                  '${frequency.recent}×',
+                  style: context.text.titleSmall,
                 ),
+              ),
+              SegmentBar(
+                segments: [
+                  (
+                    share: frequency.recent / top,
+                    color: frequency.isLessThanUsual ?? false
+                        ? InsightColors.bad(colors)
+                        : colors.accent,
+                  ),
+                ],
+                markers: [
+                  if (frequency.usualPerPeriod case final usual?) usual / top,
+                ],
               ),
               if (frequency.usualPerPeriod case final usual?)
                 Text(
-                  '${frequency.isLessThanUsual! ? 'Less than usual · ' : ''}'
-                  'usually about ${usual.round()}',
+                  '${frequency.isLessThanUsual! ? 'less than usual · ' : ''}'
+                  'usually about ${InsightTexts.count(usual.round(), 'time')}',
                   style: context.text.bodySmall?.copyWith(
-                    color: context.colors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 ),
             ],

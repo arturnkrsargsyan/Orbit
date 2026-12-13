@@ -1,20 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
-import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/utils/locked_insight.dart';
+import 'package:orbit/presentation/insights/visuals/segment_bar.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
 import 'package:orbit/presentation/insights/widgets/locked_insight_row.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// How often you usually meet each person, and who is drifting: well past
-/// their usual gap (Stage 08 thresholds). Drifting people first.
+/// How often you usually meet each person and how long it's been, as a
+/// bar: the time since you last met, against a marker at the usual gap.
+/// Green inside it, red when drifting (9e). Drifting people first.
 class RhythmsCard extends StatelessWidget {
   const RhythmsCard({required this.rhythms, required this.people, super.key});
 
   final List<PersonRhythm> rhythms;
   final Map<String, Person> people;
+
+  /// The bar shows up to twice the usual gap, so the marker sits midway
+  /// unless it's been longer.
+  static const double _usualShare = 0.5;
 
   @override
   Widget build(BuildContext context) {
@@ -40,51 +46,55 @@ class RhythmsCard extends StatelessWidget {
     final colors = context.colors;
     return InsightCard(
       title: 'Rhythm',
-      subtitle: 'How often you usually meet, and when you last did',
+      subtitle: 'Time since you last met · the mark is your usual gap',
       children: [
         for (final (rhythm, person) in shown)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PersonLink(
-                person: person,
-                trailing: Text(
-                  'every ~${InsightTexts.span(rhythm.usualGapDays)}',
-                  style: context.text.bodyMedium,
-                ),
-              ),
-              Row(
+          Builder(
+            builder: (context) {
+              final scale = [
+                rhythm.usualGapDays / _usualShare,
+                rhythm.daysSinceLast.toDouble(),
+              ].reduce((a, b) => a > b ? a : b);
+              final tone = rhythm.isDrifting
+                  ? InsightColors.bad(colors)
+                  : rhythm.daysSinceLast <= rhythm.usualGapDays
+                  ? InsightColors.good(colors)
+                  : colors.textSecondary;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (rhythm.isDrifting) ...[
-                    Icon(
-                      Icons.trending_down,
-                      size: _iconSize,
-                      color: colors.accent,
-                    ),
-                    const SizedBox(width: OrbitSpacing.xs),
-                  ],
-                  Expanded(
-                    child: Text(
-                      '${rhythm.isDrifting ? 'Drifting · ' : ''}'
-                      'last time ${InsightTexts.ago(rhythm.daysSinceLast)}',
-                      style: context.text.bodySmall?.copyWith(
-                        color: rhythm.isDrifting
-                            ? colors.accent
-                            : colors.textSecondary,
-                      ),
+                  PersonLink(
+                    person: person,
+                    trailing: rhythm.isDrifting
+                        ? Text(
+                            'drifting',
+                            style: context.text.labelMedium?.copyWith(
+                              color: tone,
+                            ),
+                          )
+                        : null,
+                  ),
+                  SegmentBar(
+                    segments: [
+                      (share: rhythm.daysSinceLast / scale, color: tone),
+                    ],
+                    markers: [rhythm.usualGapDays / scale],
+                  ),
+                  Text(
+                    'last time ${InsightTexts.ago(rhythm.daysSinceLast)} · '
+                    'usually every ~${InsightTexts.span(rhythm.usualGapDays)}',
+                    style: context.text.bodySmall?.copyWith(
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
         if (locked > 0) LockedInsightRow(locked: lockedLine),
       ],
     );
   }
-
-  /// Small, beside a line of small text.
-  static const double _iconSize = 16;
 
   /// How far past the usual gap: drifting people come first.
   static double _overdue(Rhythm rhythm) =>
