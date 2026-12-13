@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
+import 'package:orbit_core/src/domain/core/value_objects/score.dart';
 import 'package:orbit_core/src/domain/interactions/interaction.dart';
 import 'package:orbit_core/src/domain/interactions/interaction_input.dart';
 
@@ -17,6 +18,13 @@ abstract interface class IInteractionRepository {
   /// The latest interaction moment per person ID. People never met are
   /// missing. Feeds the People list and Reconnect.
   Stream<Result<Map<String, LocalMoment>>> watchLastContacts();
+
+  /// The ratings of each person's latest [perPerson] rated interactions,
+  /// newest first. Unrated interactions are skipped; people without any
+  /// rating are missing. Feeds the People list's "lately" dot.
+  Stream<Result<Map<String, List<Score>>>> watchRecentRatings({
+    int perPerson = 3,
+  });
 
   /// Saves the interaction, its people, tags and mood after in one
   /// transaction: all or nothing.

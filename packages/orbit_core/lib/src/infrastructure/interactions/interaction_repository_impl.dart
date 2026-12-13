@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
+import 'package:orbit_core/src/domain/core/value_objects/score.dart';
 import 'package:orbit_core/src/domain/interactions/i_interaction_repository.dart';
 import 'package:orbit_core/src/domain/interactions/interaction.dart';
 import 'package:orbit_core/src/domain/interactions/interaction_input.dart';
@@ -103,6 +104,40 @@ class InteractionRepositoryImpl implements IInteractionRepository {
             row.read<int>('offset_minutes'),
           ),
       };
+    },
+  );
+
+  @override
+  Stream<Result<Map<String, List<Score>>>> watchRecentRatings({
+    int perPerson = 3,
+  }) => _db.watchLoad(
+    {_db.interactions, _db.interactionParticipants},
+    'load recent ratings',
+    () async {
+      // ROW_NUMBER numbers each person's rated interactions, newest first,
+      // so one query returns the latest few for everyone.
+      final rows = await _db
+          .customSelect(
+            'SELECT person_id, rating FROM ('
+            '  SELECT p.person_id AS person_id, i.rating AS rating, '
+            '  ROW_NUMBER() OVER ('
+            '    PARTITION BY p.person_id ORDER BY i.occurred_at DESC'
+            '  ) AS position '
+            '  FROM interaction_participants p '
+            '  JOIN interactions i ON i.id = p.interaction_id '
+            '  WHERE p.deleted_at IS NULL AND i.deleted_at IS NULL '
+            '  AND i.rating IS NOT NULL'
+            ') WHERE position <= ? ORDER BY person_id, position',
+            variables: [Variable.withInt(perPerson)],
+          )
+          .get();
+      final ratings = <String, List<Score>>{};
+      for (final row in rows) {
+        (ratings[row.read<String>('person_id')] ??= []).add(
+          Score(row.read<int>('rating')),
+        );
+      }
+      return ratings;
     },
   );
 

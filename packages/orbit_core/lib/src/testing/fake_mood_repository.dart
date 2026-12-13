@@ -31,6 +31,36 @@ class FakeMoodRepository implements IMoodRepository {
   /// Every stored mood, in creation order.
   List<MoodEntry> get entries => List.unmodifiable(_entries);
 
+  /// Fires after every change, for fakes built on top of this one.
+  Stream<void> get changes => _changes.stream;
+
+  /// The "mood after" of [interactionId], as the interaction fake saves it:
+  /// updates [existingId] in place, or adds a new linked mood.
+  MoodEntry saveLinked({
+    required MoodInput input,
+    required String interactionId,
+    String? existingId,
+  }) {
+    final index = existingId == null
+        ? -1
+        : _entries.indexWhere((e) => e.id == existingId);
+    final id = index < 0 ? 'mood-${_nextId++}' : existingId!;
+    final entry = _toEntry(id, input, interactionId: interactionId);
+    index < 0 ? _entries.add(entry) : _entries[index] = entry;
+    _changes.add(null);
+    return entry;
+  }
+
+  /// Keeps [interactionId]'s mood after but unlinks it (vault: Mood log).
+  void unlinkFrom(String interactionId) {
+    for (var i = 0; i < _entries.length; i++) {
+      if (_entries[i].interactionId == interactionId) {
+        _entries[i] = _entries[i].copyWith(interactionId: null);
+      }
+    }
+    _changes.add(null);
+  }
+
   @override
   Stream<Result<List<MoodEntry>>> watchDays(LocalDate from, LocalDate to) =>
       _watch(() {

@@ -162,6 +162,25 @@ void main() {
     expect(last, hasLength(2));
   });
 
+  test('recent ratings: newest first, unrated skipped, capped', () async {
+    for (final (day, rating) in [(1, 3), (2, null), (3, 5), (4, 8), (5, 9)]) {
+      await h.interactions.create(
+        InteractionInput(
+          moment: at(day, 9),
+          participantIds: {anna.id},
+          rating: rating == null ? null : Score(rating),
+        ),
+      );
+    }
+    await h.interactions.create(
+      InteractionInput(moment: at(6, 9), participantIds: {ben.id}),
+    );
+
+    final ratings = await h.interactions.watchRecentRatings().firstValue();
+    expect(ratings[anna.id], [Score(9), Score(8), Score(5)]);
+    expect(ratings.containsKey(ben.id), isFalse, reason: 'never rated');
+  });
+
   test('archived people can still take part', () async {
     (await h.people.archive(ben.id)).orThrow();
     final saved = await h.interactions.create(
