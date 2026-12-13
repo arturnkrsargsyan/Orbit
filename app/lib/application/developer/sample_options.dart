@@ -39,8 +39,8 @@ final class SampleOptions {
   /// The sheet's limits.
   static const int mostMoodsADay = 10;
   static const int fewestPeople = 2;
-  static const int mostPeople = 15;
-  static const int mostInteractionsAWeek = 14;
+  static const int mostPeople = 60;
+  static const int mostInteractionsAWeek = 20;
 
   SampleOptions copyWith({
     SampleSpan? span,

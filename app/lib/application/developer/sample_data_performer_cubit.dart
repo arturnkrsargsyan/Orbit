@@ -191,24 +191,59 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     return added;
   }
 
-  /// Made-up first names: no real people.
-  static const _names = [
-    'Ani Petrosyan',
-    'Ben Carter',
-    'Chloe Martin',
-    'Davit Hakobyan',
-    'Elena Rossi',
-    'Felix Wagner',
-    'Grace Kim',
-    'Hugo Laurent',
-    'Isla Murphy',
-    'Jonas Berg',
-    'Lilit Sargsyan',
-    'Maya Cohen',
-    'Noah Silva',
-    'Olivia Brown',
-    'Sam Taylor',
+  /// Made-up names, put together: no real people.
+  static const _firstNames = [
+    'Ani',
+    'Ben',
+    'Chloe',
+    'Davit',
+    'Elena',
+    'Felix',
+    'Grace',
+    'Hugo',
+    'Isla',
+    'Jonas',
+    'Lilit',
+    'Maya',
+    'Noah',
+    'Olivia',
+    'Sam',
+    'Tara',
+    'Viktor',
+    'Wen',
+    'Yara',
+    'Zoe',
   ];
+  static const _lastNames = [
+    'Petrosyan',
+    'Carter',
+    'Martin',
+    'Hakobyan',
+    'Rossi',
+    'Wagner',
+    'Kim',
+    'Laurent',
+    'Murphy',
+    'Berg',
+    'Sargsyan',
+    'Cohen',
+    'Silva',
+    'Brown',
+    'Taylor',
+  ];
+
+  /// The [i]th made-up name: every first name once, then again with
+  /// surnames shifted along, so up to [SampleOptions.mostPeople] are all
+  /// different.
+  static String _name(int i) {
+    final round = i ~/ _firstNames.length;
+    return '${_firstNames[i % _firstNames.length]} '
+        '${_lastNames[(round * _surnameShift + i) % _lastNames.length]}';
+  }
+
+  /// Moves each round of first names onto other surnames.
+  static const int _surnameShift = 7;
+
   static const _personTags = {
     TagKind.role: ['friend', 'family', 'colleague', 'neighbour', 'mentor'],
     TagKind.feeling: ['love', 'admire', 'trust', 'grateful', 'wary'],
@@ -230,7 +265,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
         kind: await _tagIds(kind, labels),
     };
     final added = <Person>[];
-    for (var i = 0; i < count && i < _names.length; i++) {
+    for (var i = 0; i < count; i++) {
       final closeness = 2 + _random.nextInt(9);
       // The first two have birthdays in the next few days.
       final birthday = i < 2
@@ -241,7 +276,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
               1,
             ).addDays(_random.nextInt(28));
       final input = PersonInput(
-        name: _names[i],
+        name: _name(i),
         closeness: Score(closeness.clamp(Score.min, Score.max)),
         desiredCloseness: _chance(2)
             ? Score((closeness + _noise(2)).clamp(Score.min, Score.max))
