@@ -4,15 +4,14 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 
 /// One option of [SlidingSegments].
 class SlidingSegment<T> {
-  const SlidingSegment({
-    required this.value,
-    required this.label,
-    required this.icon,
-  });
+  const SlidingSegment({required this.value, required this.label, this.icon});
 
   final T value;
   final String label;
-  final IconData icon;
+
+  /// Left out where the labels need all the room (four options on a
+  /// narrow phone).
+  final IconData? icon;
 }
 
 /// Pick one of a few options: a soft track with a pill that slides under
@@ -157,13 +156,15 @@ class _SegmentItem<T> extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TweenAnimationBuilder<Color?>(
-                tween: ColorTween(end: color),
-                duration: duration,
-                builder: (_, value, _) =>
-                    Icon(segment.icon, size: iconSize, color: value),
-              ),
-              const SizedBox(width: OrbitSpacing.xs),
+              if (segment.icon case final icon?) ...[
+                TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: color),
+                  duration: duration,
+                  builder: (_, value, _) =>
+                      Icon(icon, size: iconSize, color: value),
+                ),
+                const SizedBox(width: OrbitSpacing.xs),
+              ],
               Flexible(
                 child: AnimatedDefaultTextStyle(
                   duration: duration,
@@ -174,10 +175,11 @@ class _SegmentItem<T> extends StatelessWidget {
                             ? FontWeight.w600
                             : FontWeight.w500,
                       ),
-                  child: Text(
-                    segment.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  // Shrinks a little rather than cutting the word on the
+                  // narrowest phones (four options at 320 wide).
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(segment.label, maxLines: 1),
                   ),
                 ),
               ),

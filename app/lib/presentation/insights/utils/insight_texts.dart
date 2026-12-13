@@ -1,0 +1,52 @@
+import 'package:orbit_core/orbit_core.dart';
+
+/// Small pieces of wording shared by the Insights tabs and the person page.
+/// Says what happened and how much is behind it, never a cause (vault:
+/// Product, "Honest insights").
+abstract final class InsightTexts {
+  /// Gaps up to this many days read in days, longer ones in weeks: "12
+  /// days" is clearer than "2 weeks", "5 weeks" than "35 days".
+  static const int _daysUpTo = 13;
+
+  static const int _daysPerWeek = 7;
+
+  /// One decimal, the way averages read naturally: "7.2", "6.0".
+  static String number(double value) => value.toStringAsFixed(1);
+
+  /// "+1.2", "−0.4", with a real minus sign.
+  static String signed(double value) =>
+      '${value < 0 ? '−' : '+'}${number(value.abs())}';
+
+  /// "1 interaction", "3 interactions".
+  static String count(int n, String noun, [String? plural]) =>
+      n == 1 ? '1 $noun' : '$n ${plural ?? '${noun}s'}';
+
+  /// "Based on 6 interactions · 4 in a group" (Stage 08 answers: the group
+  /// share is shown honestly).
+  static String basis(int n, {String noun = 'interaction', int group = 0}) =>
+      'Based on ${count(n, noun)}${group > 0 ? ' · $group in a group' : ''}';
+
+  /// "10 days", "5 weeks".
+  static String span(int days) => days <= _daysUpTo
+      ? count(days, 'day')
+      : count(days ~/ _daysPerWeek, 'week');
+
+  /// "today", "yesterday", "5 weeks ago".
+  static String ago(int days) => switch (days) {
+    0 => 'today',
+    1 => 'yesterday',
+    _ => '${span(days)} ago',
+  };
+
+  /// "You usually meet every ~10 days · last time 5 weeks ago".
+  static String rhythm(Rhythm rhythm) =>
+      'You usually meet every ~${span(rhythm.usualGapDays)} · '
+      'last time ${ago(rhythm.daysSinceLast)}';
+
+  /// "3 of 4 done".
+  static String followThrough(FollowThrough value) =>
+      '${value.done} of ${value.ended} done';
+
+  /// "78%".
+  static String percent(double share) => '${(share * 100).round()}%';
+}

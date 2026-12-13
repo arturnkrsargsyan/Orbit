@@ -1,0 +1,50 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/core/extensions/context_x.dart';
+import 'package:orbit/presentation/core/router/app_router.gr.dart';
+import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/person_avatar.dart';
+import 'package:orbit_core/orbit_core.dart';
+
+/// A person's avatar and name in an insight; tapping opens their page.
+class PersonLink extends StatelessWidget {
+  const PersonLink({required this.person, this.trailing, super.key});
+
+  final Person person;
+
+  /// Next to the name, e.g. "+1.2".
+  final Widget? trailing;
+
+  /// Smaller than in lists: here the person is part of a sentence.
+  static const double _avatarSize = 32;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: OrbitRadii.mdAll,
+      onTap: () => context.router.push(PersonRoute(personId: person.id)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.xxs),
+        child: Row(
+          children: [
+            PersonAvatar(
+              name: person.name,
+              closeness: person.closeness,
+              size: _avatarSize,
+            ),
+            const SizedBox(width: OrbitSpacing.sm),
+            Expanded(
+              child: Text(
+                person.name,
+                style: context.text.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+      ),
+    );
+  }
+}

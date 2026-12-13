@@ -42,7 +42,10 @@ void main() {
 
     await tester.tap(find.text('Insights'));
     await tester.pumpAndSettle();
-    expect(find.text('Patterns take a little time'), findsOneWidget);
+    expect(
+      find.text('Insights appear as you log. These are closest.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Map'));
     await tester.pumpAndSettle();
