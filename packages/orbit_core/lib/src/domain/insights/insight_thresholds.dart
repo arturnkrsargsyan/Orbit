@@ -60,6 +60,10 @@ abstract final class InsightThresholds {
   /// Twice within this many days, the latest in it: "again this week".
   static const int mistakeAgainDays = 7;
 
+  /// The weekly strip under each mistake: 12 weeks fit inside the 90-day
+  /// ranking, and show a season at a glance.
+  static const int mistakeStripWeeks = 12;
+
   /// The ranking of mistakes looks this far back.
   static const int mistakeRankDays = 90;
 

@@ -19,9 +19,28 @@ final class FollowThrough {
   String toString() => '$done of $ended done';
 }
 
+/// Plans from made to logged: each step a share of the one before.
+final class PlanFunnel {
+  const PlanFunnel({
+    required this.made,
+    required this.ended,
+    required this.done,
+    required this.logged,
+  });
+
+  final int made;
+
+  /// Done or didn't happen.
+  final int ended;
+  final int done;
+
+  /// Done, and logged as an interaction.
+  final int logged;
+}
+
 /// Follow-through overall and per person. Open plans don't count yet.
 final class PlanFollowThrough {
-  PlanFollowThrough._(this.overall, this.perPerson);
+  PlanFollowThrough._(this.overall, this.perPerson, this.funnel);
 
   factory PlanFollowThrough.of(List<Plan> plans) {
     FollowThrough count(Iterable<Plan> plans) => FollowThrough(
@@ -45,10 +64,25 @@ final class PlanFollowThrough {
         (byPerson[id] ??= []).add(plan);
       }
     }
-    return PlanFollowThrough._(insight(plans), {
-      for (final entry in byPerson.entries) entry.key: insight(entry.value),
-    });
+    final all = count(plans);
+    return PlanFollowThrough._(
+      insight(plans),
+      {for (final entry in byPerson.entries) entry.key: insight(entry.value)},
+      PlanFunnel(
+        made: plans.length,
+        ended: all.ended,
+        done: all.done,
+        logged: plans
+            .where(
+              (p) => p.status == PlanStatus.done && p.interactionId != null,
+            )
+            .length,
+      ),
+    );
   }
+
+  /// Made, ended, done, logged.
+  final PlanFunnel funnel;
 
   final Insight<FollowThrough> overall;
 

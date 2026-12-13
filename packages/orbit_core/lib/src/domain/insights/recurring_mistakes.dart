@@ -16,9 +16,14 @@ final class MistakeStat {
     required this.weeksSinceLast,
     required this.againThisWeek,
     required this.trend,
+    this.weekly = const [],
   });
 
   final Tag tag;
+
+  /// Times noted in each of the last [InsightThresholds.mistakeStripWeeks]
+  /// weeks (7-day spans ending today), oldest first.
+  final List<int> weekly;
 
   /// Times noted in the last 90 days.
   final int count;
@@ -111,6 +116,18 @@ abstract final class RecurringMistakes {
       weeksSinceLast: last.daysUntil(today) ~/ DateTime.daysPerWeek,
       againThisWeek: again,
       trend: trend,
+      weekly: [
+        for (
+          var week = InsightThresholds.mistakeStripWeeks - 1;
+          week >= 0;
+          week--
+        )
+          dates.where((d) {
+            final ago = d.daysUntil(today);
+            return ago >= week * DateTime.daysPerWeek &&
+                ago < (week + 1) * DateTime.daysPerWeek;
+          }).length,
+      ],
     );
   }
 }

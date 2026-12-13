@@ -25,6 +25,10 @@ void main() {
     expect(first.isRecurring, isTrue);
     expect(first.againThisWeek, isTrue);
     expect(first.weeksSinceLast, 0);
+    // Days 2 and 5 ago: both in the latest week of the strip.
+    expect(first.weekly, hasLength(12));
+    expect(first.weekly.last, 2);
+    expect(first.weekly.reduce((a, b) => a + b), 2);
     // Too few notes to tell a trend.
     expect(first.trend, isNull);
 

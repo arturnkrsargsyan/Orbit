@@ -13,6 +13,7 @@ export 'src/domain/core/value_objects/local_moment.dart';
 export 'src/domain/core/value_objects/partial_date.dart';
 export 'src/domain/core/value_objects/score.dart';
 export 'src/domain/data/i_data_reset_repository.dart';
+export 'src/domain/insights/circle_funnel.dart';
 export 'src/domain/insights/closer_wish.dart';
 export 'src/domain/insights/i_insight_data_repository.dart';
 export 'src/domain/insights/insight.dart';

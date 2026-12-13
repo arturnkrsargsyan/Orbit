@@ -53,6 +53,8 @@ final class WeeklySummary {
     required this.mistakeCount,
     required this.topMistake,
     required this.plansDone,
+    this.previousInteractionCount = 0,
+    this.previousPeopleSeen = 0,
   });
 
   /// Locked unless the span has a few moods or an interaction. [offset]
@@ -119,8 +121,16 @@ final class WeeklySummary {
             ? null
             : mistakes.values.reduce((a, b) => b.$2 > a.$2 ? b : a).$1;
 
+        final before = [
+          for (final interaction in data.interactions)
+            if (previous.contains(interaction.moment.date)) interaction,
+        ];
         return WeeklySummary(
           span: span,
+          previousInteractionCount: before.length,
+          previousPeopleSeen: {
+            for (final interaction in before) ...interaction.participantIds,
+          }.length,
           mood: MoodAverage.of(moods),
           previousMood: MoodAverage.of(
             data.moods.where((m) => previous.contains(m.moment.date)),
@@ -172,4 +182,8 @@ final class WeeklySummary {
   final int mistakeCount;
   final Tag? topMistake;
   final int plansDone;
+
+  /// The span before, for the change chips.
+  final int previousInteractionCount;
+  final int previousPeopleSeen;
 }

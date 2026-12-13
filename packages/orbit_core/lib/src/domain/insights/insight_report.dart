@@ -1,5 +1,6 @@
 import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
+import 'package:orbit_core/src/domain/insights/circle_funnel.dart';
 import 'package:orbit_core/src/domain/insights/closer_wish.dart';
 import 'package:orbit_core/src/domain/insights/insight.dart';
 import 'package:orbit_core/src/domain/insights/insight_data.dart';
@@ -37,6 +38,7 @@ final class InsightReport {
     required this.moodTags,
     required this.interactionTags,
     required this.followThrough,
+    required this.circle,
     required this.closerWishes,
     required this.neverLogged,
     required this.lastWeek,
@@ -108,6 +110,7 @@ final class InsightReport {
       moodTags: TagAverages.ofMoods(moods),
       interactionTags: TagAverages.ofInteractions(interactions),
       followThrough: PlanFollowThrough.of(data.plans),
+      circle: CircleFunnel.of(active, interactions, today: today),
       closerWishes: [
         for (final person in active)
           if ((person.desiredCloseness?.value ?? 0) > person.closeness.value)
@@ -166,6 +169,9 @@ final class InsightReport {
   final List<TagAverage> moodTags;
   final List<TagAverage> interactionTags;
   final PlanFollowThrough followThrough;
+
+  /// Everyone you keep, narrowing to who you've seen lately.
+  final CircleFunnel circle;
   final List<CloserWish> closerWishes;
 
   /// People at the chosen closeness or above with nothing logged, closest

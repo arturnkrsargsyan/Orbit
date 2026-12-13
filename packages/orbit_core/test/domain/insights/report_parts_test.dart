@@ -36,5 +36,26 @@ void main() {
     expect(result.overall.value.toString(), '2 of 4 done');
     expect(result.perPerson['ben']!.value!.rate, closeTo(1 / 3, 0.001));
     expect(result.perPerson['ani']!.isLocked, isTrue);
+    final funnel = result.funnel;
+    expect(
+      (funnel.made, funnel.ended, funnel.done, funnel.logged),
+      (5, 4, 2, 0),
+    );
+  });
+
+  test('the circle narrows to who you saw lately; groups count for all', () {
+    final circle = CircleFunnel.of(
+      [person('ani'), person('ben'), person('cleo'), person('dan')],
+      [
+        talk(daysAgo(2), {'ani', 'ben'}),
+        talk(daysAgo(20), {'cleo'}),
+        talk(daysAgo(60), {'dan', 'gone'}),
+      ],
+      today: today,
+    );
+    expect(
+      (circle.people, circle.seen90, circle.seen30, circle.seen7),
+      (4, 4, 3, 2),
+    );
   });
 }

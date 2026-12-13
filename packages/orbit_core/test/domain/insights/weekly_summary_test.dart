@@ -83,5 +83,8 @@ void main() {
     expect(summary.mistakeCount, 2);
     expect(summary.topMistake, interrupted);
     expect(summary.plansDone, 1);
+    // 6 to 12 Dec before: 29 Nov to 5 Dec holds none of the talks.
+    expect(summary.previousInteractionCount, 0);
+    expect(summary.previousPeopleSeen, 0);
   });
 }
