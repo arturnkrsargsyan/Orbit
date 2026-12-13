@@ -6,6 +6,7 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/app/app_global_providers.dart';
 import 'package:orbit/presentation/core/extensions/theme_preference_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/unfocus_on_tap_outside.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 class OrbitApp extends StatefulWidget {
@@ -36,6 +37,9 @@ class _OrbitAppState extends State<OrbitApp> {
               darkTheme: OrbitTheme.dark(),
               themeMode: theme.themeMode,
               routerConfig: _routerConfig,
+              // Above every route, sheets and dialogs included.
+              builder: (context, child) =>
+                  UnfocusOnTapOutside(child: child ?? const SizedBox.shrink()),
             ),
           ),
     );
