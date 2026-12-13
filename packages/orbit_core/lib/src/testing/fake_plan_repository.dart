@@ -51,6 +51,10 @@ class FakePlanRepository implements IPlanRepository {
   );
 
   @override
+  Stream<Result<List<Plan>>> watchAll() =>
+      fakeWatch(_changes.stream, () => [..._plans], failure: () => failWatch);
+
+  @override
   Stream<Result<Plan?>> watchForInteraction(String interactionId) => fakeWatch(
     _changes.stream,
     () => _plans.where((p) => p.interactionId == interactionId).firstOrNull,

@@ -10,6 +10,9 @@ abstract interface class IPlanRepository {
   /// Plans not yet done or let go, for "Coming up" and the Plans screen.
   Stream<Result<List<Plan>>> watchOpen();
 
+  /// Every plan, open and ended. For insights (follow-through).
+  Stream<Result<List<Plan>>> watchAll();
+
   /// The plan an interaction was logged for, if any.
   Stream<Result<Plan?>> watchForInteraction(String interactionId);
 

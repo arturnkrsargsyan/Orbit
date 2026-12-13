@@ -77,6 +77,10 @@ class FakeMoodRepository implements IMoodRepository {
       });
 
   @override
+  Stream<Result<List<MoodEntry>>> watchAll() =>
+      _watch(() => [..._entries]..sort((a, b) => a.moment.compareTo(b.moment)));
+
+  @override
   Stream<Result<MoodEntry>> watch(String id) => _watch(
     () => _entries.firstWhere(
       (e) => e.id == id,

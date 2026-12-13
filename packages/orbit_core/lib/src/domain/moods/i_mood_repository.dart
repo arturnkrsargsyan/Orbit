@@ -9,6 +9,9 @@ abstract interface class IMoodRepository {
   /// oldest first. Includes moods logged with interactions.
   Stream<Result<List<MoodEntry>>> watchDays(LocalDate from, LocalDate to);
 
+  /// Every entry, oldest first. For insights, which look at all of it.
+  Stream<Result<List<MoodEntry>>> watchAll();
+
   Stream<Result<MoodEntry>> watch(String id);
 
   /// Whether any mood was ever logged (and not deleted). Today uses it to

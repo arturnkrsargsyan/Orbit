@@ -22,6 +22,12 @@ final class LocalDate implements Comparable<LocalDate> {
 
   LocalDate addDays(int days) => LocalDate(year, month, day + days);
 
+  /// Monday is 1, Sunday 7, like [DateTime.weekday].
+  int get weekday => _utcMidnight.weekday;
+
+  /// The Monday of this date's week (weeks start on Monday).
+  LocalDate get startOfWeek => addDays(1 - weekday);
+
   /// Whole days from this date to [other]; negative if [other] is earlier.
   int daysUntil(LocalDate other) =>
       other._utcMidnight.difference(_utcMidnight).inDays;

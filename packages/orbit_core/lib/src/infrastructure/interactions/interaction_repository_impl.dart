@@ -60,6 +60,17 @@ class InteractionRepositoryImpl implements IInteractionRepository {
       });
 
   @override
+  Stream<Result<List<Interaction>>> watchAll() =>
+      _db.watchLoad(_tables, 'load interactions', () async {
+        final rows =
+            await (_db.select(_db.interactions)
+                  ..where((i) => i.deletedAt.isNull())
+                  ..orderBy([(i) => OrderingTerm.asc(i.occurredAt)]))
+                .get();
+        return _complete(rows);
+      });
+
+  @override
   Stream<Result<List<Interaction>>> watchForPerson(String personId) =>
       _db.watchLoad(_tables, 'load interactions', () async {
         final p = _db.interactionParticipants;

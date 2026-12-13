@@ -1,4 +1,5 @@
 import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
+import 'package:orbit_core/src/domain/insights/insight_thresholds.dart';
 import 'package:orbit_core/src/domain/interactions/interaction.dart';
 import 'package:orbit_core/src/domain/moods/mood_entry.dart';
 
@@ -11,28 +12,32 @@ import 'package:orbit_core/src/domain/moods/mood_entry.dart';
 ///   [window] after it;
 /// - without both, it gives no data point.
 ///
-/// A group interaction counts fully for each person in it; Stage 08 may
-/// refine that.
+/// A group interaction counts fully for each person in it, and
+/// [groupCount] says how many of the [count] were in a group (Stage 08
+/// answers).
 final class MoodEffect {
   const MoodEffect._({
     required this.count,
+    required this.groupCount,
     required this.averageBefore,
     required this.averageAfter,
   });
 
-  /// How far from an interaction a mood still says something about it.
-  static const Duration window = Duration(hours: 6);
+  /// See [InsightThresholds.moodWindow].
+  static const Duration window = InsightThresholds.moodWindow;
 
-  /// Fewer usable interactions than this, and the effect is hidden: with
-  /// one or two it would mostly be chance (Stage 06 answers).
-  static const int minCount = 3;
+  /// Fewer usable interactions than this, and the effect is hidden.
+  static const int minCount = InsightThresholds.effectMin;
 
   /// From this many on the effect reads as a finding; below, as an early
   /// sign.
-  static const int confidentCount = 5;
+  static const int confidentCount = InsightThresholds.effectConfident;
 
   /// Interactions that had a mood both before and after.
   final int count;
+
+  /// How many of [count] had more than one person in them.
+  final int groupCount;
   final double averageBefore;
   final double averageAfter;
 
@@ -43,6 +48,11 @@ final class MoodEffect {
 
   bool get isConfident => count >= confidentCount;
 
+  @override
+  String toString() =>
+      'MoodEffect(${averageBefore.toStringAsFixed(1)} → '
+      '${averageAfter.toStringAsFixed(1)}, $count, $groupCount in a group)';
+
   /// Pairs [interactions] with the [moods] around them. [moods] may hold
   /// any moods; only those near an interaction are used.
   static MoodEffect of(
@@ -51,6 +61,7 @@ final class MoodEffect {
   ) {
     final sorted = [...moods]..sort((a, b) => a.moment.compareTo(b.moment));
     var count = 0;
+    var groupCount = 0;
     var before = 0;
     var after = 0;
     for (final interaction in interactions) {
@@ -58,11 +69,13 @@ final class MoodEffect {
       final moodAfter = interaction.moodAfter ?? _after(interaction, sorted);
       if (moodBefore == null || moodAfter == null) continue;
       count++;
+      if (interaction.participantIds.length > 1) groupCount++;
       before += moodBefore.score.value;
       after += moodAfter.score.value;
     }
     return MoodEffect._(
       count: count,
+      groupCount: groupCount,
       averageBefore: count == 0 ? 0 : before / count,
       averageAfter: count == 0 ? 0 : after / count,
     );

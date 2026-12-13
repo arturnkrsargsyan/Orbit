@@ -66,6 +66,11 @@ class FakeInteractionRepository implements IInteractionRepository {
       );
 
   @override
+  Stream<Result<List<Interaction>>> watchAll() => _watch(
+    () => [...interactions]..sort((a, b) => a.moment.compareTo(b.moment)),
+  );
+
+  @override
   Stream<Result<List<Interaction>>> watchForPerson(String personId) => _watch(
     () => [
       for (final i in interactions)

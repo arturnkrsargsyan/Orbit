@@ -53,6 +53,18 @@ class MoodRepositoryImpl implements IMoodRepository {
       });
 
   @override
+  Stream<Result<List<MoodEntry>>> watchAll() =>
+      _db.watchLoad(_tables, 'load moods', () async {
+        final m = _db.moodEntries;
+        final rows =
+            await (_db.select(m)
+                  ..where((e) => e.deletedAt.isNull())
+                  ..orderBy([(e) => OrderingTerm.asc(e.occurredAt)]))
+                .get();
+        return _db.moodEntriesFrom(rows);
+      });
+
+  @override
   Stream<Result<MoodEntry>> watch(String id) =>
       _db.watchLoad(_tables, 'load the mood', () => _load(id));
 

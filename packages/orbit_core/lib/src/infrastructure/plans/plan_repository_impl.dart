@@ -63,6 +63,17 @@ class PlanRepositoryImpl implements IPlanRepository {
       });
 
   @override
+  Stream<Result<List<Plan>>> watchAll() =>
+      _db.watchLoad(_tables, 'load plans', () async {
+        return _complete(
+          await (_db.select(_db.plans)
+                ..where((r) => r.deletedAt.isNull())
+                ..orderBy([(r) => OrderingTerm.asc(r.createdAt)]))
+              .get(),
+        );
+      });
+
+  @override
   Stream<Result<Plan?>> watchForInteraction(String interactionId) =>
       _db.watchLoad(_tables, 'load the plan', () async {
         final rows =
