@@ -5,15 +5,9 @@ sealed class SampleDataPerformerState with _$SampleDataPerformerState {
   const factory SampleDataPerformerState.initial() = _Initial;
   const factory SampleDataPerformerState.inProgress() = _InProgress;
 
-  /// [count] items were added; [what] names them ("moods", "people").
-  const factory SampleDataPerformerState.success({
-    required int count,
-    required String what,
-  }) = _Success;
-
-  /// Sample interactions and connections need people (two, for a
-  /// connection).
-  const factory SampleDataPerformerState.needsPeople() = _NeedsPeople;
+  /// Everything was replaced with sample data: "412 moods, 10 people…".
+  const factory SampleDataPerformerState.generated({required String summary}) =
+      _Generated;
 
   /// Everything logged was deleted.
   const factory SampleDataPerformerState.cleared() = _Cleared;

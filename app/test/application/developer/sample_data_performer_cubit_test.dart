@@ -2,230 +2,130 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
+import 'package:orbit/application/developer/sample_options.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
-void main() {
-  test('adds two weeks of moods, none in the future', () async {
-    final clock = FakeClock(
-      nowUtc: DateTime.utc(2026, 12, 12, 6),
-      utcOffset: const Duration(hours: 4),
+/// The fakes a [SampleDataPerformerCubit] writes to.
+final class _World {
+  _World({int seed = 1}) {
+    moods = FakeMoodRepository(tags: tags);
+    people = FakePersonRepository(tags: tags, clock: clock);
+    interactions = FakeInteractionRepository(tags: tags, moods: moods);
+    relations = FakeRelationRepository(tags: tags);
+    // How much there was when it cleared: the clear comes first.
+    reset = FakeDataResetRepository(
+      onClear: () => atClear = people.people.length + moods.entries.length,
     );
-    final tags = FakeTagRepository();
-    final moods = FakeMoodRepository(tags: tags);
-    final cubit = SampleDataPerformerCubit(
-      moods,
-      FakePersonRepository(tags: tags),
-      FakeInteractionRepository(tags: tags),
-      FakeRelationRepository(tags: tags),
-      FakePlanRepository(),
-      FakeDataResetRepository(),
-      tags,
-      clock,
-      random: Random(1),
-    );
-    addTearDown(cubit.close);
-
-    await cubit.addSampleMoods();
-
-    final added = cubit.state.maybeWhen(
-      success: (count, _) => count,
-      orElse: () => -1,
-    );
-    expect(added, moods.entries.length);
-    expect(added, greaterThan(SampleDataPerformerCubit.days));
-    expect(
-      moods.entries.every((m) => !m.moment.utc.isAfter(clock.nowUtc())),
-      isTrue,
-    );
-    final days = moods.entries.map((m) => m.moment.date).toSet();
-    expect(
-      days.length,
-      greaterThanOrEqualTo(SampleDataPerformerCubit.days - 1),
-    );
-    expect(tags.tags.every((t) => t.kind == TagKind.mood), isTrue);
-  });
-
-  test('adds people with tags of person kinds only', () async {
-    final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 6));
-    final tags = FakeTagRepository();
-    final people = FakePersonRepository(tags: tags, clock: clock);
-    final cubit = SampleDataPerformerCubit(
-      FakeMoodRepository(tags: tags),
-      people,
-      FakeInteractionRepository(tags: tags),
-      FakeRelationRepository(tags: tags),
-      FakePlanRepository(),
-      FakeDataResetRepository(),
-      tags,
-      clock,
-      random: Random(2),
-    );
-    addTearDown(cubit.close);
-
-    await cubit.addSamplePeople();
-
-    expect(people.people, hasLength(15));
-    expect(
-      cubit.state.maybeWhen(
-        success: (count, what) => '$count $what',
-        orElse: () => '',
-      ),
-      '15 people',
-    );
-    expect(
-      tags.tags.every((t) => PersonInput.allowedTagKinds.contains(t.kind)),
-      isTrue,
-    );
-  });
-
-  test('adds interactions with your people, moods after included', () async {
-    final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 23));
-    final tags = FakeTagRepository();
-    final moods = FakeMoodRepository(tags: tags);
-    final people = FakePersonRepository(tags: tags, clock: clock);
-    final interactions = FakeInteractionRepository(tags: tags, moods: moods);
-    final cubit = SampleDataPerformerCubit(
+    cubit = SampleDataPerformerCubit(
       moods,
       people,
       interactions,
-      FakeRelationRepository(tags: tags),
-      FakePlanRepository(),
-      FakeDataResetRepository(),
-      tags,
-      clock,
-      random: Random(3),
-    );
-    addTearDown(cubit.close);
-
-    await cubit.addSampleInteractions();
-    expect(cubit.state, const SampleDataPerformerState.needsPeople());
-
-    await cubit.addSamplePeople();
-    await cubit.addSampleInteractions();
-
-    final added = interactions.interactions;
-    expect(added, hasLength(SampleDataPerformerCubit.interactionCount));
-    final ids = {for (final p in people.people) p.id};
-    expect(added.every((i) => ids.containsAll(i.participantIds)), isTrue);
-    expect(moods.entries.every((m) => m.interactionId != null), isTrue);
-    expect(moods.entries, isNotEmpty);
-  });
-
-  test('adds connections between different people, each pair once', () async {
-    final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 12));
-    final tags = FakeTagRepository();
-    final people = FakePersonRepository(tags: tags, clock: clock);
-    final relations = FakeRelationRepository(tags: tags);
-    final cubit = SampleDataPerformerCubit(
-      FakeMoodRepository(tags: tags),
-      people,
-      FakeInteractionRepository(tags: tags),
       relations,
-      FakePlanRepository(),
-      FakeDataResetRepository(),
-      tags,
-      clock,
-      random: Random(4),
-    );
-    addTearDown(cubit.close);
-
-    await cubit.addSampleConnections();
-    expect(cubit.state, const SampleDataPerformerState.needsPeople());
-
-    await cubit.addSamplePeople();
-    await cubit.addSampleConnections();
-
-    expect(
-      relations.relations,
-      hasLength(SampleDataPerformerCubit.connectionCount),
-    );
-    // Either way round is the same pair.
-    final pairs = {
-      for (final r in relations.relations)
-        ([r.fromPersonId, r.toPersonId]..sort()).join('|'),
-    };
-    expect(pairs, hasLength(relations.relations.length));
-    expect(
-      relations.relations.every((r) => r.label.kind == TagKind.relation),
-      isTrue,
-    );
-  });
-
-  test(
-    'adds plans of every kind, two of them ended, one on a birthday',
-    () async {
-      final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 6));
-      final tags = FakeTagRepository();
-      final people = FakePersonRepository(
-        tags: tags,
-        clock: clock,
-        people: [
-          Person(
-            id: 'ani',
-            name: 'Ani',
-            closeness: Score(5),
-            createdAt: DateTime.utc(2026),
-            birthday: PartialDate(day: 14, month: 3),
-          ),
-          Person(
-            id: 'ben',
-            name: 'Ben',
-            closeness: Score(5),
-            createdAt: DateTime.utc(2026),
-          ),
-        ],
-      );
-      final plans = FakePlanRepository(clock: clock);
-      final cubit = SampleDataPerformerCubit(
-        FakeMoodRepository(tags: tags),
-        people,
-        FakeInteractionRepository(tags: tags),
-        FakeRelationRepository(tags: tags),
-        plans,
-        FakeDataResetRepository(),
-        tags,
-        clock,
-        random: Random(4),
-      );
-      addTearDown(cubit.close);
-
-      await cubit.addSamplePlans();
-
-      expect(plans.plans, hasLength(SampleDataPerformerCubit.planCount));
-      expect(plans.plans.where((p) => !p.isOpen), hasLength(2));
-      expect(
-        plans.plans.map((p) => p.when.kind).toSet(),
-        PlanWhenKind.values.toSet(),
-      );
-      final surprise = plans.plans.singleWhere(
-        (p) => p.title == 'Birthday surprise',
-      );
-      expect(surprise.when.date, LocalDate(2027, 3, 14));
-      expect(surprise.personIds, contains('ani'));
-    },
-  );
-
-  test('sample plans need people; clear all clears', () async {
-    final tags = FakeTagRepository();
-    final reset = FakeDataResetRepository();
-    final cubit = SampleDataPerformerCubit(
-      FakeMoodRepository(tags: tags),
-      FakePersonRepository(tags: tags),
-      FakeInteractionRepository(tags: tags),
-      FakeRelationRepository(tags: tags),
-      FakePlanRepository(),
+      plans,
       reset,
       tags,
-      FakeClock(),
+      clock,
+      random: Random(seed),
     );
-    addTearDown(cubit.close);
+  }
 
-    await cubit.addSamplePlans();
-    expect(cubit.state, const SampleDataPerformerState.needsPeople());
+  /// 18:00 local: most of today's moods are in the past.
+  final clock = FakeClock(
+    nowUtc: DateTime.utc(2026, 12, 12, 14),
+    utcOffset: const Duration(hours: 4),
+  );
+  final tags = FakeTagRepository();
+  final plans = FakePlanRepository();
+  late final FakeMoodRepository moods;
+  late final FakePersonRepository people;
+  late final FakeInteractionRepository interactions;
+  late final FakeRelationRepository relations;
+  late final FakeDataResetRepository reset;
+  late final SampleDataPerformerCubit cubit;
+  int? atClear;
+}
 
-    await cubit.clearAll();
-    expect(cubit.state, const SampleDataPerformerState.cleared());
-    expect(reset.clears, 1);
+void main() {
+  test('clears first, then adds what the options say', () async {
+    final world = _World();
+    addTearDown(world.cubit.close);
+
+    await world.cubit.generate(
+      const SampleOptions(
+        span: SampleSpan.month,
+        minMoodsADay: 3,
+        maxMoodsADay: 3,
+        people: 4,
+      ),
+    );
+
+    expect(world.reset.clears, 1);
+    expect(world.atClear, 0);
+    expect(world.people.people, hasLength(4));
+    expect(
+      world.tags.tags
+          .where((t) => PersonInput.allowedTagKinds.contains(t.kind))
+          .isNotEmpty,
+      isTrue,
+    );
+    final now = world.clock.nowUtc();
+    expect(
+      world.moods.entries.every((m) => !m.moment.utc.isAfter(now)),
+      isTrue,
+    );
+    // Every day of the month has moods: 3 a day, before and after aside.
+    final days = {for (final m in world.moods.entries) m.moment.date};
+    expect(days, hasLength(SampleSpan.month.days));
+    // 30 days at 3 a week: about 13, none in the future.
+    expect(world.interactions.interactions, isNotEmpty);
+    expect(
+      world.interactions.interactions.length,
+      lessThanOrEqualTo((SampleSpan.month.days / 7 * 3).round()),
+    );
+    expect(world.relations.relations, isNotEmpty);
+    expect(world.plans.plans, hasLength(SampleDataPerformerCubit.planCount));
+    expect(
+      world.cubit.state.maybeWhen(
+        generated: (summary) => summary,
+        orElse: () => '',
+      ),
+      contains('4 people'),
+    );
+  });
+
+  test('random days leave some days without moods', () async {
+    final world = _World(seed: 3);
+    addTearDown(world.cubit.close);
+
+    await world.cubit.generate(
+      const SampleOptions(
+        span: SampleSpan.threeMonths,
+        moodDays: SampleMoodDays.random,
+        minMoodsADay: 1,
+        maxMoodsADay: 1,
+        people: 2,
+        interactionsAWeek: 1,
+      ),
+    );
+
+    final days = {for (final m in world.moods.entries) m.moment.date};
+    expect(days.length, lessThan(SampleSpan.threeMonths.days));
+    expect(days.length, greaterThan(SampleSpan.threeMonths.days ~/ 2));
+  });
+
+  test('a failed clear adds nothing; clear all clears', () async {
+    final world = _World();
+    addTearDown(world.cubit.close);
+
+    world.reset.failNext = const UnexpectedFailure('disk');
+    await world.cubit.generate(const SampleOptions());
+    expect(world.cubit.state, const SampleDataPerformerState.failure());
+    expect(world.people.people, isEmpty);
+    expect(world.moods.entries, isEmpty);
+
+    await world.cubit.clearAll();
+    expect(world.cubit.state, const SampleDataPerformerState.cleared());
+    expect(world.reset.clears, 1);
   });
 }

@@ -4,14 +4,19 @@ import 'dart:math' show Random;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:orbit/application/developer/sample_options.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 part 'sample_data_performer_cubit.freezed.dart';
 part 'sample_data_performer_state.dart';
 
-/// Debug only: fills the app with realistic-looking data for trying screens
-/// (vault: D018 Sample data without flavors). Settings shows it only in
-/// debug builds.
+/// Debug only: replaces everything with realistic-looking data for trying
+/// screens (vault: D018 Sample data without flavors). Settings shows it
+/// only in debug builds.
+///
+/// The data has patterns for Insights to find: mornings a little better
+/// than evenings, each person a steady lift or drain on your mood, one
+/// mistake that keeps coming back.
 @injectable
 class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
   SampleDataPerformerCubit(
@@ -37,7 +42,85 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
   final Clock _clock;
   final Random _random;
 
-  static const int days = 14;
+  T _pick<T>(List<T> items) => items[_random.nextInt(items.length)];
+  bool _chance(int inEvery) => _random.nextInt(inEvery) == 0;
+
+  /// -[spread] to +[spread].
+  int _noise(int spread) => _random.nextInt(2 * spread + 1) - spread;
+
+  /// Deletes everything, then adds sample data as [options] say.
+  Future<void> generate(SampleOptions options) async {
+    if (state is _InProgress) return;
+    emit(const SampleDataPerformerState.inProgress());
+    final cleared = (await _dataReset.clearAll()).match((failure) {
+      log('SampleData clear: ${failure.message}');
+      return false;
+    }, (_) => true);
+    if (isClosed) return;
+    if (!cleared) {
+      emit(const SampleDataPerformerState.failure());
+      return;
+    }
+
+    final now = LocalMoment.now(_clock);
+    final people = await _addPeople(options.people, now.date);
+    final baselines = <LocalDate, int>{};
+    final moods = await _addMoods(options, now, baselines);
+    final interactions = await _addInteractions(
+      options,
+      people,
+      now,
+      baselines,
+    );
+    final connections = await _addConnections(people);
+    final plans = await _addPlans(people, now.date);
+    if (isClosed) return;
+    emit(
+      SampleDataPerformerState.generated(
+        summary:
+            '$moods moods, ${people.length} people, $interactions '
+            'interactions, $connections connections, $plans plans',
+      ),
+    );
+  }
+
+  /// Deletes everything you logged, for a fresh start. Appearance settings
+  /// stay.
+  Future<void> clearAll() async {
+    if (state is _InProgress) return;
+    emit(const SampleDataPerformerState.inProgress());
+    final result = await _dataReset.clearAll();
+    if (isClosed) return;
+    result.match((failure) {
+      log('SampleData clear: ${failure.message}');
+      emit(const SampleDataPerformerState.failure());
+    }, (_) => emit(const SampleDataPerformerState.cleared()));
+  }
+
+  Future<List<String>> _tagIds(TagKind kind, List<String> labels) async => [
+    for (final label in labels)
+      ...(await _tags.findOrCreate(kind, label)).match((failure) {
+        log('SampleData tag: ${failure.message}');
+        return const <String>[];
+      }, (tag) => [tag.id]),
+  ];
+
+  /// A day's mood drifts around its own baseline, like real days do.
+  static const int _lowestBaseline = 4;
+  static const int _baselineSpread = 4;
+
+  /// Moods are logged from 7:00 for 16 hours.
+  static const int _firstMinute = 7 * 60;
+  static const int _moodMinutes = 16 * 60;
+
+  /// Mornings (before noon) a point better, evenings (from 19:00) a point
+  /// worse: "By time of day" has something to show.
+  static const int _morningEnds = 12;
+  static const int _eveningStarts = 19;
+
+  /// With random days, about one day in this many has no moods.
+  static const int _emptyDayEvery = 3;
+
   static const _tagLabels = [
     'tired',
     'calm',
@@ -55,43 +138,48 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     'Nice dinner',
   ];
 
-  /// Adds 2–5 moods a day for the last [days] days (today up to now).
-  Future<void> addSampleMoods() async {
-    if (state is _InProgress) return;
-    emit(const SampleDataPerformerState.inProgress());
-
-    final tagIds = <String>[];
-    for (final label in _tagLabels) {
-      (await _tags.findOrCreate(TagKind.mood, label)).match(
-        (failure) => log('SampleData tag: ${failure.message}'),
-        (tag) => tagIds.add(tag.id),
-      );
-    }
-
-    final now = LocalMoment.now(_clock);
+  /// Moods for each day of the span, today up to now; [baselines] gets
+  /// each day's baseline for the interactions to follow.
+  Future<int> _addMoods(
+    SampleOptions options,
+    LocalMoment now,
+    Map<LocalDate, int> baselines,
+  ) async {
+    final tagIds = await _tagIds(TagKind.mood, _tagLabels);
     var added = 0;
-    for (var back = days - 1; back >= 0; back--) {
+    for (var back = options.span.days - 1; back >= 0; back--) {
       final day = now.date.addDays(-back);
-      // Each day drifts around its own baseline, like real days do.
-      final baseline = 3 + _random.nextInt(5);
-      final count = 2 + _random.nextInt(4);
+      final baseline = _lowestBaseline + _random.nextInt(_baselineSpread);
+      baselines[day] = baseline;
+      if (options.moodDays == SampleMoodDays.random &&
+          _chance(_emptyDayEvery)) {
+        continue;
+      }
+      final count =
+          options.minMoodsADay +
+          _random.nextInt(options.maxMoodsADay - options.minMoodsADay + 1);
       for (var i = 0; i < count; i++) {
-        final minutes = 7 * 60 + _random.nextInt(16 * 60);
+        final minutes = _firstMinute + _random.nextInt(_moodMinutes);
+        final hour = minutes ~/ 60;
         final moment = LocalMoment.fromLocal(
-          DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60),
+          DateTime(day.year, day.month, day.day, hour, minutes % 60),
           now.offset,
         );
         if (moment.utc.isAfter(now.utc)) continue;
-        final score = (baseline + _random.nextInt(5) - 2).clamp(1, 10);
+        final timeOfDay = hour < _morningEnds
+            ? 1
+            : hour >= _eveningStarts
+            ? -1
+            : 0;
         final input = MoodInput(
           moment: moment,
-          score: Score(score),
-          note: _random.nextInt(4) == 0
-              ? _notes[_random.nextInt(_notes.length)]
-              : null,
+          score: Score(
+            (baseline + timeOfDay + _noise(1)).clamp(Score.min, Score.max),
+          ),
+          note: _chance(4) ? _pick(_notes) : null,
           tagIds: {
             for (var t = _random.nextInt(3); t > 0 && tagIds.isNotEmpty; t--)
-              tagIds[_random.nextInt(tagIds.length)],
+              _pick(tagIds),
           },
         );
         (await _moods.create(input)).match(
@@ -100,8 +188,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
         );
       }
     }
-    if (isClosed) return;
-    emit(SampleDataPerformerState.success(count: added, what: 'moods'));
+    return added;
   }
 
   /// Made-up first names: no real people.
@@ -135,27 +222,15 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     'Neighbours for years',
   ];
 
-  /// Adds [_names.length] people with tags, dates and goals. A couple of
-  /// birthdays fall in the coming week, to show the birthday mark.
-  Future<void> addSamplePeople() async {
-    if (state is _InProgress) return;
-    emit(const SampleDataPerformerState.inProgress());
-
-    final tagsByKind = <TagKind, List<String>>{};
-    for (final MapEntry(key: kind, value: labels) in _personTags.entries) {
-      for (final label in labels) {
-        (await _tags.findOrCreate(kind, label)).match(
-          (failure) => log('SampleData tag: ${failure.message}'),
-          (tag) => (tagsByKind[kind] ??= []).add(tag.id),
-        );
-      }
-    }
-
-    final today = LocalMoment.now(_clock).date;
-    T pick<T>(List<T> items) => items[_random.nextInt(items.length)];
-    bool chance(int inEvery) => _random.nextInt(inEvery) == 0;
-    var added = 0;
-    for (var i = 0; i < _names.length; i++) {
+  /// [count] people with tags, dates and goals. A couple of birthdays fall
+  /// in the coming week, to show the birthday mark.
+  Future<List<Person>> _addPeople(int count, LocalDate today) async {
+    final tagsByKind = {
+      for (final MapEntry(key: kind, value: labels) in _personTags.entries)
+        kind: await _tagIds(kind, labels),
+    };
+    final added = <Person>[];
+    for (var i = 0; i < count && i < _names.length; i++) {
       final closeness = 2 + _random.nextInt(9);
       // The first two have birthdays in the next few days.
       final birthday = i < 2
@@ -165,45 +240,39 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
               1 + _random.nextInt(12),
               1,
             ).addDays(_random.nextInt(28));
-      final metYear = today.year - _random.nextInt(25);
       final input = PersonInput(
         name: _names[i],
         closeness: Score(closeness.clamp(Score.min, Score.max)),
-        desiredCloseness: chance(2)
-            ? Score((closeness + _random.nextInt(5) - 2).clamp(1, 10))
+        desiredCloseness: _chance(2)
+            ? Score((closeness + _noise(2)).clamp(Score.min, Score.max))
             : null,
         tagIds: {
           for (final ids in tagsByKind.values)
-            if (!chance(3)) pick(ids),
+            if (ids.isNotEmpty && !_chance(3)) _pick(ids),
         },
-        birthday: i < 2 || chance(2)
+        birthday: i < 2 || _chance(2)
             ? PartialDate(
                 day: birthday.day,
                 month: birthday.month,
-                year: chance(3) ? null : birthday.year,
+                year: _chance(3) ? null : birthday.year,
               )
             : PartialDate.empty,
-        metDate: chance(2)
+        metDate: _chance(2)
             ? PartialDate(
-                month: chance(2) ? 1 + _random.nextInt(12) : null,
-                year: metYear,
+                month: _chance(2) ? 1 + _random.nextInt(12) : null,
+                year: today.year - _random.nextInt(25),
               )
             : PartialDate.empty,
-        howWeMet: chance(2) ? pick(_howWeMet) : null,
+        howWeMet: _chance(2) ? _pick(_howWeMet) : null,
       );
       (await _people.create(input)).match(
         (failure) => log('SampleData person: ${failure.message}'),
-        (_) => added++,
+        added.add,
       );
     }
-    if (isClosed) return;
-    emit(SampleDataPerformerState.success(count: added, what: 'people'));
+    return added;
   }
 
-  /// How many sample interactions, spread over [interactionDays]: about
-  /// one every day and a half, a busy but believable social life.
-  static const int interactionCount = 40;
-  static const int interactionDays = 60;
   static const _interactionTags = ['deep talk', 'work', 'fun', 'argument'];
   static const _mistakeTags = [
     'got defensive',
@@ -224,73 +293,99 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     'Say thank you out loud',
   ];
 
-  /// Adds [interactionCount] interactions with the people who aren't
-  /// archived, over the last [interactionDays] days: mostly one person,
-  /// sometimes two, with ratings, notes, tags and now and then a mood
-  /// after.
-  Future<void> addSampleInteractions() async {
-    if (state is _InProgress) return;
-    final people = (await _people.watchAll().first).getOrElse((_) => []);
-    if (isClosed) return;
-    if (people.isEmpty) {
-      emit(const SampleDataPerformerState.needsPeople());
-      return;
-    }
-    emit(const SampleDataPerformerState.inProgress());
+  /// Interactions happen from 9:00 for 13 hours.
+  static const int _firstInteractionMinute = 9 * 60;
+  static const int _interactionMinutes = 13 * 60;
 
-    Future<List<String>> tagIds(TagKind kind, List<String> labels) async => [
-      for (final label in labels)
-        ...(await _tags.findOrCreate(kind, label)).match((failure) {
-          log('SampleData tag: ${failure.message}');
-          return const <String>[];
-        }, (tag) => [tag.id]),
-    ];
-    final interactionTags = await tagIds(TagKind.interaction, _interactionTags);
-    final mistakeTags = await tagIds(TagKind.mistake, _mistakeTags);
-    final moodTags = await tagIds(TagKind.mood, _tagLabels);
+  /// A mood logged this long before an interaction, give or take, is its
+  /// "before".
+  static const int _beforeMinutes = 60;
 
-    final now = LocalMoment.now(_clock);
-    T pick<T>(List<T> items) => items[_random.nextInt(items.length)];
-    bool chance(int inEvery) => _random.nextInt(inEvery) == 0;
+  /// [SampleOptions.interactionsAWeek] over the span, each with a mood
+  /// before and after most of the time. Each person lifts or drains your
+  /// mood by a steady amount, so "Who lifts you" has something to find.
+  Future<int> _addInteractions(
+    SampleOptions options,
+    List<Person> people,
+    LocalMoment now,
+    Map<LocalDate, int> baselines,
+  ) async {
+    if (people.isEmpty) return 0;
+    final interactionTags = await _tagIds(
+      TagKind.interaction,
+      _interactionTags,
+    );
+    final mistakeTags = await _tagIds(TagKind.mistake, _mistakeTags);
+    final moodTags = await _tagIds(TagKind.mood, _tagLabels);
+    final lifts = {for (final p in people) p.id: _noise(2)};
+    final total =
+        (options.span.days / DateTime.daysPerWeek * options.interactionsAWeek)
+            .round();
+
     var added = 0;
-    for (var i = 0; i < interactionCount; i++) {
-      final day = now.date.addDays(-_random.nextInt(interactionDays));
-      final minutes = 8 * 60 + _random.nextInt(14 * 60);
+    for (var i = 0; i < total; i++) {
+      final day = now.date.addDays(-_random.nextInt(options.span.days));
+      final minutes =
+          _firstInteractionMinute + _random.nextInt(_interactionMinutes);
       final moment = LocalMoment.fromLocal(
         DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60),
         now.offset,
       );
       if (moment.utc.isAfter(now.utc)) continue;
-      final rating = 3 + _random.nextInt(8);
+      final who = _pick(people);
+      final baseline = baselines[day] ?? _lowestBaseline;
+      final lift = lifts[who.id]!;
+
+      if (!_chance(3)) {
+        final before = LocalMoment(
+          utc: moment.utc.subtract(
+            Duration(minutes: _beforeMinutes + _noise(_beforeMinutes ~/ 2)),
+          ),
+          offset: now.offset,
+        );
+        await _moods.create(
+          MoodInput(
+            moment: before,
+            score: Score((baseline + _noise(1)).clamp(Score.min, Score.max)),
+          ),
+        );
+      }
       final input = InteractionInput(
         moment: moment,
-        participantIds: {pick(people).id, if (chance(4)) pick(people).id},
-        type: pick(InteractionType.values),
-        rating: chance(6) ? null : Score(rating.clamp(Score.min, Score.max)),
-        wentWell: chance(2) ? pick(_wentWell) : null,
-        doDifferently: chance(2) ? pick(_doDifferently) : null,
+        participantIds: {who.id, if (_chance(4)) _pick(people).id},
+        type: _pick(InteractionType.values),
+        rating: _chance(6)
+            ? null
+            : Score((7 + lift + _noise(2)).clamp(Score.min, Score.max)),
+        wentWell: _chance(2) ? _pick(_wentWell) : null,
+        doDifferently: _chance(2) ? _pick(_doDifferently) : null,
         tagIds: {
-          if (chance(2)) pick(interactionTags),
-          if (chance(3)) pick(mistakeTags),
+          if (interactionTags.isNotEmpty && _chance(2)) _pick(interactionTags),
+          // The first mistake comes back far more than the rest.
+          if (mistakeTags.isNotEmpty && _chance(4))
+            _chance(2) ? mistakeTags.first : _pick(mistakeTags),
         },
-        moodAfter: chance(3)
-            ? MoodAfterInput(
-                score: Score((rating + _random.nextInt(3) - 1).clamp(1, 10)),
-                tagIds: {if (chance(2)) pick(moodTags)},
-              )
-            : null,
+        moodAfter: _chance(3)
+            ? null
+            : MoodAfterInput(
+                score: Score(
+                  (baseline + lift + _noise(1)).clamp(Score.min, Score.max),
+                ),
+                tagIds: {
+                  if (moodTags.isNotEmpty && _chance(2)) _pick(moodTags),
+                },
+              ),
       );
       (await _interactions.create(input)).match(
         (failure) => log('SampleData interaction: ${failure.message}'),
         (_) => added++,
       );
     }
-    if (isClosed) return;
-    emit(SampleDataPerformerState.success(count: added, what: 'interactions'));
+    return added;
   }
 
-  /// How many sample connections: enough to see sentences on several
-  /// profiles, few enough that the people don't all know each other.
+  /// Enough to see sentences on several profiles, few enough that the
+  /// people don't all know each other.
   static const int connectionCount = 10;
 
   /// Both kinds: labels that read the same either way round (friend) and
@@ -307,32 +402,17 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     'cousin',
   ];
 
-  /// Adds up to [connectionCount] connections between people who aren't
-  /// archived, each pair at most once.
-  Future<void> addSampleConnections() async {
-    if (state is _InProgress) return;
-    final people = (await _people.watchAll().first).getOrElse((_) => []);
-    if (isClosed) return;
-    if (people.length < 2) {
-      emit(const SampleDataPerformerState.needsPeople());
-      return;
-    }
-    emit(const SampleDataPerformerState.inProgress());
-
-    final labels = <String>[];
-    for (final label in _relationLabels) {
-      (await _tags.findOrCreate(TagKind.relation, label)).match(
-        (failure) => log('SampleData tag: ${failure.message}'),
-        (tag) => labels.add(tag.id),
-      );
-    }
+  /// Up to [connectionCount] connections, each pair at most once.
+  Future<int> _addConnections(List<Person> people) async {
+    if (people.length < 2) return 0;
+    final labels = await _tagIds(TagKind.relation, _relationLabels);
     final pairs = <(String, String)>{};
     var added = 0;
     // Bounded tries: with few people there are few distinct pairs.
     for (var tries = 0; tries < connectionCount * 4; tries++) {
       if (added == connectionCount || labels.isEmpty) break;
-      final from = people[_random.nextInt(people.length)].id;
-      final to = people[_random.nextInt(people.length)].id;
+      final from = _pick(people).id;
+      final to = _pick(people).id;
       if (from == to ||
           pairs.contains((from, to)) ||
           pairs.contains((to, from))) {
@@ -342,15 +422,14 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
       final input = RelationInput(
         fromPersonId: from,
         toPersonId: to,
-        labelTagId: labels[_random.nextInt(labels.length)],
+        labelTagId: _pick(labels),
       );
       (await _relations.create(input)).match(
         (failure) => log('SampleData relation: ${failure.message}'),
         (_) => added++,
       );
     }
-    if (isClosed) return;
-    emit(SampleDataPerformerState.success(count: added, what: 'connections'));
+    return added;
   }
 
   static const int planCount = 8;
@@ -365,20 +444,11 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     'Cook together',
   ];
 
-  /// Adds [planCount] plans with your people, one of each kind of time:
-  /// someday, this year, a month, days ahead, one still open from last
-  /// week, one on a birthday when someone has one, and two that ended.
-  Future<void> addSamplePlans() async {
-    if (state is _InProgress) return;
-    final people = (await _people.watchAll().first).getOrElse((_) => []);
-    if (isClosed) return;
-    if (people.isEmpty) {
-      emit(const SampleDataPerformerState.needsPeople());
-      return;
-    }
-    emit(const SampleDataPerformerState.inProgress());
-
-    final today = LocalMoment.now(_clock).date;
+  /// [planCount] plans, one of each kind of time: someday, this year, a
+  /// month, days ahead, one still open from last week, one on a birthday
+  /// when someone has one, and two that ended.
+  Future<int> _addPlans(List<Person> people, LocalDate today) async {
+    if (people.isEmpty) return 0;
     final nextMonth = today.month == 12
         ? PlanWhen.inMonth(today.year + 1, 1)
         : PlanWhen.inMonth(today.year, today.month + 1);
@@ -401,13 +471,10 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     var added = 0;
     for (var i = 0; i < planCount; i++) {
       final birthdayPlan = i == 4 && withBirthday != null;
-      final person = birthdayPlan
-          ? withBirthday
-          : people[_random.nextInt(people.length)];
-      final other = people[_random.nextInt(people.length)];
+      final person = birthdayPlan ? withBirthday : _pick(people);
       final input = PlanInput(
         title: birthdayPlan ? 'Birthday surprise' : _planTitles[i],
-        personIds: {person.id, if (i.isEven) other.id},
+        personIds: {person.id, if (i.isEven) _pick(people).id},
         when: birthdayPlan
             ? PlanWhen.onDay(withBirthday.birthday.nextAnniversary(today)!)
             : times[i],
@@ -423,20 +490,6 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
         },
       );
     }
-    if (isClosed) return;
-    emit(SampleDataPerformerState.success(count: added, what: 'plans'));
-  }
-
-  /// Deletes everything you logged, for a fresh start. Appearance settings
-  /// stay.
-  Future<void> clearAll() async {
-    if (state is _InProgress) return;
-    emit(const SampleDataPerformerState.inProgress());
-    final result = await _dataReset.clearAll();
-    if (isClosed) return;
-    result.match((failure) {
-      log('SampleData clear: ${failure.message}');
-      emit(const SampleDataPerformerState.failure());
-    }, (_) => emit(const SampleDataPerformerState.cleared()));
+    return added;
   }
 }

@@ -12,6 +12,7 @@ import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/section_label.dart';
 import 'package:orbit/presentation/settings/widgets/clear_all_dialog.dart';
+import 'package:orbit/presentation/settings/widgets/sample_data_sheet.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 @RoutePage()
@@ -61,42 +62,22 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => context.router.push(const ThemePreviewRoute()),
             ),
             _SampleDataTile(
-              title: 'Add sample moods',
-              subtitle: 'Two weeks of made-up moods, for trying the screens',
+              title: 'Add sample data',
+              subtitle: 'Replaces everything with made-up data you choose',
               icon: Icons.auto_awesome_outlined,
-              add: (cubit) => cubit.addSampleMoods(),
-            ),
-            _SampleDataTile(
-              title: 'Add sample people',
-              subtitle: '15 made-up people with tags and dates',
-              icon: Icons.group_add_outlined,
-              add: (cubit) => cubit.addSamplePeople(),
-            ),
-            _SampleDataTile(
-              title: 'Add sample interactions',
-              subtitle: '40 made-up interactions with your people',
-              icon: Icons.forum_outlined,
-              add: (cubit) => cubit.addSampleInteractions(),
-            ),
-            _SampleDataTile(
-              title: 'Add sample connections',
-              subtitle: '10 made-up connections between your people',
-              icon: Icons.hub_outlined,
-              add: (cubit) => cubit.addSampleConnections(),
-            ),
-            _SampleDataTile(
-              title: 'Add sample plans',
-              subtitle: '8 made-up plans: ahead, still open and ended',
-              icon: Icons.event_note_outlined,
-              add: (cubit) => cubit.addSamplePlans(),
+              run: (context, cubit) async {
+                final options = await showSampleDataSheet(context);
+                if (options != null) await cubit.generate(options);
+              },
             ),
             _SampleDataTile(
               title: 'Clear all data',
               subtitle: 'Deletes everything you logged; keeps appearance',
               icon: Icons.delete_forever_outlined,
               isDestructive: true,
-              confirm: showClearAllDialog,
-              add: (cubit) => cubit.clearAll(),
+              run: (context, cubit) async {
+                if (await showClearAllDialog(context)) await cubit.clearAll();
+              },
             ),
           ],
         ],
@@ -105,34 +86,33 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Debug only (vault: D018): one button that adds made-up data, or
-/// clears it all.
+/// Debug only (vault: D018): one button that replaces everything with
+/// made-up data, or clears it all.
 class _SampleDataTile extends StatelessWidget {
   const _SampleDataTile({
     required this.title,
     required this.subtitle,
     required this.icon,
-    required this.add,
-    this.confirm,
+    required this.run,
     this.isDestructive = false,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
-  final Future<void> Function(SampleDataPerformerCubit cubit) add;
 
-  /// Asked first, when set; false stops it.
-  final Future<bool> Function(BuildContext context)? confirm;
+  /// Asks what's needed (options, a confirmation), then runs the cubit.
+  final Future<void> Function(
+    BuildContext context,
+    SampleDataPerformerCubit cubit,
+  )
+  run;
 
   /// Red, for what can't be undone.
   final bool isDestructive;
 
-  Future<void> _run(BuildContext context) async {
-    final ask = confirm;
-    if (ask != null && !await ask(context)) return;
-    if (context.mounted) await add(context.read<SampleDataPerformerCubit>());
-  }
+  Future<void> _run(BuildContext context) =>
+      run(context, context.read<SampleDataPerformerCubit>());
 
   @override
   Widget build(BuildContext context) {
@@ -141,8 +121,7 @@ class _SampleDataTile extends StatelessWidget {
       child: BlocConsumer<SampleDataPerformerCubit, SampleDataPerformerState>(
         listener: (context, state) {
           final message = state.whenOrNull(
-            success: (count, what) => 'Added $count sample $what',
-            needsPeople: () => 'Add some people first',
+            generated: (summary) => 'Sample data ready: $summary',
             cleared: () => 'All data cleared',
             failure: () => 'Couldn’t do that. Please try again.',
           );
