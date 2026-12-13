@@ -1,3 +1,4 @@
+import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Words for the profile's "How it's going": trend summaries and the effect
@@ -6,6 +7,17 @@ abstract final class InsightLabels {
   /// Below this, a change reads as "about the same": half a point either
   /// way is within the noise of a 1–10 scale.
   static const double _sameWithin = 0.5;
+
+  /// A chart point's day, week or month: "Sat 12 Dec", "Week of 7 Dec",
+  /// "December 2026". Mood over time and the rating chart share it.
+  static String pointLabel(LocalDate date, MoodStep step, LocalDate today) =>
+      switch (step) {
+        MoodStep.day => DateLabels.shortDay(date, today),
+        MoodStep.week =>
+          'Week of ${date.day} '
+              '${DateLabels.months[date.month - 1].substring(0, 3)}',
+        MoodStep.month => DateLabels.monthYear(date.year, date.month),
+      };
 
   static String rangeChip(TrendRange range) => switch (range) {
     TrendRange.week => 'Week',

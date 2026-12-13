@@ -84,7 +84,7 @@ class _MoodOverTimeCardState extends State<MoodOverTimeCard> {
                 start.daysUntil(date).toDouble(),
                 value.average,
                 '${InsightTexts.number(value.average)} · '
-                '${_pointLabel(date, step, today)} '
+                '${InsightLabels.pointLabel(date, step, today)} '
                 '(${InsightTexts.count(value.count, 'mood')})',
               ),
           ],
@@ -114,16 +114,4 @@ class _MoodOverTimeCardState extends State<MoodOverTimeCard> {
     return '$head, ${change > 0 ? 'up' : 'down'} from '
         '${InsightTexts.number(previous.average)}';
   }
-
-  /// "Sat 12 Dec", "Week of 7 Dec", "December 2026".
-  static String _pointLabel(
-    LocalDate date,
-    MoodStep step,
-    LocalDate today,
-  ) => switch (step) {
-    MoodStep.day => DateLabels.shortDay(date, today),
-    MoodStep.week =>
-      'Week of ${date.day} ${DateLabels.months[date.month - 1].substring(0, 3)}',
-    MoodStep.month => DateLabels.monthYear(date.year, date.month),
-  };
 }

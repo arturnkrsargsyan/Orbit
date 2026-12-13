@@ -28,19 +28,11 @@ class ScoreLineChart extends StatefulWidget {
     required this.startLabel,
     required this.endLabel,
     required this.semanticsLabel,
-    this.dots = const [],
-    this.lineDots = true,
     super.key,
   });
 
   /// Joined by the line, oldest first.
   final List<ScorePoint> line;
-
-  /// Dots without a line (each rating, under its running average).
-  final List<ScorePoint> dots;
-
-  /// Whether [line]'s points get dots and tooltips of their own.
-  final bool lineDots;
 
   /// The span left to right.
   final double minX;
@@ -67,11 +59,9 @@ class ScoreLineChart extends StatefulWidget {
   State<ScoreLineChart> createState() => _ScoreLineChartState();
 }
 
-/// Which dot is pinned: its bar (0 the line, 1 the loose dots) and index.
-typedef _Pin = ({int bar, int index});
-
 class _ScoreLineChartState extends State<ScoreLineChart> {
-  _Pin? _pin;
+  /// The pinned point's index on the line.
+  int? _pin;
 
   @override
   void didUpdateWidget(ScoreLineChart old) {
@@ -84,30 +74,17 @@ class _ScoreLineChartState extends State<ScoreLineChart> {
   /// pinned one or nothing is near.
   void _onTouch(FlTouchEvent event, LineTouchResponse? response) {
     if (event is! FlTapUpEvent) return;
-    final spot = response?.lineBarSpots
-        ?.where((s) => _tooltipFor(s.barIndex, s.spotIndex) != null)
-        .firstOrNull;
-    final pin = spot == null
-        ? null
-        : (bar: spot.barIndex, index: spot.spotIndex);
+    final pin = response?.lineBarSpots?.firstOrNull?.spotIndex;
     setState(() => _pin = pin == _pin ? null : pin);
   }
-
-  String? _tooltipFor(int bar, int index) => switch (bar) {
-    0 when widget.lineDots => widget.line[index].tooltip,
-    1 => widget.dots[index].tooltip,
-    _ => null,
-  };
 
   @override
   Widget build(BuildContext context) {
     final line = widget.line;
-    final dots = widget.dots;
-    final lineDots = widget.lineDots;
     final minX = widget.minX;
     final maxX = widget.maxX;
     final pin = switch (_pin) {
-      final p? when p.index < (p.bar == 0 ? line.length : dots.length) => p,
+      final p? when p < line.length => p,
       _ => null,
     };
     final colors = context.colors;
@@ -116,47 +93,30 @@ class _ScoreLineChartState extends State<ScoreLineChart> {
     final labelStyle = context.text.labelSmall?.copyWith(
       color: colors.textSecondary,
     );
-    // Bar 0 is the line, bar 1 the loose dots.
-    final bars = [
-      LineChartBarData(
-        spots: [for (final p in line) FlSpot(p.x, p.value)],
-        showingIndicators: [if (pin?.bar == 0) pin!.index],
-        isCurved: true,
-        // A smooth line that never bends past its points (above 10).
-        preventCurveOverShooting: true,
-        color: lineDots
-            ? colors.textPrimary.withValues(alpha: ScoreLineChart._lineOpacity)
-            : colors.textSecondary,
-        barWidth: OrbitChartStyle.lineWidth,
-        isStrokeCapRound: true,
-        dotData: FlDotData(
-          show: lineDots,
-          getDotPainter: (spot, _, _, _) => OrbitChartStyle.dot(colors, spot.y),
-        ),
-        belowBarData: BarAreaData(
-          show: lineDots,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              colors.accent.withValues(alpha: ScoreLineChart._fillOpacity),
-              colors.accent.withValues(alpha: 0),
-            ],
-          ),
+    final bar = LineChartBarData(
+      spots: [for (final p in line) FlSpot(p.x, p.value)],
+      showingIndicators: [?pin],
+      isCurved: true,
+      // A smooth line that never bends past its points (above 10).
+      preventCurveOverShooting: true,
+      color: colors.textPrimary.withValues(alpha: ScoreLineChart._lineOpacity),
+      barWidth: OrbitChartStyle.lineWidth,
+      isStrokeCapRound: true,
+      dotData: FlDotData(
+        getDotPainter: (spot, _, _, _) => OrbitChartStyle.dot(colors, spot.y),
+      ),
+      belowBarData: BarAreaData(
+        show: true,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            colors.accent.withValues(alpha: ScoreLineChart._fillOpacity),
+            colors.accent.withValues(alpha: 0),
+          ],
         ),
       ),
-      LineChartBarData(
-        spots: [for (final p in dots) FlSpot(p.x, p.value)],
-        showingIndicators: [if (pin?.bar == 1) pin!.index],
-        color: Colors.transparent,
-        barWidth: 0,
-        dotData: FlDotData(
-          getDotPainter: (spot, _, _, _) => OrbitChartStyle.dot(colors, spot.y),
-        ),
-      ),
-    ];
-    String? tooltipFor(LineBarSpot spot) =>
-        _tooltipFor(spot.barIndex, spot.spotIndex);
+    );
 
     return Semantics(
       label: widget.semanticsLabel,
@@ -173,15 +133,11 @@ class _ScoreLineChartState extends State<ScoreLineChart> {
                 maxX: maxX + edge,
                 minY: OrbitChartStyle.minScore,
                 maxY: OrbitChartStyle.maxScore,
-                lineBarsData: bars,
+                lineBarsData: [bar],
                 showingTooltipIndicators: [
                   if (pin != null)
                     ShowingTooltipIndicators([
-                      LineBarSpot(
-                        bars[pin.bar],
-                        pin.bar,
-                        bars[pin.bar].spots[pin.index],
-                      ),
+                      LineBarSpot(bar, 0, bar.spots[pin]),
                     ]),
                 ],
                 gridData: const FlGridData(show: false),
@@ -193,22 +149,18 @@ class _ScoreLineChartState extends State<ScoreLineChart> {
                   // shows only while pressed would double it.
                   handleBuiltInTouches: false,
                   touchCallback: _onTouch,
-                  getTouchedSpotIndicator: (bar, indexes) => [
+                  getTouchedSpotIndicator: (_, indexes) => [
                     for (final _ in indexes)
-                      // The line under loose dots isn't a value of its own.
-                      bar == bars[0] && !lineDots
-                          ? null
-                          : TouchedSpotIndicatorData(
-                              FlLine(color: colors.border, strokeWidth: 1),
-                              FlDotData(
-                                getDotPainter: (spot, _, _, _) =>
-                                    OrbitChartStyle.dot(
-                                      colors,
-                                      spot.y,
-                                      radius: OrbitChartStyle.touchedDotRadius,
-                                    ),
-                              ),
-                            ),
+                      TouchedSpotIndicatorData(
+                        FlLine(color: colors.border, strokeWidth: 1),
+                        FlDotData(
+                          getDotPainter: (spot, _, _, _) => OrbitChartStyle.dot(
+                            colors,
+                            spot.y,
+                            radius: OrbitChartStyle.touchedDotRadius,
+                          ),
+                        ),
+                      ),
                   ],
                   touchTooltipData: LineTouchTooltipData(
                     getTooltipColor: (_) => colors.surface,
@@ -219,14 +171,11 @@ class _ScoreLineChartState extends State<ScoreLineChart> {
                     fitInsideVertically: true,
                     getTooltipItems: (spots) => [
                       for (final spot in spots)
-                        if (tooltipFor(spot) case final text?)
-                          LineTooltipItem(
-                            text,
-                            OrbitChartStyle.tooltipText(context) ??
-                                const TextStyle(),
-                          )
-                        else
-                          null,
+                        LineTooltipItem(
+                          line[spot.spotIndex].tooltip,
+                          OrbitChartStyle.tooltipText(context) ??
+                              const TextStyle(),
+                        ),
                     ],
                   ),
                 ),

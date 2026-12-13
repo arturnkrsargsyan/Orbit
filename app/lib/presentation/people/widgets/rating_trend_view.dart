@@ -39,8 +39,6 @@ class _RatingTrendViewState extends State<RatingTrendView> {
     final range = picked != null && trend.canShow(picked)
         ? picked
         : trend.defaultRange;
-    final rated = trend.ratedIn(range);
-    final days = range.days;
     final summary = InsightLabels.trendSummary(trend, range);
 
     return Column(
@@ -65,12 +63,8 @@ class _RatingTrendViewState extends State<RatingTrendView> {
         Text(summary, style: context.text.bodyMedium),
         const SizedBox(height: OrbitSpacing.md),
         RatingChart(
-          ratings: [for (final i in rated) (i.moment, i.rating!)],
-          smoothed: trend.smoothed(range),
-          from: days == null
-              ? rated.first.moment.utc
-              : trend.now.utc.subtract(Duration(days: days)),
-          to: trend.now.utc,
+          points: trend.pointsIn(range),
+          range: range,
           today: trend.now.date,
           semanticsLabel: summary,
         ),
