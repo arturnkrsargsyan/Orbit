@@ -1,7 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/people/person_screen.dart';
+import 'package:orbit_core/orbit_core.dart';
 
 import 'insights_helpers.dart';
+
+/// The day dots' Tooltip skips semantics, which find.byTooltip reads.
+Finder dayTip(String message) =>
+    find.byWidgetPredicate((w) => w is Tooltip && w.message == message);
 
 void main() {
   testWidgets('a new user sees what is closest to showing', (tester) async {
@@ -32,11 +38,14 @@ void main() {
     await world.open(tester);
 
     expect(find.text('Your week'), findsOneWidget);
-    expect(find.text('You logged 1 interaction with Ben.'), findsOneWidget);
-    expect(
-      find.text('Friday was your best day; Thursday the hardest.'),
-      findsOneWidget,
-    );
+    expect(find.text('Interactions'), findsOneWidget);
+    expect(find.text('People seen'), findsOneWidget);
+    // Each day's dot carries its number, and its exact average on a tap.
+    expect(dayTip('Friday · 8.0 · 1 mood'), findsOneWidget);
+    expect(dayTip('Thursday · 4.0 · 1 mood'), findsOneWidget);
+    expect(find.text('Fri'), findsOneWidget);
+    expect(find.text('Thu'), findsOneWidget);
+    expect(find.text('Saw most'), findsOneWidget);
 
     // Last week (30 Nov – 6 Dec) had nothing logged.
     await tester.tap(find.text('Last week'));
@@ -45,10 +54,8 @@ void main() {
 
     await scrollToInsight(tester, find.text('Plan something'));
     expect(find.text('Worth a look'), findsOneWidget);
-    expect(
-      find.text('You usually meet every ~10 days. It’s been 7 weeks.'),
-      findsOneWidget,
-    );
+    expect(find.text('drifting'), findsOneWidget);
+    expect(find.text('usual ~10 days · now 7 weeks'), findsOneWidget);
     await tester.tap(find.text('Plan something'));
     await tester.pumpAndSettle();
     expect(find.text('New plan'), findsOneWidget);
@@ -64,6 +71,34 @@ void main() {
       expect(segmentFits(tester, label), isTrue, reason: label);
     }
     expect(segmentFits(tester, 'Last 7 days'), isTrue);
-    expect(find.text('You logged 1 interaction with Ani.'), findsOneWidget);
+    expect(find.text('Interactions'), findsOneWidget);
+  });
+
+  testWidgets('a name in the week opens their page', (tester) async {
+    final world = InsightsWorld(people: [testPerson('Ani')]);
+    await world.talk(1, {'ani'});
+    await world.open(tester);
+
+    await tester.tap(find.text('Ani'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PersonScreen), findsOneWidget);
+  });
+
+  testWidgets('plans as a funnel', (tester) async {
+    final world = InsightsWorld(people: [testPerson('Ani')]);
+    // 3 ended: follow-through shows.
+    await world.plan(PlanStatus.done, {'ani'});
+    await world.plan(PlanStatus.done, {'ani'});
+    await world.plan(PlanStatus.didntHappen, {'ani'});
+    await world.plan(PlanStatus.open, {'ani'});
+    await world.open(tester);
+
+    await scrollToInsight(tester, find.text('Logged · 0'));
+    expect(find.text('Made · 4'), findsOneWidget);
+    expect(find.text('Ended · 3'), findsOneWidget);
+    expect(find.text('Done · 2'), findsOneWidget);
+    // Done of ended; and the share followed through overall.
+    expect(find.text('67%'), findsNWidgets(2));
+    expect(find.text('2/3'), findsOneWidget);
   });
 }

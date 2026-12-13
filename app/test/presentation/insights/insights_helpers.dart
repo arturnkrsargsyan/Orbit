@@ -72,6 +72,13 @@ class InsightsWorld {
     );
   }
 
+  /// A plan with [who], moved to [status].
+  Future<void> plan(PlanStatus status, Set<String> who) async {
+    final made = (await plans.create(PlanInput(title: 'Plan', personIds: who)))
+        .getOrElse((f) => throw StateError('$f'));
+    if (status != PlanStatus.open) await plans.setStatus(made.id, status);
+  }
+
   /// A tag's id, made if new.
   Future<String> tag(TagKind kind, String label) async =>
       (await tags.findOrCreate(

@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
+import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
+import 'package:orbit/presentation/insights/visuals/funnel_chart.dart';
+import 'package:orbit/presentation/insights/visuals/segment_bar.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
+import 'package:orbit/presentation/insights/widgets/kpi_tile.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// How many plans you went through with, overall and with each person who
-/// has enough ended plans.
+/// Plans as a funnel, made → ended → done → logged, with the share that
+/// was done and each person's follow-through as a bar (9e).
 class FollowThroughCard extends StatelessWidget {
   const FollowThroughCard({
     required this.followThrough,
@@ -19,39 +24,58 @@ class FollowThroughCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final overall = followThrough.overall.value!;
+    final colors = context.colors;
+    final funnel = followThrough.funnel;
+    final overall = followThrough.overall.value;
     final perPerson = [
       for (final MapEntry(:key, :value) in followThrough.perPerson.entries)
         if ((value.value, people[key]) case (final value?, final person?))
           if (!person.isArchived) (person, value),
     ]..sort((a, b) => b.$2.ended.compareTo(a.$2.ended));
-    final lockedPeople = followThrough.perPerson.length - perPerson.length;
 
     return InsightCard(
       title: 'Plans',
-      basis: InsightTexts.basis(overall.ended, noun: 'ended plan'),
+      meta: 'all time',
+      basis: overall == null
+          ? 'Follow-through shows at ${InsightThresholds.planFollowThroughMin} '
+                'ended plans (${followThrough.overall.count} so far)'
+          : InsightTexts.basis(overall.ended, noun: 'ended plan'),
       children: [
-        Text(
-          'You followed through on ${overall.done} of ${overall.ended} '
-          'plans (${InsightTexts.percent(overall.rate)}).',
-          style: context.text.bodyLarge,
+        if (overall != null)
+          KpiTile(
+            label: 'Followed through',
+            value: InsightTexts.percent(overall.rate),
+          ),
+        FunnelChart(
+          steps: [
+            (label: 'Made', count: funnel.made),
+            (label: 'Ended', count: funnel.ended),
+            (label: 'Done', count: funnel.done),
+            (label: 'Logged', count: funnel.logged),
+          ],
         ),
         for (final (person, value) in perPerson)
-          PersonLink(
-            person: person,
-            trailing: Text(
-              InsightTexts.followThrough(value),
-              style: context.text.bodyMedium,
-            ),
-          ),
-        if (lockedPeople > 0)
-          Text(
-            '${InsightTexts.count(lockedPeople, 'more person', 'more people')} '
-            'once they have ${InsightThresholds.planFollowThroughMin} ended '
-            'plans',
-            style: context.text.bodySmall?.copyWith(
-              color: context.colors.textSecondary,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PersonLink(
+                person: person,
+                trailing: Text(
+                  '${value.done}/${value.ended}',
+                  style: context.text.titleSmall,
+                ),
+              ),
+              SegmentBar(
+                segments: [
+                  (share: value.rate, color: InsightColors.good(colors)),
+                  (
+                    share: 1,
+                    color: InsightColors.wash(InsightColors.bad(colors)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: OrbitSpacing.xs),
+            ],
           ),
       ],
     );

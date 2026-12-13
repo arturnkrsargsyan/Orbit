@@ -1,20 +1,21 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/ui/widgets/sliding_segments.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit/presentation/insights/overview/week_dots.dart';
+import 'package:orbit/presentation/insights/overview/week_highlights.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/utils/locked_insight.dart';
-import 'package:orbit/presentation/insights/utils/weekly_summary_text.dart';
+import 'package:orbit/presentation/insights/widgets/change_chip.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
+import 'package:orbit/presentation/insights/widgets/kpi_tile.dart';
 import 'package:orbit/presentation/insights/widgets/locked_insight_row.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 enum _WeekSpan { lastWeek, last7Days }
 
-/// The weekly summary in sentences, with a switch between last week
-/// (Monday to Sunday) and the last 7 days (Stage 08 answers), and a dot
-/// per day in its mood colour.
+/// The week at a glance: four numbers with their change from the week
+/// before, a dot per day, and its highlights; last week (Monday to Sunday)
+/// or the last 7 days (Stage 08 answers, 9e).
 ///
 /// Stateful only for the switch, which belongs to this visit.
 class YourWeekCard extends StatefulWidget {
@@ -28,27 +29,22 @@ class YourWeekCard extends StatefulWidget {
 }
 
 class _YourWeekCardState extends State<YourWeekCard> {
-  /// The rolling week first: it always includes today, so it changes as you
-  /// log.
+  /// The rolling week first: it always includes today.
   _WeekSpan _span = _WeekSpan.last7Days;
 
   @override
   Widget build(BuildContext context) {
     final report = widget.report;
-    final insight = switch (_span) {
-      _WeekSpan.lastWeek => report.lastWeek,
-      _WeekSpan.last7Days => report.last7Days,
+    final today = report.today;
+    final (insight, span) = switch (_span) {
+      _WeekSpan.lastWeek => (report.lastWeek, DateSpan.lastWeek(today)),
+      _WeekSpan.last7Days => (report.last7Days, DateSpan.last7Days(today)),
     };
     final summary = insight.value;
-    final span = switch (_span) {
-      _WeekSpan.lastWeek => DateSpan.lastWeek(report.today),
-      _WeekSpan.last7Days => DateSpan.last7Days(report.today),
-    };
-    final today = report.today;
 
     return InsightCard(
       title: 'Your week',
-      subtitle:
+      meta:
           '${DateLabels.compactDate(span.start, today)} – '
           '${DateLabels.compactDate(span.end, today)}',
       basis: summary == null
@@ -64,16 +60,48 @@ class _YourWeekCardState extends State<YourWeekCard> {
           selected: _span,
           onChanged: (span) => setState(() => _span = span),
         ),
-        WeekDots(span: span, days: report.moodOverTime.days),
-        if (summary == null)
-          LockedInsightRow(locked: LockedInsight.weeklySummary(insight))
-        else
-          for (final sentence in WeeklySummaryText.sentences(
-            summary,
-            widget.people,
-          ))
-            Text(sentence, style: context.text.bodyMedium),
+        if (summary == null) ...[
+          WeekDots(span: span, days: report.moodOverTime.days),
+          LockedInsightRow(locked: LockedInsight.weeklySummary(insight)),
+        ] else ...[
+          KpiGrid(tiles: _tiles(summary)),
+          WeekDots(span: span, days: report.moodOverTime.days),
+          WeekHighlights(summary: summary, people: widget.people),
+        ],
       ],
     );
+  }
+
+  static List<Widget> _tiles(WeeklySummary summary) {
+    final mood = summary.mood;
+    final before = summary.previousMood;
+    return [
+      KpiTile(
+        label: 'Mood',
+        value: mood == null ? '–' : InsightTexts.number(mood.average),
+        chip: mood == null || before == null
+            ? null
+            : ChangeChip(change: mood.average - before.average),
+      ),
+      KpiTile(
+        label: 'Interactions',
+        value: '${summary.interactionCount}',
+        chip: ChangeChip(
+          change: (summary.interactionCount - summary.previousInteractionCount)
+              .toDouble(),
+          decimals: 0,
+        ),
+      ),
+      KpiTile(
+        label: 'People seen',
+        value: '${summary.peopleSeen.length}',
+        chip: ChangeChip(
+          change: (summary.peopleSeen.length - summary.previousPeopleSeen)
+              .toDouble(),
+          decimals: 0,
+        ),
+      ),
+      KpiTile(label: 'Plans done', value: '${summary.plansDone}'),
+    ];
   }
 }

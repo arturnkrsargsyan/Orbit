@@ -24,18 +24,15 @@ class OverviewTab extends StatelessWidget {
       return InsightTabBody(children: [GettingStarted(report: report)]);
     }
     final worth = WorthALook.of(report);
-    final followThrough = report.followThrough.overall;
+    final plans = report.followThrough;
     return InsightTabBody(
       children: [
         YourWeekCard(report: report, people: people),
         if (worth.isNotEmpty) WorthALookCard(items: worth, people: people),
-        if (followThrough.isLocked)
-          LockedInsightRow(locked: LockedInsight.followThrough(followThrough))
+        if (plans.funnel.made == 0)
+          LockedInsightRow(locked: LockedInsight.followThrough(plans.overall))
         else
-          FollowThroughCard(
-            followThrough: report.followThrough,
-            people: people,
-          ),
+          FollowThroughCard(followThrough: plans, people: people),
       ],
     );
   }
