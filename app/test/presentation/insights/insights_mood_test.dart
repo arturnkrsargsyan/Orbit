@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/core/ui/charts/orbit_chart_style.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 import 'insights_helpers.dart';
@@ -36,8 +37,8 @@ void main() {
     expect(find.text('Last month: 6.0 on average'), findsOneWidget);
 
     expect(find.text('This week vs last'), findsOneWidget);
-    expect(find.text('last 6.0'), findsOneWidget);
-    expect(find.text('this 6.0'), findsOneWidget);
+    expect(find.text('Last week'), findsOneWidget);
+    expect(find.text('This week'), findsOneWidget);
 
     await scrollToInsight(tester, find.text('By time of day'));
     expect(
@@ -77,8 +78,27 @@ void main() {
     await world.open(tester, size: const Size(320, 640));
     await openInsightsTab(tester, 'Mood');
 
-    await tester.tap(find.byType(LineChart));
+    // A tap near the newest dot pins its tooltip; a second tap unpins it.
+    List<ShowingTooltipIndicators> pinned() => tester
+        .widget<LineChart>(find.byType(LineChart))
+        .data
+        .showingTooltipIndicators;
+    final chart = tester.getRect(find.byType(LineChart));
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    const axis = OrbitChartStyle.scoreAxisWidth;
+    final last = data.lineBarsData.first.spots.last;
+    final share = (last.x - data.minX) / (data.maxX - data.minX);
+    final newest = Offset(
+      chart.left + axis + (chart.width - axis) * share,
+      chart.center.dy,
+    );
+    await tester.tapAt(newest);
     await tester.pumpAndSettle();
+    expect(pinned(), hasLength(1));
+    await tester.tapAt(newest);
+    await tester.pumpAndSettle();
+    expect(pinned(), isEmpty);
+
     // The list builds lazily: scroll by a title, then tap its chart.
     await scrollToInsight(tester, find.text('By time of day'));
     await tester.pumpAndSettle();

@@ -15,8 +15,12 @@ final class ScorePoint {
 }
 
 /// 1–10 values over time: a calm line, dots in their mood colour, and a
-/// tooltip on touch. Used for mood over time and a person's ratings.
-class ScoreLineChart extends StatelessWidget {
+/// tooltip that a tap pins to the nearest dot until you tap it again or
+/// another (owner, 9e: not only while pressed). Used for mood over time
+/// and a person's ratings.
+///
+/// Stateful only for the pinned dot.
+class ScoreLineChart extends StatefulWidget {
   const ScoreLineChart({
     required this.line,
     required this.minX,
@@ -60,10 +64,55 @@ class ScoreLineChart extends StatelessWidget {
   static const double _fillOpacity = 0.14;
 
   @override
+  State<ScoreLineChart> createState() => _ScoreLineChartState();
+}
+
+/// Which dot is pinned: its bar (0 the line, 1 the loose dots) and index.
+typedef _Pin = ({int bar, int index});
+
+class _ScoreLineChartState extends State<ScoreLineChart> {
+  _Pin? _pin;
+
+  @override
+  void didUpdateWidget(ScoreLineChart old) {
+    super.didUpdateWidget(old);
+    // Another range: the pinned dot is gone.
+    if (old.minX != widget.minX || old.maxX != widget.maxX) _pin = null;
+  }
+
+  /// A tap pins the nearest dot with a tooltip, or unpins it when it's the
+  /// pinned one or nothing is near.
+  void _onTouch(FlTouchEvent event, LineTouchResponse? response) {
+    if (event is! FlTapUpEvent) return;
+    final spot = response?.lineBarSpots
+        ?.where((s) => _tooltipFor(s.barIndex, s.spotIndex) != null)
+        .firstOrNull;
+    final pin = spot == null
+        ? null
+        : (bar: spot.barIndex, index: spot.spotIndex);
+    setState(() => _pin = pin == _pin ? null : pin);
+  }
+
+  String? _tooltipFor(int bar, int index) => switch (bar) {
+    0 when widget.lineDots => widget.line[index].tooltip,
+    1 => widget.dots[index].tooltip,
+    _ => null,
+  };
+
+  @override
   Widget build(BuildContext context) {
+    final line = widget.line;
+    final dots = widget.dots;
+    final lineDots = widget.lineDots;
+    final minX = widget.minX;
+    final maxX = widget.maxX;
+    final pin = switch (_pin) {
+      final p? when p.index < (p.bar == 0 ? line.length : dots.length) => p,
+      _ => null,
+    };
     final colors = context.colors;
     final span = maxX - minX;
-    final edge = span <= 0 ? 1.0 : span * _edgeShare;
+    final edge = span <= 0 ? 1.0 : span * ScoreLineChart._edgeShare;
     final labelStyle = context.text.labelSmall?.copyWith(
       color: colors.textSecondary,
     );
@@ -71,11 +120,12 @@ class ScoreLineChart extends StatelessWidget {
     final bars = [
       LineChartBarData(
         spots: [for (final p in line) FlSpot(p.x, p.value)],
+        showingIndicators: [if (pin?.bar == 0) pin!.index],
         isCurved: true,
         // A smooth line that never bends past its points (above 10).
         preventCurveOverShooting: true,
         color: lineDots
-            ? colors.textPrimary.withValues(alpha: _lineOpacity)
+            ? colors.textPrimary.withValues(alpha: ScoreLineChart._lineOpacity)
             : colors.textSecondary,
         barWidth: OrbitChartStyle.lineWidth,
         isStrokeCapRound: true,
@@ -89,7 +139,7 @@ class ScoreLineChart extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              colors.accent.withValues(alpha: _fillOpacity),
+              colors.accent.withValues(alpha: ScoreLineChart._fillOpacity),
               colors.accent.withValues(alpha: 0),
             ],
           ),
@@ -97,6 +147,7 @@ class ScoreLineChart extends StatelessWidget {
       ),
       LineChartBarData(
         spots: [for (final p in dots) FlSpot(p.x, p.value)],
+        showingIndicators: [if (pin?.bar == 1) pin!.index],
         color: Colors.transparent,
         barWidth: 0,
         dotData: FlDotData(
@@ -104,14 +155,11 @@ class ScoreLineChart extends StatelessWidget {
         ),
       ),
     ];
-    String? tooltipFor(LineBarSpot spot) => switch (spot.barIndex) {
-      0 when lineDots => line[spot.spotIndex].tooltip,
-      1 => dots[spot.spotIndex].tooltip,
-      _ => null,
-    };
+    String? tooltipFor(LineBarSpot spot) =>
+        _tooltipFor(spot.barIndex, spot.spotIndex);
 
     return Semantics(
-      label: semanticsLabel,
+      label: widget.semanticsLabel,
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,11 +174,25 @@ class ScoreLineChart extends StatelessWidget {
                 minY: OrbitChartStyle.minScore,
                 maxY: OrbitChartStyle.maxScore,
                 lineBarsData: bars,
+                showingTooltipIndicators: [
+                  if (pin != null)
+                    ShowingTooltipIndicators([
+                      LineBarSpot(
+                        bars[pin.bar],
+                        pin.bar,
+                        bars[pin.bar].spots[pin.index],
+                      ),
+                    ]),
+                ],
                 gridData: const FlGridData(show: false),
                 borderData: FlBorderData(show: false),
                 extraLinesData: OrbitChartStyle.guides(colors),
                 titlesData: OrbitChartStyle.scoreTitles(context),
                 lineTouchData: LineTouchData(
+                  // Taps pin a tooltip (above), so the built-in one that
+                  // shows only while pressed would double it.
+                  handleBuiltInTouches: false,
+                  touchCallback: _onTouch,
                   getTouchedSpotIndicator: (bar, indexes) => [
                     for (final _ in indexes)
                       // The line under loose dots isn't a value of its own.
@@ -179,8 +241,8 @@ class ScoreLineChart extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(startLabel, style: labelStyle),
-                Text(endLabel, style: labelStyle),
+                Text(widget.startLabel, style: labelStyle),
+                Text(widget.endLabel, style: labelStyle),
               ],
             ),
           ),
