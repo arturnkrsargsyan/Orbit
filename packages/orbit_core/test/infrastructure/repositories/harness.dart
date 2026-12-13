@@ -1,10 +1,12 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/src/infrastructure/core/uuid_id_generator.dart';
+import 'package:orbit_core/src/infrastructure/data/data_reset_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/database/record_stamper.dart';
 import 'package:orbit_core/src/infrastructure/interactions/interaction_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/moods/mood_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/people/person_repository_impl.dart';
+import 'package:orbit_core/src/infrastructure/plans/plan_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/relations/relation_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/tags/tag_repository_impl.dart';
 import 'package:orbit_core/testing.dart';
@@ -26,6 +28,8 @@ class Harness {
     moods = MoodRepositoryImpl(db, stamper);
     interactions = InteractionRepositoryImpl(db, stamper);
     relations = RelationRepositoryImpl(db, stamper);
+    plans = PlanRepositoryImpl(db, stamper);
+    reset = DataResetRepositoryImpl(db);
   }
 
   late final FakeClock clock;
@@ -35,6 +39,8 @@ class Harness {
   late final MoodRepositoryImpl moods;
   late final InteractionRepositoryImpl interactions;
   late final RelationRepositoryImpl relations;
+  late final PlanRepositoryImpl plans;
+  late final DataResetRepositoryImpl reset;
 
   Future<void> close() => db.close();
 

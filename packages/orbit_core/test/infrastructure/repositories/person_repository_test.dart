@@ -19,7 +19,6 @@ void main() {
         desiredCloseness: Score(9),
         howWeMet: 'University',
         notes: '   ',
-        contactGoalDays: 14,
         birthday: PartialDate(day: 14, month: 3),
         metDate: PartialDate(year: 2019),
         tagIds: {friend.id, love.id},
@@ -47,7 +46,6 @@ void main() {
         birthday: PartialDate(month: 3),
       ),
       PersonInput(name: 'Anna', closeness: Score(5), tagIds: {tired.id}),
-      PersonInput(name: 'Anna', closeness: Score(5), contactGoalDays: 0),
     ];
     for (final input in cases) {
       expect(

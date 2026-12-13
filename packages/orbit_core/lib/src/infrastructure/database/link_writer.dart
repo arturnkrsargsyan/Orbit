@@ -112,4 +112,7 @@ extension LinkTables on OrbitDatabase {
       LinkTable(interactionTags, 'interaction_id', 'tag_id');
 
   LinkTable get moodTagLinks => LinkTable(moodTags, 'mood_entry_id', 'tag_id');
+
+  LinkTable get planPeopleLinks =>
+      LinkTable(planPeople, 'plan_id', 'person_id');
 }

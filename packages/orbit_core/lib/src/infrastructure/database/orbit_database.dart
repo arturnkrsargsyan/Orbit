@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:orbit_core/src/domain/interactions/interaction_type.dart';
+import 'package:orbit_core/src/domain/plans/plan_status.dart';
 import 'package:orbit_core/src/domain/tags/tag_kind.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/interactions.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/links.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/mood_entries.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/people.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/plans.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/relations.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/settings_entries.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/sync_metadata.dart';
@@ -27,6 +29,8 @@ part 'orbit_database.g.dart';
     MoodEntries,
     MoodTags,
     Relations,
+    Plans,
+    PlanPeople,
     SettingsEntries,
   ],
 )

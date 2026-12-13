@@ -97,14 +97,6 @@ class People extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
-  late final GeneratedColumn<int> contactGoalDays = GeneratedColumn<int>(
-    'contact_goal_days',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL CHECK (contact_goal_days > 0)',
-  );
   late final GeneratedColumn<int> birthDay = GeneratedColumn<int>(
     'birth_day',
     aliasedName,
@@ -174,7 +166,6 @@ class People extends Table with TableInfo {
     closeness,
     desiredCloseness,
     notes,
-    contactGoalDays,
     birthDay,
     birthMonth,
     birthYear,
@@ -1106,6 +1097,268 @@ class Relations extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
+class Plans extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Plans(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (LENGTH(TRIM(title)) > 0)',
+  );
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<int> whenYear = GeneratedColumn<int>(
+    'when_year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL CHECK (when_year BETWEEN 1000 AND 9999)',
+  );
+  late final GeneratedColumn<int> whenMonth = GeneratedColumn<int>(
+    'when_month',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL CHECK (when_month BETWEEN 1 AND 12)',
+  );
+  late final GeneratedColumn<int> whenDay = GeneratedColumn<int>(
+    'when_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL CHECK (when_day BETWEEN 1 AND 31)',
+  );
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (status IN (\'open\', \'done\', \'didntHappen\'))',
+  );
+  late final GeneratedColumn<int> endedAt = GeneratedColumn<int>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<String> interactionId = GeneratedColumn<String>(
+    'interaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'NULL REFERENCES interactions(id) DEFERRABLE INITIALLY DEFERRED',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    id,
+    title,
+    note,
+    whenYear,
+    whenMonth,
+    whenDay,
+    status,
+    endedAt,
+    interactionId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plans';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  Plans createAlias(String alias) {
+    return Plans(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY (id)',
+    'CHECK (when_month IS NULL OR when_year IS NOT NULL)',
+    'CHECK (when_day IS NULL OR when_month IS NOT NULL)',
+    'CHECK ((status = \'open\') = (ended_at IS NULL))',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class PlanPeople extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  PlanPeople(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<String> planId = GeneratedColumn<String>(
+    'plan_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES plans(id) DEFERRABLE INITIALLY DEFERRED',
+  );
+  late final GeneratedColumn<String> personId = GeneratedColumn<String>(
+    'person_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL REFERENCES people(id) DEFERRABLE INITIALLY DEFERRED',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    planId,
+    personId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plan_people';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {planId, personId};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  PlanPeople createAlias(String alias) {
+    return PlanPeople(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'PRIMARY KEY (plan_id, person_id)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
 class Settings extends Table with TableInfo {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -1164,6 +1417,8 @@ class DatabaseAtV1 extends GeneratedDatabase {
   late final MoodEntries moodEntries = MoodEntries(this);
   late final MoodTags moodTags = MoodTags(this);
   late final Relations relations = Relations(this);
+  late final Plans plans = Plans(this);
+  late final PlanPeople planPeople = PlanPeople(this);
   late final Settings settings = Settings(this);
   late final Index peopleName = Index(
     'people_name',
@@ -1209,6 +1464,10 @@ class DatabaseAtV1 extends GeneratedDatabase {
     'relations_to',
     'CREATE INDEX relations_to ON relations (to_person_id)',
   );
+  late final Index planPeoplePerson = Index(
+    'plan_people_person',
+    'CREATE INDEX plan_people_person ON plan_people (person_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1223,6 +1482,8 @@ class DatabaseAtV1 extends GeneratedDatabase {
     moodEntries,
     moodTags,
     relations,
+    plans,
+    planPeople,
     settings,
     peopleName,
     tagsKindLabel,
@@ -1235,6 +1496,7 @@ class DatabaseAtV1 extends GeneratedDatabase {
     moodTagsTag,
     relationsFrom,
     relationsTo,
+    planPeoplePerson,
   ];
   @override
   int get schemaVersion => 1;

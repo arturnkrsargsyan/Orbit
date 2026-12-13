@@ -60,4 +60,14 @@ void main() {
     (await h.relations.delete(saved.id)).orThrow();
     expect(await h.relations.watchAll().firstValue(), isEmpty);
   });
+
+  test('connections with an archived person can still be saved', () async {
+    (await h.people.archive(cleo.id)).orThrow();
+    final saved = (await h.relations.create(relation(cleo, anna))).orThrow();
+    final edited = (await h.relations.update(
+      saved.id,
+      relation(anna, cleo),
+    )).orThrow();
+    expect(edited.fromPersonId, anna.id);
+  });
 }

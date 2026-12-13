@@ -15,7 +15,6 @@ abstract class PersonInput with _$PersonInput {
     Score? desiredCloseness,
     String? howWeMet,
     String? notes,
-    int? contactGoalDays,
     @Default(PartialDate.empty) PartialDate birthday,
     @Default(PartialDate.empty) PartialDate metDate,
 

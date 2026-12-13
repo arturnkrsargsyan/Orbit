@@ -108,10 +108,6 @@ class FakePersonRepository implements IPersonRepository {
     if (input.name.trim().isEmpty) {
       return const ValidationFailure('A person needs a name');
     }
-    final goal = input.contactGoalDays;
-    if (goal != null && goal < 1) {
-      return const ValidationFailure('Contact goal must be at least 1 day');
-    }
     if (!input.birthday.isEmpty && !input.birthday.hasDayAndMonth) {
       return const ValidationFailure('A birthday needs a day and a month');
     }
@@ -136,7 +132,6 @@ class FakePersonRepository implements IPersonRepository {
       desiredCloseness: input.desiredCloseness,
       howWeMet: clean(input.howWeMet),
       notes: clean(input.notes),
-      contactGoalDays: input.contactGoalDays,
       birthday: input.birthday,
       metDate: input.metDate,
       createdAt: createdAt,

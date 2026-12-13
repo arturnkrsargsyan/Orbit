@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/interactions.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/mood_entries.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/people.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/plans.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/sync_metadata.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/tags.dart';
 
@@ -62,4 +63,18 @@ class MoodTags extends Table with SyncMetadata {
 
   @override
   Set<Column<Object>> get primaryKey => {moodEntryId, tagId};
+}
+
+/// Who a plan is with.
+@DataClassName('PlanPersonRow')
+@TableIndex(name: 'plan_people_person', columns: {#personId})
+class PlanPeople extends Table with SyncMetadata {
+  TextColumn get planId =>
+      text().references(Plans, #id, initiallyDeferred: true)();
+
+  TextColumn get personId =>
+      text().references(People, #id, initiallyDeferred: true)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {planId, personId};
 }

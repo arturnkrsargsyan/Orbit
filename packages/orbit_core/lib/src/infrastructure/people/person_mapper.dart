@@ -20,7 +20,6 @@ abstract final class PersonMapper {
         : Score(row.desiredCloseness!),
     howWeMet: row.howWeMet,
     notes: row.notes,
-    contactGoalDays: row.contactGoalDays,
     birthday: PartialDate(
       day: row.birthDay,
       month: row.birthMonth,
@@ -80,7 +79,6 @@ abstract final class PersonMapper {
     desiredCloseness: Value(input.desiredCloseness?.value),
     howWeMet: Value(cleanText(input.howWeMet)),
     notes: Value(cleanText(input.notes)),
-    contactGoalDays: Value(input.contactGoalDays),
     birthDay: Value(input.birthday.day),
     birthMonth: Value(input.birthday.month),
     birthYear: Value(input.birthday.year),

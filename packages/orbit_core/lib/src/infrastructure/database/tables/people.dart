@@ -25,10 +25,6 @@ class People extends Table with SyncMetadata {
 
   TextColumn get notes => text().nullable()();
 
-  /// Talk at least every this many days (feeds Reconnect).
-  IntColumn get contactGoalDays =>
-      integer().nullable().check(contactGoalDays.isBiggerThanValue(0))();
-
   // Birthday: day + month together, year optional (vault: D027).
   IntColumn get birthDay =>
       integer().nullable().check(birthDay.isBetweenValues(1, 31))();

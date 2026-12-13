@@ -17,7 +17,6 @@ abstract class Person with _$Person {
     Score? desiredCloseness,
     String? howWeMet,
     String? notes,
-    int? contactGoalDays,
     @Default(PartialDate.empty) PartialDate birthday,
     @Default(PartialDate.empty) PartialDate metDate,
     DateTime? archivedAt,
