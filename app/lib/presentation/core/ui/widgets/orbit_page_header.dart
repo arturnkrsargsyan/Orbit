@@ -26,8 +26,12 @@ class OrbitPageHeader extends StatelessWidget implements PreferredSizeWidget {
   /// Room for the subtitle line above a headline-size title.
   static const double height = 88;
 
+  /// Just the headline-size title: no empty band where a subtitle would go.
+  static const double compactHeight = 64;
+
   @override
-  Size get preferredSize => const Size.fromHeight(height);
+  Size get preferredSize =>
+      Size.fromHeight(subtitle == null ? compactHeight : height);
 
   @override
   Widget build(BuildContext context) {

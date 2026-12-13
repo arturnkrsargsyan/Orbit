@@ -17,8 +17,22 @@ Future<PeopleFilter?> showPeopleFilterSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (_) =>
-      _PeopleFilterSheet(initial: filter, tags: tags, countFor: countFor),
+  showDragHandle: true,
+  // The list drives the sheet: pulling down from its top slides the whole
+  // sheet down and, past the smallest size, closes it. A plain list inside
+  // the sheet would just scroll, leaving almost nothing to drag.
+  builder: (_) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: _PeopleFilterSheet.maxSize,
+    maxChildSize: _PeopleFilterSheet.maxSize,
+    minChildSize: _PeopleFilterSheet.closeBelow,
+    builder: (_, scrollController) => _PeopleFilterSheet(
+      initial: filter,
+      tags: tags,
+      countFor: countFor,
+      scrollController: scrollController,
+    ),
+  ),
 );
 
 class _PeopleFilterSheet extends StatefulWidget {
@@ -26,11 +40,21 @@ class _PeopleFilterSheet extends StatefulWidget {
     required this.initial,
     required this.tags,
     required this.countFor,
+    required this.scrollController,
   });
+
+  /// Share of the screen the sheet opens at: the filters need the room, and
+  /// a strip of the list stays visible to tap away to.
+  static const double maxSize = 0.9;
+
+  /// Dragged down to this share of the screen, the sheet closes: a clear,
+  /// deliberate pull, not a nudge.
+  static const double closeBelow = 0.6;
 
   final PeopleFilter initial;
   final Map<TagKind, List<Tag>> tags;
   final int Function(PeopleFilter) countFor;
+  final ScrollController scrollController;
 
   static const _kindTitles = {
     TagKind.role: 'Roles',
@@ -58,11 +82,10 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
   Widget build(BuildContext context) {
     final count = widget.countFor(_draft);
     return Column(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(
+        Expanded(
           child: ListView(
-            shrinkWrap: true,
+            controller: widget.scrollController,
             padding: const EdgeInsets.fromLTRB(
               OrbitSpacing.screen,
               0,
@@ -70,7 +93,21 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
               OrbitSpacing.lg,
             ),
             children: [
-              Text('Filter people', style: context.text.titleLarge),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Filter people',
+                      style: context.text.titleLarge,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
               for (final MapEntry(key: kind, value: title)
                   in _PeopleFilterSheet._kindTitles.entries)
                 if (widget.tags[kind] case final tags? when tags.isNotEmpty)

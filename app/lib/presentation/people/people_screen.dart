@@ -63,7 +63,9 @@ class PeopleScreen extends StatelessWidget implements AutoRouteWrapper {
         final showList =
             state.status == PeopleStatus.success && state.hasAnyone;
         return Scaffold(
-          appBar: const OrbitPageHeader(title: 'People'),
+          // With people, the list draws its own header, which scrolls
+          // away (see PeopleList).
+          appBar: showList ? null : const OrbitPageHeader(title: 'People'),
           floatingActionButton: showList
               ? FloatingActionButton.extended(
                   // No flight between pages: the tabs stay alive side by side, and

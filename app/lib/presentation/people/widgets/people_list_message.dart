@@ -7,6 +7,7 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 /// filters stay on screen above it.
 class PeopleListMessage extends StatelessWidget {
   const PeopleListMessage({
+    this.scrolls = true,
     required this.icon,
     required this.title,
     required this.message,
@@ -14,6 +15,9 @@ class PeopleListMessage extends StatelessWidget {
     this.onAction,
     super.key,
   });
+
+  /// False when it sits inside a list that already scrolls.
+  final bool scrolls;
 
   final IconData icon;
   final String title;
@@ -25,31 +29,32 @@ class PeopleListMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final label = actionLabel;
-    return ListView(
-      // A list, so the message scrolls instead of overflowing when the
-      // keyboard is up.
-      padding: const EdgeInsets.all(OrbitSpacing.xxl),
-      children: [
-        Icon(icon, size: 32, color: colors.textSecondary),
-        const SizedBox(height: OrbitSpacing.md),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: context.text.titleMedium,
+    final children = [
+      Icon(icon, size: 32, color: colors.textSecondary),
+      const SizedBox(height: OrbitSpacing.md),
+      Text(title, textAlign: TextAlign.center, style: context.text.titleMedium),
+      const SizedBox(height: OrbitSpacing.xs),
+      Text(
+        message,
+        textAlign: TextAlign.center,
+        style: context.text.bodyMedium?.copyWith(color: colors.textSecondary),
+      ),
+      if (label != null) ...[
+        const SizedBox(height: OrbitSpacing.lg),
+        Center(
+          child: TextButton(onPressed: onAction, child: Text(label)),
         ),
-        const SizedBox(height: OrbitSpacing.xs),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: context.text.bodyMedium?.copyWith(color: colors.textSecondary),
-        ),
-        if (label != null) ...[
-          const SizedBox(height: OrbitSpacing.lg),
-          Center(
-            child: TextButton(onPressed: onAction, child: Text(label)),
-          ),
-        ],
       ],
-    );
+    ];
+    const padding = EdgeInsets.all(OrbitSpacing.xxl);
+    if (!scrolls) {
+      return Padding(
+        padding: padding,
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      );
+    }
+    // A list, so the message scrolls instead of overflowing when the
+    // keyboard is up.
+    return ListView(padding: padding, children: children);
   }
 }

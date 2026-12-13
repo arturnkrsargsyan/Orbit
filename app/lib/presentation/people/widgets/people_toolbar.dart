@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/people/widgets/people_filter_button.dart';
+import 'package:orbit/presentation/people/widgets/people_sort_button.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Search, sort and filter above the People list.
@@ -11,6 +13,7 @@ class PeopleToolbar extends StatefulWidget {
     required this.onQueryChanged,
     required this.onSortChanged,
     required this.onOpenFilters,
+    this.focusNode,
     super.key,
   });
 
@@ -23,11 +26,8 @@ class PeopleToolbar extends StatefulWidget {
   final ValueChanged<PeopleSort> onSortChanged;
   final VoidCallback onOpenFilters;
 
-  static const _sortLabels = {
-    PeopleSort.name: 'Name',
-    PeopleSort.closeness: 'Closeness',
-    PeopleSort.lastContact: 'Last contact',
-  };
+  /// Lets the collapsed bar's search button put the cursor here.
+  final FocusNode? focusNode;
 
   @override
   State<PeopleToolbar> createState() => _PeopleToolbarState();
@@ -54,6 +54,7 @@ class _PeopleToolbarState extends State<PeopleToolbar> {
         Expanded(
           child: TextField(
             controller: _controller,
+            focusNode: widget.focusNode,
             onChanged: widget.onQueryChanged,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
@@ -73,29 +74,10 @@ class _PeopleToolbarState extends State<PeopleToolbar> {
           ),
         ),
         const SizedBox(width: OrbitSpacing.xs),
-        PopupMenuButton<PeopleSort>(
-          tooltip: 'Sort',
-          icon: const Icon(Icons.sort),
-          initialValue: widget.sort,
-          onSelected: widget.onSortChanged,
-          itemBuilder: (context) => [
-            for (final MapEntry(key: sort, value: label)
-                in PeopleToolbar._sortLabels.entries)
-              CheckedPopupMenuItem(
-                value: sort,
-                checked: sort == widget.sort,
-                child: Text(label),
-              ),
-          ],
-        ),
-        IconButton(
-          tooltip: 'Filter',
+        PeopleSortButton(sort: widget.sort, onChanged: widget.onSortChanged),
+        PeopleFilterButton(
+          activeFilters: widget.activeFilters,
           onPressed: widget.onOpenFilters,
-          icon: Badge(
-            isLabelVisible: widget.activeFilters > 0,
-            label: Text('${widget.activeFilters}'),
-            child: const Icon(Icons.tune),
-          ),
         ),
       ],
     );

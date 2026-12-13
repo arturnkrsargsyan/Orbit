@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/people/widgets/people_collapsed_bar.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
@@ -276,5 +277,101 @@ void main() {
     await tester.pumpAndSettle();
     // Overflow anywhere above would have failed the test.
     expect(find.text('Every 2 weeks'), findsOneWidget);
+  });
+
+  testWidgets('scrolled down, a slim bar replaces the title and search', (
+    tester,
+  ) async {
+    final people = FakePersonRepository(
+      people: [
+        for (var i = 1; i <= 20; i++)
+          Person(
+            id: 'p$i',
+            name: 'Person ${i.toString().padLeft(2, '0')}',
+            closeness: Score(5),
+            createdAt: created,
+          ),
+      ],
+    );
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      people: people,
+      size: const Size(320, 640),
+    );
+    await openPeople(tester);
+    final bar = find.byType(PeopleCollapsedBar);
+    expect(bar, findsNothing);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(bar, findsOneWidget);
+
+    await tester.tap(find.byTooltip('Search people'));
+    await tester.pumpAndSettle();
+    expect(bar, findsNothing);
+    final field = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'Search people'),
+    );
+    expect(field.focusNode?.hasFocus, isTrue);
+  });
+
+  testWidgets('the filter sheet closes by dragging it down or the close '
+      'button, keeping the filters as they were', (tester) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+    );
+    await openPeople(tester);
+
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter people'), findsOneWidget);
+    // Dragged on the list itself, not only the handle.
+    await tester.drag(find.text('Filter people'), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter people'), findsNothing);
+
+    await tester.tap(find.byTooltip('Filter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter people'), findsNothing);
+    expect(find.text('Ani Petrosyan'), findsOneWidget);
+    expect(find.text('Ben Carter'), findsOneWidget);
+  });
+
+  testWidgets('tapping outside a field closes the keyboard; scrolling '
+      'doesn’t', (tester) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+    );
+    await openPeople(tester);
+    final search = find.widgetWithText(TextField, 'Search people');
+    bool focused() => tester.widget<TextField>(search).focusNode!.hasFocus;
+
+    await tester.tap(search);
+    await tester.pump();
+    expect(focused(), isTrue);
+
+    await tester.drag(find.text('Ani Petrosyan'), const Offset(0, -60));
+    await tester.pumpAndSettle();
+    expect(focused(), isTrue, reason: 'a drag is a scroll, not a tap');
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.text('People'),
+      ),
+    );
+    await tester.pump();
+    expect(focused(), isFalse);
   });
 }
