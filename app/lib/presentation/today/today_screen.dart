@@ -1,22 +1,25 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/application/moods/day_moods_watcher/day_moods_watcher_cubit.dart';
+import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
+import 'package:orbit/presentation/core/router/app_router.gr.dart';
+import 'package:orbit/presentation/interactions/interaction_form_result.dart';
 import 'package:orbit/presentation/moods/mood_sheet.dart';
 import 'package:orbit/presentation/today/widgets/day_page.dart';
 import 'package:orbit/presentation/today/widgets/today_header.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// The home screen: log a mood and see how the day moved. Shows today by
-/// default; arrows, a swipe or the date open other days.
+/// The home screen: log a mood or an interaction and see how the day
+/// moved. Shows today by default; arrows, a swipe or the date open other
+/// days.
 @RoutePage()
 class TodayScreen extends StatelessWidget implements AutoRouteWrapper {
   const TodayScreen({super.key});
 
   @override
   Widget wrappedRoute(BuildContext context) => BlocProvider(
-    create: (_) => Locator.dayMoodsWatcherCubit..start(),
+    create: (_) => Locator.dayWatcherCubit..start(),
     child: this,
   );
 
@@ -53,7 +56,7 @@ class _TodayViewState extends State<_TodayView> {
   /// Which way the last day change went: -1 back in time, 1 forward.
   int _direction = 0;
 
-  DayMoodsWatcherCubit get _cubit => context.read<DayMoodsWatcherCubit>();
+  DayWatcherCubit get _cubit => context.read<DayWatcherCubit>();
 
   @override
   void initState() {
@@ -80,7 +83,7 @@ class _TodayViewState extends State<_TodayView> {
     _cubit.showDay(day);
   }
 
-  Future<void> _pickDay(DayMoodsWatcherState state) async {
+  Future<void> _pickDay(DayWatcherState state) async {
     final picked = await showDatePicker(
       context: context,
       initialDate: DateTime(state.day.year, state.day.month, state.day.day),
@@ -99,22 +102,55 @@ class _TodayViewState extends State<_TodayView> {
   Future<void> _openEdit(MoodEntry entry) async =>
       _handle(await showMoodSheet(context, entry: entry));
 
+  /// On a past day the new interaction starts on that day.
+  Future<void> _logInteraction(LocalDate day) async => _handleInteraction(
+    await context.router.push<InteractionFormResult>(
+      InteractionFormRoute(day: day),
+    ),
+  );
+
+  Future<void> _openInteraction(Interaction interaction) async =>
+      _handleInteraction(
+        await context.router.push<InteractionFormResult>(
+          InteractionFormRoute(interaction: interaction),
+        ),
+      );
+
   void _handle(MoodSheetResult? result) {
     if (!mounted) return;
     switch (result) {
       case MoodSaved(:final entry):
-        // A mood moved to another day takes the screen with it.
-        _showDay(entry.moment.date);
-        setState(() => _highlightId = entry.id);
-        _scrollToHighlight();
+        _highlight(entry.id, entry.moment.date);
       case MoodDeleted():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('Mood deleted')));
+        _say('Mood deleted');
       case null:
         break;
     }
   }
+
+  void _handleInteraction(InteractionFormResult? result) {
+    if (!mounted) return;
+    switch (result) {
+      case InteractionSaved(:final interaction):
+        _highlight(interaction.id, interaction.moment.date);
+      case InteractionDeleted():
+        _say('Interaction deleted');
+      case null:
+        break;
+    }
+  }
+
+  /// Shows the day of a just-saved entry (it may have moved to another
+  /// day) and makes its row glow.
+  void _highlight(String id, LocalDate day) {
+    _showDay(day);
+    setState(() => _highlightId = id);
+    _scrollToHighlight();
+  }
+
+  void _say(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
 
   /// After the frame, so the saved row exists (it may be on a day that has
   /// just been switched to) before scrolling it to the middle.
@@ -133,12 +169,14 @@ class _TodayViewState extends State<_TodayView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<DayMoodsWatcherCubit, DayMoodsWatcherState>(
-      // A saved mood reaches the list a moment after the sheet closes; scroll
-      // to it once it is there.
-      listenWhen: (previous, current) => previous.moods != current.moods,
+    return BlocConsumer<DayWatcherCubit, DayWatcherState>(
+      // A saved entry reaches the list a moment after the form closes;
+      // scroll to it once it is there.
+      listenWhen: (previous, current) =>
+          previous.moods != current.moods ||
+          previous.interactions != current.interactions,
       listener: (context, state) {
-        if (state.moods.any((m) => m.id == _highlightId)) {
+        if (state.entries.any((e) => e.id == _highlightId)) {
           _scrollToHighlight();
         }
       },
@@ -149,6 +187,14 @@ class _TodayViewState extends State<_TodayView> {
           onPickDay: () => _pickDay(state),
           onPreviousDay: () => _go(-1),
           onNextDay: () => _go(1),
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          // No flight between pages: the tabs stay alive side by side, and
+          // several buttons sharing the default hero tag would clash.
+          heroTag: null,
+          onPressed: () => _logInteraction(state.day),
+          icon: const Icon(Icons.forum_outlined),
+          label: const Text('Log interaction'),
         ),
         body: GestureDetector(
           // A sideways swipe moves between days.
@@ -188,6 +234,7 @@ class _TodayViewState extends State<_TodayView> {
               highlightedId: _highlightId,
               onPicked: (score) => _openNew(score, state.day),
               onTapMood: _openEdit,
+              onTapInteraction: _openInteraction,
               onBackToToday: () => _showDay(state.today),
               onRetry: _cubit.retry,
             ),

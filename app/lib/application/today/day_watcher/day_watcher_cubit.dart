@@ -6,29 +6,43 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-part 'day_moods_watcher_cubit.freezed.dart';
-part 'day_moods_watcher_state.dart';
+part 'day_watcher_cubit.freezed.dart';
+part 'day_watcher_state.dart';
 
-/// Watches the moods of one local day for Today.
+/// Watches one local day for Today: its moods, its interactions and the
+/// people in them.
 ///
 /// Follows the calendar: at local midnight, or when [refreshToday] notices
 /// the date changed (app resumed, travel), a screen showing today moves on
 /// to the new today. Days after today can't be shown.
 @injectable
-class DayMoodsWatcherCubit extends Cubit<DayMoodsWatcherState> {
-  DayMoodsWatcherCubit(this._moods, this._clock)
+class DayWatcherCubit extends Cubit<DayWatcherState> {
+  DayWatcherCubit(this._moods, this._interactions, this._people, this._clock)
     : super(
-        DayMoodsWatcherState(
+        DayWatcherState(
           day: LocalMoment.now(_clock).date,
           today: LocalMoment.now(_clock).date,
         ),
       );
 
   final IMoodRepository _moods;
+  final IInteractionRepository _interactions;
+  final IPersonRepository _people;
   final Clock _clock;
 
-  StreamSubscription<Result<List<MoodEntry>>>? _daySubscription;
+  StreamSubscription<Result<List<MoodEntry>>>? _moodsSubscription;
+  StreamSubscription<Result<List<Interaction>>>? _interactionsSubscription;
+  StreamSubscription<Result<List<Person>>>? _peopleSubscription;
   StreamSubscription<Result<bool>>? _hasAnySubscription;
+
+  /// What has arrived for the day being watched: it shows once both have,
+  /// so moods and interactions don't pop in one after the other.
+  bool _moodsLoaded = false;
+  bool _interactionsLoaded = false;
+
+  /// Set when either half failed, so the other half arriving later
+  /// doesn't hide the failure.
+  bool _failed = false;
   Timer? _midnightTimer;
 
   LocalDate get _today => LocalMoment.now(_clock).date;
@@ -37,12 +51,24 @@ class DayMoodsWatcherCubit extends Cubit<DayMoodsWatcherState> {
   void start() {
     _hasAnySubscription ??= _moods.watchHasAny().listen(
       (result) => result.match(
-        (failure) => log('DayMoodsWatcherCubit hasAny: ${failure.message}'),
+        (failure) => log('DayWatcherCubit hasAny: ${failure.message}'),
         (hasAny) {
           if (!isClosed) emit(state.copyWith(hasAnyMood: hasAny));
         },
       ),
     );
+    _peopleSubscription ??= _people
+        .watchAll(includeArchived: true)
+        .listen(
+          (result) => result.match(
+            (failure) => log('DayWatcherCubit people: ${failure.message}'),
+            (people) {
+              if (!isClosed) {
+                emit(state.copyWith(people: {for (final p in people) p.id: p}));
+              }
+            },
+          ),
+        );
     _scheduleMidnight();
     _watch(state.day);
   }
@@ -56,8 +82,9 @@ class DayMoodsWatcherCubit extends Cubit<DayMoodsWatcherState> {
       state.copyWith(
         day: target,
         today: today,
-        status: DayMoodsStatus.inProgress,
+        status: DayStatus.inProgress,
         moods: const [],
+        interactions: const [],
       ),
     );
     _watch(target);
@@ -86,18 +113,39 @@ class DayMoodsWatcherCubit extends Cubit<DayMoodsWatcherState> {
   void retry() => _watch(state.day);
 
   void _watch(LocalDate day) {
-    unawaited(_daySubscription?.cancel());
-    _daySubscription = _moods.watchDays(day, day).listen((result) {
+    unawaited(_moodsSubscription?.cancel());
+    unawaited(_interactionsSubscription?.cancel());
+    _moodsLoaded = false;
+    _interactionsLoaded = false;
+    _failed = false;
+    _moodsSubscription = _moods.watchDays(day, day).listen((result) {
       if (isClosed || state.day != day) return;
-      result.match(
-        (failure) {
-          log('DayMoodsWatcherCubit: ${failure.message}');
-          emit(state.copyWith(status: DayMoodsStatus.failure));
-        },
-        (moods) =>
-            emit(state.copyWith(status: DayMoodsStatus.success, moods: moods)),
-      );
+      result.match(_fail, (moods) {
+        _moodsLoaded = true;
+        emit(state.copyWith(status: _loadedStatus, moods: moods));
+      });
     });
+    _interactionsSubscription = _interactions.watchDays(day, day).listen((
+      result,
+    ) {
+      if (isClosed || state.day != day) return;
+      result.match(_fail, (interactions) {
+        _interactionsLoaded = true;
+        emit(state.copyWith(status: _loadedStatus, interactions: interactions));
+      });
+    });
+  }
+
+  DayStatus get _loadedStatus => _failed
+      ? DayStatus.failure
+      : _moodsLoaded && _interactionsLoaded
+      ? DayStatus.success
+      : DayStatus.inProgress;
+
+  void _fail(Failure failure) {
+    log('DayWatcherCubit: ${failure.message}');
+    _failed = true;
+    emit(state.copyWith(status: DayStatus.failure));
   }
 
   void _scheduleMidnight() {
@@ -116,7 +164,9 @@ class DayMoodsWatcherCubit extends Cubit<DayMoodsWatcherState> {
   @override
   Future<void> close() async {
     _midnightTimer?.cancel();
-    await _daySubscription?.cancel();
+    await _moodsSubscription?.cancel();
+    await _interactionsSubscription?.cancel();
+    await _peopleSubscription?.cancel();
     await _hasAnySubscription?.cancel();
     return super.close();
   }

@@ -10,4 +10,7 @@ sealed class SampleDataPerformerState with _$SampleDataPerformerState {
     required int count,
     required String what,
   }) = _Success;
+
+  /// Sample interactions need people to be with.
+  const factory SampleDataPerformerState.needsPeople() = _NeedsPeople;
 }

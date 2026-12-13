@@ -6,38 +6,38 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-part 'person_tags_watcher_cubit.freezed.dart';
-part 'person_tags_watcher_state.dart';
+part 'tags_watcher_cubit.freezed.dart';
+part 'tags_watcher_state.dart';
 
-/// Role, trait, habit and feeling tags, for the person form's chips and the
-/// People filter.
+/// The tags of a few kinds, grouped by kind: person kinds for the person
+/// form and the People filter, interaction and mistake tags for the
+/// interaction form.
 @injectable
-class PersonTagsWatcherCubit extends Cubit<PersonTagsWatcherState> {
-  PersonTagsWatcherCubit(this._tags)
-    : super(const PersonTagsWatcherState.initial());
+class TagsWatcherCubit extends Cubit<TagsWatcherState> {
+  TagsWatcherCubit(this._tags) : super(const TagsWatcherState.initial());
 
   final ITagRepository _tags;
   final _subscriptions = <StreamSubscription<Result<List<Tag>>>>[];
   final _byKind = <TagKind, List<Tag>>{};
 
-  void start() {
+  void start(Set<TagKind> kinds) {
     if (_subscriptions.isNotEmpty) return;
-    emit(const PersonTagsWatcherState.inProgress());
-    for (final kind in PersonInput.allowedTagKinds) {
+    emit(const TagsWatcherState.inProgress());
+    for (final kind in kinds) {
       _subscriptions.add(
         _tags.watchByKind(kind).listen((result) {
           if (isClosed) return;
           result.match(
             (failure) {
-              log('PersonTagsWatcherCubit: ${failure.message}');
-              emit(const PersonTagsWatcherState.failure());
+              log('TagsWatcherCubit: ${failure.message}');
+              emit(const TagsWatcherState.failure());
             },
             (tags) {
               _byKind[kind] = tags;
               // Shown once every kind has answered, so chips don't pop in
               // one section at a time.
-              if (_byKind.length == PersonInput.allowedTagKinds.length) {
-                emit(PersonTagsWatcherState.success(tags: {..._byKind}));
+              if (_byKind.length == kinds.length) {
+                emit(TagsWatcherState.success(tags: {..._byKind}));
               }
             },
           );

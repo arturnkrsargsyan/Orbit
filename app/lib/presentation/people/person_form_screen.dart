@@ -7,12 +7,12 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/discard_changes_dialog.dart';
+import 'package:orbit/presentation/core/ui/widgets/form_section_title.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
 import 'package:orbit/presentation/people/widgets/closeness_fields.dart';
 import 'package:orbit/presentation/people/widgets/contact_goal_picker.dart';
 import 'package:orbit/presentation/people/widgets/date_draft_field.dart';
-import 'package:orbit/presentation/people/widgets/discard_changes_dialog.dart';
-import 'package:orbit/presentation/people/widgets/form_section_title.dart';
 import 'package:orbit/presentation/people/widgets/person_tag_fields.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -38,7 +38,10 @@ class PersonFormScreen extends StatelessWidget implements AutoRouteWrapper {
           },
         ),
         BlocProvider(create: (_) => Locator.personPerformerCubit),
-        BlocProvider(create: (_) => Locator.personTagsWatcherCubit..start()),
+        BlocProvider(
+          create: (_) =>
+              Locator.tagsWatcherCubit..start(PersonInput.allowedTagKinds),
+        ),
       ],
       child: this,
     );

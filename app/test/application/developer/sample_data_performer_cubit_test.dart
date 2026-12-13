@@ -16,6 +16,7 @@ void main() {
     final cubit = SampleDataPerformerCubit(
       moods,
       FakePersonRepository(tags: tags),
+      FakeInteractionRepository(tags: tags),
       tags,
       clock,
       random: Random(1),
@@ -49,6 +50,7 @@ void main() {
     final cubit = SampleDataPerformerCubit(
       FakeMoodRepository(tags: tags),
       people,
+      FakeInteractionRepository(tags: tags),
       tags,
       clock,
       random: Random(2),
@@ -69,5 +71,35 @@ void main() {
       tags.tags.every((t) => PersonInput.allowedTagKinds.contains(t.kind)),
       isTrue,
     );
+  });
+
+  test('adds interactions with your people, moods after included', () async {
+    final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 23));
+    final tags = FakeTagRepository();
+    final moods = FakeMoodRepository(tags: tags);
+    final people = FakePersonRepository(tags: tags, clock: clock);
+    final interactions = FakeInteractionRepository(tags: tags, moods: moods);
+    final cubit = SampleDataPerformerCubit(
+      moods,
+      people,
+      interactions,
+      tags,
+      clock,
+      random: Random(3),
+    );
+    addTearDown(cubit.close);
+
+    await cubit.addSampleInteractions();
+    expect(cubit.state, const SampleDataPerformerState.needsPeople());
+
+    await cubit.addSamplePeople();
+    await cubit.addSampleInteractions();
+
+    final added = interactions.interactions;
+    expect(added, hasLength(SampleDataPerformerCubit.interactionCount));
+    final ids = {for (final p in people.people) p.id};
+    expect(added.every((i) => ids.containsAll(i.participantIds)), isTrue);
+    expect(moods.entries.every((m) => m.interactionId != null), isTrue);
+    expect(moods.entries, isNotEmpty);
   });
 }

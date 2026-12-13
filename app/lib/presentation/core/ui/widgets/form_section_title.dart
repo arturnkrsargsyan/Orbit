@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 
-/// A heading that starts a group of fields in the person form.
+/// A heading that starts a group of fields in a full-screen form.
 class FormSectionTitle extends StatelessWidget {
   const FormSectionTitle(this.title, {super.key});
 

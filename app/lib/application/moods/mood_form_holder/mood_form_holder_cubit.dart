@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:orbit/application/core/start_moment.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 part 'mood_form_holder_cubit.freezed.dart';
@@ -19,18 +20,12 @@ class MoodFormHolderCubit extends Cubit<MoodFormHolderState> {
 
   /// A new mood, optionally with [score] already picked. On a past [day] the
   /// time starts at the current time of day on that day.
-  void startNew({Score? score, LocalDate? day}) {
-    final now = LocalMoment.now(_clock);
-    var moment = now;
-    if (day != null && day != now.date) {
-      final wall = now.wallTime;
-      moment = LocalMoment.fromLocal(
-        DateTime(day.year, day.month, day.day, wall.hour, wall.minute),
-        now.offset,
-      );
-    }
-    emit(MoodFormHolderState(moment: moment, score: score));
-  }
+  void startNew({Score? score, LocalDate? day}) => emit(
+    MoodFormHolderState(
+      moment: startMoment(_clock, day: day),
+      score: score,
+    ),
+  );
 
   void startEdit(MoodEntry entry) => emit(
     MoodFormHolderState(

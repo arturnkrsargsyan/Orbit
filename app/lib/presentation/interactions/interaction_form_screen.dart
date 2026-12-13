@@ -1,0 +1,295 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
+import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
+import 'package:orbit/di/locator.dart';
+import 'package:orbit/presentation/core/extensions/context_x.dart';
+import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/utils/soft_counter.dart';
+import 'package:orbit/presentation/core/ui/widgets/discard_changes_dialog.dart';
+import 'package:orbit/presentation/core/ui/widgets/form_section_title.dart';
+import 'package:orbit/presentation/core/ui/widgets/moment_chips.dart';
+import 'package:orbit/presentation/core/ui/widgets/score_picker.dart';
+import 'package:orbit/presentation/interactions/interaction_form_result.dart';
+import 'package:orbit/presentation/interactions/widgets/delete_interaction_dialog.dart';
+import 'package:orbit/presentation/interactions/widgets/interaction_tag_field.dart';
+import 'package:orbit/presentation/interactions/widgets/interaction_type_picker.dart';
+import 'package:orbit/presentation/interactions/widgets/mood_after_section.dart';
+import 'package:orbit/presentation/interactions/widgets/participant_picker.dart';
+import 'package:orbit_core/orbit_core.dart';
+
+/// Log or edit an interaction. Built for speed: who, how it went, Save.
+/// Everything else is optional (vault: Log an interaction).
+///
+/// Closes with an [InteractionFormResult].
+@RoutePage()
+class InteractionFormScreen extends StatelessWidget
+    implements AutoRouteWrapper {
+  const InteractionFormScreen({
+    this.interaction,
+    this.personId,
+    this.day,
+    super.key,
+  });
+
+  /// The interaction to edit; null to log a new one.
+  final Interaction? interaction;
+
+  /// Picked from the start (logging from a person's page).
+  final String? personId;
+
+  /// A past day to log on (from Today's page for that day).
+  final LocalDate? day;
+
+  static const Set<TagKind> _tagKinds = {TagKind.mistake, TagKind.interaction};
+
+  @override
+  Widget wrappedRoute(BuildContext context) {
+    final editing = interaction;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) {
+            final form = Locator.interactionFormHolderCubit;
+            editing == null
+                ? form.startNew(personId: personId, day: day)
+                : form.startEdit(editing);
+            return form;
+          },
+        ),
+        BlocProvider(create: (_) => Locator.interactionPerformerCubit),
+        // Not lazy: chips and tags should be there when the form appears.
+        BlocProvider(
+          lazy: false,
+          create: (_) => Locator.peoplePickerWatcherCubit..start(),
+        ),
+        BlocProvider(
+          lazy: false,
+          create: (_) => Locator.tagsWatcherCubit..start(_tagKinds),
+        ),
+        BlocProvider(create: (_) => Locator.moodTagsWatcherCubit..start()),
+      ],
+      child: this,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => const _InteractionFormView();
+}
+
+/// Stateful for the text fields' controllers, which keep the cursor where
+/// it is while the cubit holds the values.
+class _InteractionFormView extends StatefulWidget {
+  const _InteractionFormView();
+
+  @override
+  State<_InteractionFormView> createState() => _InteractionFormViewState();
+}
+
+class _InteractionFormViewState extends State<_InteractionFormView> {
+  late final InteractionFormHolderCubit _form = context.read();
+  late final _wentWell = TextEditingController(text: _form.state.wentWell);
+  late final _differently = TextEditingController(
+    text: _form.state.doDifferently,
+  );
+  late final _moodNote = TextEditingController(text: _form.state.moodNote);
+
+  /// Set once the user saved, deleted or chose to discard: from then on the
+  /// form may close without asking again.
+  bool _mayLeave = false;
+
+  @override
+  void dispose() {
+    _wentWell.dispose();
+    _differently.dispose();
+    _moodNote.dispose();
+    super.dispose();
+  }
+
+  Future<void> _leave() async {
+    if (_form.hasChanges && !await showDiscardChangesDialog(context)) return;
+    _closeWith(null);
+  }
+
+  Future<void> _delete() async {
+    final id = _form.state.editingId;
+    if (id == null) return;
+    final confirmed = await showDeleteInteractionDialog(
+      context,
+      hasMoodAfter: _form.state.showsMoodAfter,
+    );
+    if (confirmed && mounted) {
+      await context.read<InteractionPerformerCubit>().delete(id);
+    }
+  }
+
+  /// Lifts the "Discard changes?" guard, then closes after the rebuild (the
+  /// guard would otherwise stop this pop too).
+  void _closeWith(InteractionFormResult? result) {
+    if (!mounted) return;
+    setState(() => _mayLeave = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop(result);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final form = context.watch<InteractionFormHolderCubit>().state;
+    final performer = context.watch<InteractionPerformerCubit>().state;
+    final isBusy = performer.maybeWhen(
+      inProgress: () => true,
+      orElse: () => false,
+    );
+    final error = performer.whenOrNull(failure: (message) => message);
+    final labelStyle = context.text.labelLarge?.copyWith(
+      color: context.colors.textSecondary,
+    );
+
+    return BlocListener<InteractionPerformerCubit, InteractionPerformerState>(
+      listener: (context, state) => state.whenOrNull<void>(
+        saved: (interaction) => _closeWith(InteractionSaved(interaction)),
+        deleted: () => _closeWith(const InteractionDeleted()),
+      ),
+      child: PopScope(
+        // Leaving with edits asks first; see _leave.
+        canPop: _mayLeave || !_form.hasChanges,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _leave();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              tooltip: 'Close',
+              icon: const Icon(Icons.close),
+              onPressed: _leave,
+            ),
+            title: Text(
+              form.isEditing ? 'Edit interaction' : 'Log interaction',
+            ),
+            actions: [
+              TextButton(
+                onPressed: form.canSave && !isBusy
+                    // The form as it is now, not as of the last rebuild:
+                    // text typed just before tapping counts.
+                    ? () => context.read<InteractionPerformerCubit>().save(
+                        _form.state,
+                      )
+                    : null,
+                child: const Text('Save'),
+              ),
+              const SizedBox(width: OrbitSpacing.sm),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              OrbitSpacing.screen,
+              OrbitSpacing.sm,
+              OrbitSpacing.screen,
+              OrbitSpacing.xxxl,
+            ),
+            children: [
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: OrbitSpacing.md),
+                  child: Text(
+                    error,
+                    style: context.text.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              Text('Who', style: labelStyle),
+              const SizedBox(height: OrbitSpacing.sm),
+              const ParticipantPicker(),
+              const SizedBox(height: OrbitSpacing.lg),
+              MomentChips(
+                moment: form.moment,
+                onChanged: _form.setWallTime,
+                subject: 'interaction',
+              ),
+              const SizedBox(height: OrbitSpacing.lg),
+              InteractionTypePicker(
+                selected: form.type,
+                onChanged: _form.setType,
+              ),
+              const SizedBox(height: OrbitSpacing.xl),
+              Text('How did it go? (optional)', style: labelStyle),
+              const SizedBox(height: OrbitSpacing.xs),
+              ScorePicker(
+                selected: form.rating,
+                name: 'How it went',
+                lowLabel: 'Badly',
+                onPicked: _form.setRating,
+              ),
+              const FormSectionTitle('Looking back'),
+              TextField(
+                controller: _wentWell,
+                minLines: 2,
+                maxLines: 5,
+                maxLength: InteractionFormHolderCubit.textMaxLength,
+                buildCounter: softCounter,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: _form.setWentWell,
+                decoration: const InputDecoration(
+                  labelText: 'What went well?',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: OrbitSpacing.lg),
+              TextField(
+                controller: _differently,
+                minLines: 3,
+                maxLines: 8,
+                maxLength: InteractionFormHolderCubit.textMaxLength,
+                buildCounter: softCounter,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: _form.setDoDifferently,
+                // The field that matters most in the app: a little more
+                // room and a word on why.
+                decoration: const InputDecoration(
+                  labelText: 'What would you do differently next time?',
+                  helperText: 'The note that helps most, later on',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: OrbitSpacing.md),
+              const InteractionTagField(
+                kind: TagKind.mistake,
+                title: 'Mistakes',
+                addLabel: 'Add mistake',
+                hint:
+                    'Got defensive, interrupted… Naming them helps you '
+                    'notice.',
+              ),
+              const SizedBox(height: OrbitSpacing.lg),
+              const InteractionTagField(
+                kind: TagKind.interaction,
+                title: 'Tags',
+                addLabel: 'Add tag',
+                hint: 'Deep talk, argument, work…',
+              ),
+              const FormSectionTitle('Mood after'),
+              MoodAfterSection(note: _moodNote),
+              if (form.isEditing) ...[
+                const SizedBox(height: OrbitSpacing.xxl),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: isBusy ? null : _delete,
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Delete interaction'),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

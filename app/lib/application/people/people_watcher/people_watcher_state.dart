@@ -70,12 +70,31 @@ abstract class PeopleWatcherState with _$PeopleWatcherState {
 
     /// Latest interaction per person ID; people never contacted are missing.
     @Default(<String, LocalMoment>{}) Map<String, LocalMoment> lastContacts,
+
+    /// Each person's latest ratings, newest first, at most [latelyRatings].
+    @Default(<String, List<Score>>{}) Map<String, List<Score>> recentRatings,
     @Default('') String query,
     @Default(PeopleFilter()) PeopleFilter filter,
     @Default(PeopleSort.name) PeopleSort sort,
   }) = _PeopleWatcherState;
 
   const PeopleWatcherState._();
+
+  /// "Lately" is the average of this many latest rated interactions...
+  static const int latelyRatings = 3;
+
+  /// ...shown only from this many on: one rating says little about "how
+  /// things are going" (Stage 04 answers).
+  static const int latelyMinRatings = 2;
+
+  /// How things went lately with [personId], rounded to a score, or null
+  /// with too few ratings.
+  Score? latelyFor(String personId) {
+    final ratings = recentRatings[personId];
+    if (ratings == null || ratings.length < latelyMinRatings) return null;
+    final sum = ratings.fold<int>(0, (total, s) => total + s.value);
+    return Score((sum / ratings.length).round());
+  }
 
   /// Whether anyone was ever added (archived people count).
   bool get hasAnyone => people.isNotEmpty;

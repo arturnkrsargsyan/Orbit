@@ -9,14 +9,23 @@ import 'package:orbit_core/orbit_core.dart';
 /// How the day moved, as one coloured bar from midnight to midnight.
 ///
 /// Each mood colours the bar from its time until the next mood; today the
-/// colour stops at "now". Kept simple on purpose (no chart package); a real
+/// colour stops at "now". Small marks under the bar show when interactions
+/// happened, so "the mood dropped after that call" can be seen. Kept simple on purpose (no chart package); a real
 /// chart may replace it after the final review (vault: Open questions).
 class DayStrip extends StatefulWidget {
-  const DayStrip({required this.moods, required this.isToday, super.key});
+  const DayStrip({
+    required this.moods,
+    required this.isToday,
+    this.interactionTimes = const [],
+    super.key,
+  });
 
   /// Oldest first; at least one.
   final List<MoodEntry> moods;
   final bool isToday;
+
+  /// When the day's interactions happened.
+  final List<LocalMoment> interactionTimes;
 
   @override
   State<DayStrip> createState() => _DayStripState();
@@ -62,6 +71,11 @@ class _DayStripState extends State<DayStrip> {
         : widget.isToday
         ? 'Started at $first · now $last'
         : 'Started at $first · ended at $last';
+    final interactionCount = widget.interactionTimes.length;
+    final spoken = interactionCount == 0
+        ? summary
+        : '$summary, $interactionCount '
+              '${interactionCount == 1 ? 'interaction' : 'interactions'}';
 
     // Wall-clock minutes of "now" (today only), never before the last mood.
     final nowMinutes = widget.isToday
@@ -97,19 +111,24 @@ class _DayStripState extends State<DayStrip> {
             ),
             const SizedBox(height: OrbitSpacing.md),
             Semantics(
-              label: summary,
+              label: spoken,
               child: TweenAnimationBuilder<double>(
                 // The bar fills in from the left once, when it first appears.
                 tween: Tween(begin: 0, end: 1),
                 duration: const Duration(milliseconds: 600),
                 curve: Curves.easeOutCubic,
                 builder: (context, reveal, _) => CustomPaint(
-                  // A bit taller than the bar, for the "now" line to stick out.
-                  size: const Size.fromHeight(14),
+                  // Taller than the bar: room for the "now" line to stick
+                  // out above and the interaction marks below.
+                  size: const Size.fromHeight(_StripPainter.height),
                   painter: _StripPainter(
                     segments: _segments(moods, nowMinutes),
                     marks: [
                       for (final m in moods) _minutesOf(m.moment.wallTime),
+                    ],
+                    interactionMarks: [
+                      for (final moment in widget.interactionTimes)
+                        _minutesOf(moment.wallTime),
                     ],
                     nowMinutes: nowMinutes,
                     colors: colors,
@@ -166,6 +185,7 @@ class _StripPainter extends CustomPainter {
   _StripPainter({
     required this.segments,
     required this.marks,
+    required this.interactionMarks,
     required this.nowMinutes,
     required this.colors,
     required this.reveal,
@@ -173,6 +193,7 @@ class _StripPainter extends CustomPainter {
 
   final List<_Segment> segments;
   final List<int> marks;
+  final List<int> interactionMarks;
   final int? nowMinutes;
   final OrbitColors colors;
 
@@ -180,6 +201,19 @@ class _StripPainter extends CustomPainter {
   final double reveal;
 
   static const double _barHeight = 10;
+
+  /// How far the "now" line sticks out above and below the bar.
+  static const double _overhang = 2;
+
+  /// The bar with the "now" line's overhang, and the interaction marks
+  /// under it.
+  static const double height =
+      _overhang + _barHeight + _markGap + 2 * _interactionMarkRadius;
+
+  /// Between the bar and the interaction marks.
+  static const double _markGap = 2;
+
+  static const double _interactionMarkRadius = 2;
   static const double _day = 24 * 60;
 
   /// Half-width of the soft join between two moods' colours, as a share of
@@ -191,7 +225,7 @@ class _StripPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final top = (size.height - _barHeight) / 2;
+    const top = _overhang;
     final bar = Rect.fromLTWH(0, top, size.width, _barHeight);
     final shape = RRect.fromRectAndRadius(
       bar,
@@ -248,7 +282,23 @@ class _StripPainter extends CustomPainter {
         size.width - _barHeight / 2,
       );
       if (x > size.width * reveal) continue;
-      canvas.drawCircle(Offset(x, size.height / 2), _markRadius, dot);
+      canvas.drawCircle(Offset(x, top + _barHeight / 2), _markRadius, dot);
+    }
+
+    // A small dot under the bar where each interaction happened.
+    final interactionDot = Paint()..color = colors.textSecondary;
+    const markY = top + _barHeight + _markGap + _interactionMarkRadius;
+    for (final minutes in interactionMarks) {
+      final x = (minutes / _day * size.width).clamp(
+        _interactionMarkRadius,
+        size.width - _interactionMarkRadius,
+      );
+      if (x > size.width * reveal) continue;
+      canvas.drawCircle(
+        Offset(x, markY),
+        _interactionMarkRadius,
+        interactionDot,
+      );
     }
 
     final now = nowMinutes;
@@ -256,7 +306,7 @@ class _StripPainter extends CustomPainter {
       final x = (now / _day * size.width).clamp(1.0, size.width - 1);
       canvas.drawLine(
         Offset(x, 0),
-        Offset(x, size.height),
+        Offset(x, top + _barHeight + _overhang),
         Paint()
           ..color = colors.textPrimary
           ..strokeWidth = 2
@@ -271,6 +321,7 @@ class _StripPainter extends CustomPainter {
       old.nowMinutes != nowMinutes ||
       old.colors != colors ||
       old.marks.length != marks.length ||
+      old.interactionMarks.length != interactionMarks.length ||
       !_sameSegments(old.segments, segments);
 
   static bool _sameSegments(List<_Segment> a, List<_Segment> b) {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:orbit/application/people/person_tags_watcher/person_tags_watcher_cubit.dart';
+import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
@@ -12,7 +12,7 @@ void main() {
         Tag(id: 'm', kind: TagKind.mood, label: 'calm'),
       ],
     );
-    final cubit = PersonTagsWatcherCubit(tags)..start();
+    final cubit = TagsWatcherCubit(tags)..start(PersonInput.allowedTagKinds);
     addTearDown(cubit.close);
     await Future<void>.delayed(Duration.zero);
 

@@ -11,12 +11,13 @@ part 'sample_data_performer_state.dart';
 
 /// Debug only: fills the app with realistic-looking data for trying screens
 /// (vault: D018 Sample data without flavors). Settings shows it only in
-/// debug builds. Later stages add interactions.
+/// debug builds.
 @injectable
 class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
   SampleDataPerformerCubit(
     this._moods,
     this._people,
+    this._interactions,
     this._tags,
     this._clock, {
     @ignoreParam Random? random,
@@ -25,6 +26,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
 
   final IMoodRepository _moods;
   final IPersonRepository _people;
+  final IInteractionRepository _interactions;
   final ITagRepository _tags;
   final Clock _clock;
   final Random _random;
@@ -192,5 +194,94 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     }
     if (isClosed) return;
     emit(SampleDataPerformerState.success(count: added, what: 'people'));
+  }
+
+  /// How many sample interactions, spread over [interactionDays]: about
+  /// one every day and a half, a busy but believable social life.
+  static const int interactionCount = 40;
+  static const int interactionDays = 60;
+  static const _interactionTags = ['deep talk', 'work', 'fun', 'argument'];
+  static const _mistakeTags = [
+    'got defensive',
+    'interrupted',
+    'didn’t listen',
+    'checked my phone',
+  ];
+  static const _wentWell = [
+    'Really listened',
+    'Laughed a lot',
+    'Said what I meant',
+    'Asked good questions',
+  ];
+  static const _doDifferently = [
+    'Ask more about their week',
+    'Put the phone away',
+    'Let them finish before answering',
+    'Say thank you out loud',
+  ];
+
+  /// Adds [interactionCount] interactions with the people who aren't
+  /// archived, over the last [interactionDays] days: mostly one person,
+  /// sometimes two, with ratings, notes, tags and now and then a mood
+  /// after.
+  Future<void> addSampleInteractions() async {
+    if (state is _InProgress) return;
+    final people = (await _people.watchAll().first).getOrElse((_) => []);
+    if (isClosed) return;
+    if (people.isEmpty) {
+      emit(const SampleDataPerformerState.needsPeople());
+      return;
+    }
+    emit(const SampleDataPerformerState.inProgress());
+
+    Future<List<String>> tagIds(TagKind kind, List<String> labels) async => [
+      for (final label in labels)
+        ...(await _tags.findOrCreate(kind, label)).match((failure) {
+          log('SampleData tag: ${failure.message}');
+          return const <String>[];
+        }, (tag) => [tag.id]),
+    ];
+    final interactionTags = await tagIds(TagKind.interaction, _interactionTags);
+    final mistakeTags = await tagIds(TagKind.mistake, _mistakeTags);
+    final moodTags = await tagIds(TagKind.mood, _tagLabels);
+
+    final now = LocalMoment.now(_clock);
+    T pick<T>(List<T> items) => items[_random.nextInt(items.length)];
+    bool chance(int inEvery) => _random.nextInt(inEvery) == 0;
+    var added = 0;
+    for (var i = 0; i < interactionCount; i++) {
+      final day = now.date.addDays(-_random.nextInt(interactionDays));
+      final minutes = 8 * 60 + _random.nextInt(14 * 60);
+      final moment = LocalMoment.fromLocal(
+        DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60),
+        now.offset,
+      );
+      if (moment.utc.isAfter(now.utc)) continue;
+      final rating = 3 + _random.nextInt(8);
+      final input = InteractionInput(
+        moment: moment,
+        participantIds: {pick(people).id, if (chance(4)) pick(people).id},
+        type: pick(InteractionType.values),
+        rating: chance(6) ? null : Score(rating.clamp(Score.min, Score.max)),
+        wentWell: chance(2) ? pick(_wentWell) : null,
+        doDifferently: chance(2) ? pick(_doDifferently) : null,
+        tagIds: {
+          if (chance(2)) pick(interactionTags),
+          if (chance(3)) pick(mistakeTags),
+        },
+        moodAfter: chance(3)
+            ? MoodAfterInput(
+                score: Score((rating + _random.nextInt(3) - 1).clamp(1, 10)),
+                tagIds: {if (chance(2)) pick(moodTags)},
+              )
+            : null,
+      );
+      (await _interactions.create(input)).match(
+        (failure) => log('SampleData interaction: ${failure.message}'),
+        (_) => added++,
+      );
+    }
+    if (isClosed) return;
+    emit(SampleDataPerformerState.success(count: added, what: 'interactions'));
   }
 }

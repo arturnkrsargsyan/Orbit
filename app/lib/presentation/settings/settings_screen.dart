@@ -71,6 +71,12 @@ class SettingsScreen extends StatelessWidget {
               icon: Icons.group_add_outlined,
               add: (cubit) => cubit.addSamplePeople(),
             ),
+            _SampleDataTile(
+              title: 'Add sample interactions',
+              subtitle: '40 made-up interactions with your people',
+              icon: Icons.forum_outlined,
+              add: (cubit) => cubit.addSampleInteractions(),
+            ),
           ],
         ],
       ),
@@ -97,13 +103,16 @@ class _SampleDataTile extends StatelessWidget {
     return BlocProvider(
       create: (_) => Locator.sampleDataPerformerCubit,
       child: BlocConsumer<SampleDataPerformerCubit, SampleDataPerformerState>(
-        listener: (context, state) => state.whenOrNull(
-          success: (count, what) => ScaffoldMessenger.of(context)
+        listener: (context, state) {
+          final message = state.whenOrNull(
+            success: (count, what) => 'Added $count sample $what',
+            needsPeople: () => 'Add some people first',
+          );
+          if (message == null) return;
+          ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(content: Text('Added $count sample $what')),
-            ),
-        ),
+            ..showSnackBar(SnackBar(content: Text(message)));
+        },
         builder: (context, state) {
           final isBusy = state.maybeWhen(
             inProgress: () => true,

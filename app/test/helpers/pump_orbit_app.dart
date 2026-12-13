@@ -3,15 +3,19 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
-import 'package:orbit/application/moods/day_moods_watcher/day_moods_watcher_cubit.dart';
+import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
+import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
+import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
+import 'package:orbit/application/interactions/person_interactions_watcher/person_interactions_watcher_cubit.dart';
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
-import 'package:orbit/application/people/person_tags_watcher/person_tags_watcher_cubit.dart';
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
+import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
+import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/presentation/app/app.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -32,6 +36,7 @@ Future<void> pumpOrbitApp(
   await getIt.reset();
   final tagRepository = tags ?? FakeTagRepository();
   final testClock = clock ?? FakeClock();
+  final moodRepository = moods ?? FakeMoodRepository(tags: tagRepository);
   getIt
     ..registerSingleton<Clock>(testClock)
     ..registerSingleton<AppRouter>(AppRouter())
@@ -39,20 +44,46 @@ Future<void> pumpOrbitApp(
       settings ?? FakeSettingsRepository(),
     )
     ..registerSingleton<ITagRepository>(tagRepository)
-    ..registerSingleton<IMoodRepository>(
-      moods ?? FakeMoodRepository(tags: tagRepository),
-    )
+    ..registerSingleton<IMoodRepository>(moodRepository)
     ..registerSingleton<IPersonRepository>(
       people ?? FakePersonRepository(tags: tagRepository, clock: testClock),
     )
     ..registerSingleton<IInteractionRepository>(
-      interactions ?? FakeInteractionRepository(),
+      interactions ??
+          FakeInteractionRepository(tags: tagRepository, moods: moodRepository),
     )
     ..registerLazySingleton<AppearanceHolderCubit>(
       () => AppearanceHolderCubit(getIt<ISettingsRepository>()),
     )
-    ..registerFactory<DayMoodsWatcherCubit>(
-      () => DayMoodsWatcherCubit(getIt<IMoodRepository>(), getIt<Clock>()),
+    ..registerFactory<DayWatcherCubit>(
+      () => DayWatcherCubit(
+        getIt<IMoodRepository>(),
+        getIt<IInteractionRepository>(),
+        getIt<IPersonRepository>(),
+        getIt<Clock>(),
+      ),
+    )
+    ..registerFactory<InteractionFormHolderCubit>(
+      () => InteractionFormHolderCubit(
+        getIt<IPersonRepository>(),
+        getIt<ITagRepository>(),
+        getIt<Clock>(),
+      ),
+    )
+    ..registerFactory<InteractionPerformerCubit>(
+      () => InteractionPerformerCubit(getIt<IInteractionRepository>()),
+    )
+    ..registerFactory<PeoplePickerWatcherCubit>(
+      () => PeoplePickerWatcherCubit(
+        getIt<IPersonRepository>(),
+        getIt<IInteractionRepository>(),
+      ),
+    )
+    ..registerFactory<PersonInteractionsWatcherCubit>(
+      () => PersonInteractionsWatcherCubit(
+        getIt<IInteractionRepository>(),
+        getIt<IPersonRepository>(),
+      ),
     )
     ..registerFactory<MoodFormHolderCubit>(
       () => MoodFormHolderCubit(getIt<ITagRepository>(), getIt<Clock>()),
@@ -83,13 +114,14 @@ Future<void> pumpOrbitApp(
     ..registerFactory<PersonPerformerCubit>(
       () => PersonPerformerCubit(getIt<IPersonRepository>()),
     )
-    ..registerFactory<PersonTagsWatcherCubit>(
-      () => PersonTagsWatcherCubit(getIt<ITagRepository>()),
+    ..registerFactory<TagsWatcherCubit>(
+      () => TagsWatcherCubit(getIt<ITagRepository>()),
     )
     ..registerFactory<SampleDataPerformerCubit>(
       () => SampleDataPerformerCubit(
         getIt<IMoodRepository>(),
         getIt<IPersonRepository>(),
+        getIt<IInteractionRepository>(),
         getIt<ITagRepository>(),
         getIt<Clock>(),
       ),

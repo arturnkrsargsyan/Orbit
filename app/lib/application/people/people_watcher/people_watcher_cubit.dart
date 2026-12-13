@@ -27,6 +27,7 @@ class PeopleWatcherCubit extends Cubit<PeopleWatcherState> {
   final Clock _clock;
   StreamSubscription<Result<List<Person>>>? _peopleSubscription;
   StreamSubscription<Result<Map<String, LocalMoment>>>? _contactsSubscription;
+  StreamSubscription<Result<Map<String, List<Score>>>>? _ratingsSubscription;
 
   Future<void> start() async {
     if (_peopleSubscription != null) return;
@@ -92,6 +93,21 @@ class PeopleWatcherCubit extends Cubit<PeopleWatcherState> {
         );
       });
     });
+    _subscribeRatings();
+  }
+
+  void _subscribeRatings() {
+    _ratingsSubscription = _interactions
+        .watchRecentRatings(perPerson: PeopleWatcherState.latelyRatings)
+        .listen((result) {
+          if (isClosed) return;
+          // The dot is extra: without it the list still works, so a failure
+          // here is only logged.
+          result.match(
+            (failure) => log('PeopleWatcherCubit ratings: ${failure.message}'),
+            (ratings) => emit(state.copyWith(recentRatings: ratings)),
+          );
+        });
   }
 
   void _fail(Failure failure) {
@@ -102,14 +118,17 @@ class PeopleWatcherCubit extends Cubit<PeopleWatcherState> {
   void _unsubscribe() {
     unawaited(_peopleSubscription?.cancel());
     unawaited(_contactsSubscription?.cancel());
+    unawaited(_ratingsSubscription?.cancel());
     _peopleSubscription = null;
     _contactsSubscription = null;
+    _ratingsSubscription = null;
   }
 
   @override
   Future<void> close() async {
     await _peopleSubscription?.cancel();
     await _contactsSubscription?.cancel();
+    await _ratingsSubscription?.cancel();
     return super.close();
   }
 }

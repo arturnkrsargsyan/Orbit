@@ -22,9 +22,6 @@ class PeopleList extends StatelessWidget {
   final VoidCallback onOpenFilters;
   final ValueChanged<Person> onOpenPerson;
 
-  /// Space under the last row, so the "Add person" button never covers it.
-  static const double _fabClearance = 88;
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<PeopleWatcherCubit>();
@@ -73,7 +70,7 @@ class PeopleList extends StatelessWidget {
                     OrbitSpacing.sm,
                     0,
                     OrbitSpacing.sm,
-                    _fabClearance,
+                    OrbitSpacing.fabClearance,
                   ),
                   itemCount: people.length,
                   itemBuilder: (context, index) {
@@ -82,6 +79,7 @@ class PeopleList extends StatelessWidget {
                       key: ValueKey(person.id),
                       person: person,
                       lastContact: state.lastContacts[person.id],
+                      lately: state.latelyFor(person.id),
                       today: state.today,
                       onTap: () => onOpenPerson(person),
                     );

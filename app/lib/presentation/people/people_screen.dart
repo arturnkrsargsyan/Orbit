@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
-import 'package:orbit/application/people/person_tags_watcher/person_tags_watcher_cubit.dart';
+import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/ui/widgets/empty_state.dart';
@@ -25,7 +25,8 @@ class PeopleScreen extends StatelessWidget implements AutoRouteWrapper {
       // loaded by the time the sheet opens, not start loading then.
       BlocProvider(
         lazy: false,
-        create: (_) => Locator.personTagsWatcherCubit..start(),
+        create: (_) =>
+            Locator.tagsWatcherCubit..start(PersonInput.allowedTagKinds),
       ),
     ],
     child: this,
@@ -42,7 +43,7 @@ class PeopleScreen extends StatelessWidget implements AutoRouteWrapper {
     PeopleWatcherState state,
   ) async {
     final cubit = context.read<PeopleWatcherCubit>();
-    final tags = context.read<PersonTagsWatcherCubit>().state.maybeWhen(
+    final tags = context.read<TagsWatcherCubit>().state.maybeWhen(
       success: (tags) => tags,
       orElse: () => const <TagKind, List<Tag>>{},
     );
@@ -65,6 +66,9 @@ class PeopleScreen extends StatelessWidget implements AutoRouteWrapper {
           appBar: const OrbitPageHeader(title: 'People'),
           floatingActionButton: showList
               ? FloatingActionButton.extended(
+                  // No flight between pages: the tabs stay alive side by side, and
+                  // several buttons sharing the default hero tag would clash.
+                  heroTag: null,
                   onPressed: () => _addPerson(context),
                   icon: const Icon(Icons.person_add_alt_1_outlined),
                   label: const Text('Add person'),

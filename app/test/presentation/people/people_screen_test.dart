@@ -164,6 +164,8 @@ void main() {
     expect(find.text('Birthday in 2 days'), findsOneWidget);
     expect(find.text('14 December · turns 31 in 2 days'), findsOneWidget);
     expect(find.text('June 2019 · known for 7 years'), findsOneWidget);
+    // Recent interactions come first; the last facts are further down.
+    await tester.scrollUntilVisible(find.text('Every 2 weeks'), 200);
     expect(find.text('Every 2 weeks'), findsOneWidget);
     expect(find.text('Loves hiking'), findsOneWidget);
 
@@ -174,6 +176,8 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Save'));
     await tester.pumpAndSettle();
 
+    // Back on the page, still scrolled down to the facts.
+    await tester.scrollUntilVisible(find.text('Ani P.'), -200);
     expect(find.text('Ani P.'), findsOneWidget);
     expect(data.people.people.first.name, 'Ani P.');
   });

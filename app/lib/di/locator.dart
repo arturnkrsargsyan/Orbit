@@ -1,15 +1,19 @@
 import 'package:get_it/get_it.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
-import 'package:orbit/application/moods/day_moods_watcher/day_moods_watcher_cubit.dart';
+import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
+import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
+import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
+import 'package:orbit/application/interactions/person_interactions_watcher/person_interactions_watcher_cubit.dart';
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
-import 'package:orbit/application/people/person_tags_watcher/person_tags_watcher_cubit.dart';
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
+import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
+import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -29,8 +33,15 @@ abstract final class Locator {
 
   // A new instance on every call: the screen or sheet that provides one
   // also closes it.
-  static DayMoodsWatcherCubit get dayMoodsWatcherCubit =>
-      _getIt<DayMoodsWatcherCubit>();
+  static DayWatcherCubit get dayWatcherCubit => _getIt<DayWatcherCubit>();
+  static InteractionFormHolderCubit get interactionFormHolderCubit =>
+      _getIt<InteractionFormHolderCubit>();
+  static InteractionPerformerCubit get interactionPerformerCubit =>
+      _getIt<InteractionPerformerCubit>();
+  static PeoplePickerWatcherCubit get peoplePickerWatcherCubit =>
+      _getIt<PeoplePickerWatcherCubit>();
+  static PersonInteractionsWatcherCubit get personInteractionsWatcherCubit =>
+      _getIt<PersonInteractionsWatcherCubit>();
   static MoodFormHolderCubit get moodFormHolderCubit =>
       _getIt<MoodFormHolderCubit>();
   static MoodPerformerCubit get moodPerformerCubit =>
@@ -45,8 +56,7 @@ abstract final class Locator {
       _getIt<PersonFormHolderCubit>();
   static PersonPerformerCubit get personPerformerCubit =>
       _getIt<PersonPerformerCubit>();
-  static PersonTagsWatcherCubit get personTagsWatcherCubit =>
-      _getIt<PersonTagsWatcherCubit>();
+  static TagsWatcherCubit get tagsWatcherCubit => _getIt<TagsWatcherCubit>();
   static SampleDataPerformerCubit get sampleDataPerformerCubit =>
       _getIt<SampleDataPerformerCubit>();
 }

@@ -8,10 +8,11 @@ import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/utils/soft_counter.dart';
+import 'package:orbit/presentation/core/ui/widgets/moment_chips.dart';
 import 'package:orbit/presentation/core/ui/widgets/score_picker.dart';
 import 'package:orbit/presentation/moods/widgets/delete_mood_dialog.dart';
 import 'package:orbit/presentation/moods/widgets/mood_tag_chips.dart';
-import 'package:orbit/presentation/moods/widgets/mood_time_row.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// What happened in the mood sheet.
@@ -144,7 +145,13 @@ class _MoodSheetState extends State<_MoodSheet> {
                 onPicked: context.read<MoodFormHolderCubit>().setScore,
               ),
               const SizedBox(height: OrbitSpacing.lg),
-              const MoodTimeRow(),
+              MomentChips(
+                moment: context.select<MoodFormHolderCubit, LocalMoment>(
+                  (cubit) => cubit.state.moment,
+                ),
+                onChanged: context.read<MoodFormHolderCubit>().setWallTime,
+                subject: 'mood',
+              ),
               const SizedBox(height: OrbitSpacing.xl),
               const MoodTagChips(),
               const SizedBox(height: OrbitSpacing.xl),
@@ -160,17 +167,7 @@ class _MoodSheetState extends State<_MoodSheet> {
                 decoration: const InputDecoration(
                   hintText: 'Add a note (optional)',
                 ),
-                // The counter appears only in the last 100 characters before
-                // the limit: until then it is just noise under the note.
-                buildCounter:
-                    (
-                      context, {
-                      required currentLength,
-                      required isFocused,
-                      required maxLength,
-                    }) => currentLength < (maxLength ?? 0) - 100
-                    ? null
-                    : Text('$currentLength / $maxLength'),
+                buildCounter: softCounter,
               ),
               AnimatedSize(
                 duration: const Duration(milliseconds: 200),

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
-import 'package:orbit/application/people/person_tags_watcher/person_tags_watcher_cubit.dart';
+import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/presentation/core/ui/widgets/tag_chip_group.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -25,7 +25,7 @@ class PersonTagField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tags = context.select<PersonTagsWatcherCubit, List<Tag>>(
+    final tags = context.select<TagsWatcherCubit, List<Tag>>(
       (cubit) => cubit.state.maybeWhen(
         success: (tags) => tags[kind] ?? const [],
         orElse: () => const [],

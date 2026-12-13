@@ -2,20 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/person_avatar.dart';
+import 'package:orbit/presentation/core/ui/widgets/score_dot.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// One person in the People list: avatar with the closeness ring, name,
-/// when you last spoke, and a cake when their birthday is near.
-///
-/// The "how it's going lately" dot joins at Stage 05, once interactions
-/// have ratings (Stage 04 answers).
+/// when you last spoke, a cake when their birthday is near, and a dot in
+/// the mood colours for how things went lately.
 class PersonRow extends StatelessWidget {
   const PersonRow({
     required this.person,
     required this.lastContact,
     required this.today,
+    this.lately,
     required this.onTap,
     super.key,
   });
@@ -24,6 +24,10 @@ class PersonRow extends StatelessWidget {
   final LocalMoment? lastContact;
   final LocalDate today;
   final VoidCallback onTap;
+
+  /// The average of the latest ratings, or null with too few (Stage 04
+  /// answers).
+  final Score? lately;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,7 @@ class PersonRow extends StatelessWidget {
         'closeness ${person.closeness.value} of ${Score.max}',
         subtitle,
         if (birthdayIn != null) PersonLabels.birthdaySoon(birthdayIn),
+        if (lately case final score?) 'lately ${score.value} of ${Score.max}',
       ].join(', '),
       excludeSemantics: true,
       child: InkWell(
@@ -100,6 +105,13 @@ class PersonRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (lately case final score?) ...[
+                const SizedBox(width: OrbitSpacing.sm),
+                Tooltip(
+                  message: 'Lately: ${score.value} of ${Score.max}',
+                  child: ScoreDot(score: score),
+                ),
+              ],
             ],
           ),
         ),

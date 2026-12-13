@@ -5,12 +5,14 @@ import 'package:orbit/application/people/person_performer/person_performer_cubit
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
+import 'package:orbit/presentation/interactions/interaction_form_result.dart';
 import 'package:orbit/presentation/people/widgets/people_list_message.dart';
 import 'package:orbit/presentation/people/widgets/person_details.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// One person's page. For now their basics, character and history; Stage
-/// 06 adds the timeline, trend, effect on you and connections.
+/// One person's page: recent interactions, their basics, character and
+/// history, and "Log interaction" with them. Stage 06 adds the full
+/// timeline, trend, effect on you and connections.
 @RoutePage()
 class PersonScreen extends StatelessWidget implements AutoRouteWrapper {
   const PersonScreen({
@@ -25,12 +27,39 @@ class PersonScreen extends StatelessWidget implements AutoRouteWrapper {
     providers: [
       BlocProvider(create: (_) => Locator.personWatcherCubit..start(personId)),
       BlocProvider(create: (_) => Locator.personPerformerCubit),
+      BlocProvider(
+        create: (_) => Locator.personInteractionsWatcherCubit..start(personId),
+      ),
     ],
     child: this,
   );
 
   void _edit(BuildContext context, Person person) =>
       context.router.push(PersonFormRoute(person: person));
+
+  Future<void> _logInteraction(BuildContext context) async {
+    final result = await context.router.push<InteractionFormResult>(
+      InteractionFormRoute(personId: personId),
+    );
+    if (context.mounted) _onFormClosed(context, result);
+  }
+
+  Future<void> _openInteraction(
+    BuildContext context,
+    Interaction interaction,
+  ) async {
+    final result = await context.router.push<InteractionFormResult>(
+      InteractionFormRoute(interaction: interaction),
+    );
+    if (context.mounted) _onFormClosed(context, result);
+  }
+
+  /// A save shows up in the list by itself; a delete gets a word.
+  void _onFormClosed(BuildContext context, InteractionFormResult? result) {
+    if (result is InteractionDeleted) {
+      _showSnack(context, 'Interaction deleted');
+    }
+  }
 
   void _showSnack(BuildContext context, String text, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
@@ -75,6 +104,16 @@ class PersonScreen extends StatelessWidget implements AutoRouteWrapper {
         failure: (message) => _showSnack(context, message),
       ),
       child: Scaffold(
+        floatingActionButton: person == null
+            ? null
+            : FloatingActionButton.extended(
+                // No flight between pages: the tabs stay alive side by side, and
+                // several buttons sharing the default hero tag would clash.
+                heroTag: null,
+                onPressed: () => _logInteraction(context),
+                icon: const Icon(Icons.forum_outlined),
+                label: const Text('Log interaction'),
+              ),
         appBar: AppBar(
           actions: [
             if (person != null) ...[
@@ -115,6 +154,8 @@ class PersonScreen extends StatelessWidget implements AutoRouteWrapper {
                 today: LocalMoment.now(Locator.clock).date,
                 onEdit: () => _edit(context, person),
                 onRestore: () => performer.restore(personId),
+                onOpenInteraction: (interaction) =>
+                    _openInteraction(context, interaction),
               )
             : failed
             ? const PeopleListMessage(

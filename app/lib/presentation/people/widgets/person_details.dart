@@ -4,17 +4,20 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
 import 'package:orbit/presentation/people/widgets/person_header.dart';
 import 'package:orbit/presentation/people/widgets/person_section.dart';
+import 'package:orbit/presentation/people/widgets/recent_interactions.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Everything on a person's page under the app bar. Sections without
-/// anything to show are left out; Stage 06 adds the timeline, trend,
-/// effect on you and connections here.
+/// Everything on a person's page under the app bar: the header, recent
+/// interactions, then what you know about them. Sections without anything
+/// to show are left out; Stage 06 adds the timeline, trend, effect on you
+/// and connections here.
 class PersonDetails extends StatelessWidget {
   const PersonDetails({
     required this.person,
     required this.today,
     required this.onEdit,
     required this.onRestore,
+    required this.onOpenInteraction,
     super.key,
   });
 
@@ -22,6 +25,7 @@ class PersonDetails extends StatelessWidget {
   final LocalDate today;
   final VoidCallback onEdit;
   final VoidCallback onRestore;
+  final ValueChanged<Interaction> onOpenInteraction;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +111,7 @@ class PersonDetails extends StatelessWidget {
         OrbitSpacing.screen,
         OrbitSpacing.sm,
         OrbitSpacing.screen,
-        OrbitSpacing.xxxl,
+        OrbitSpacing.fabClearance,
       ),
       children: [
         if (person.isArchived) ...[
@@ -116,6 +120,12 @@ class PersonDetails extends StatelessWidget {
         ],
         PersonHeader(person: person),
         const SizedBox(height: OrbitSpacing.xl),
+        RecentInteractions(
+          person: person,
+          today: today,
+          onOpen: onOpenInteraction,
+        ),
+        const SizedBox(height: OrbitSpacing.md),
         if (sections.isEmpty)
           _NothingYet(name: person.name, onEdit: onEdit)
         else

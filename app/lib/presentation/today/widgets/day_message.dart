@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 
-/// What Today shows under the logger when a day has no moods.
+/// What Today shows under the logger when a day has nothing logged.
 enum DayMessageKind {
   /// No mood was ever logged.
   welcome,
@@ -42,12 +42,12 @@ class DayMessage extends StatelessWidget {
       DayMessageKind.emptyPastDay => (
         Icons.event_note_outlined,
         'Nothing logged on this day',
-        'Tap a number above to add a mood to it.',
+        'Tap a number above to add a mood, or log an interaction.',
       ),
       DayMessageKind.failure => (
         Icons.cloud_off_outlined,
         'Couldn’t load this day',
-        'Something went wrong while reading your moods.',
+        'Something went wrong while reading this day.',
       ),
     };
     final isWelcome = kind == DayMessageKind.welcome;

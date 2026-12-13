@@ -1,29 +1,42 @@
 import 'dart:async';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// The mood's day and time as two chips. Any past date and time can be
-/// picked; a future time is refused with a short note.
+/// When something happened, as a day chip and a time chip (the mood sheet
+/// and the interaction form). Any past date and time can be picked; a
+/// future time is refused with a short note.
 ///
-/// The day and time themselves live in [MoodFormHolderCubit] (they are part
-/// of the mood being saved). This widget is stateful only for the "That time
-/// hasn't happened yet" note: a passing message that belongs to the screen,
-/// not to the mood, so it stays out of the cubit.
-class MoodTimeRow extends StatefulWidget {
-  const MoodTimeRow({super.key});
+/// The moment itself lives in the form's cubit (it is part of what gets
+/// saved). This widget is stateful only for the "That time hasn't happened
+/// yet" note: a passing message that belongs to the screen, not to the
+/// entry, so it stays out of the cubit.
+class MomentChips extends StatefulWidget {
+  const MomentChips({
+    required this.moment,
+    required this.onChanged,
+    required this.subject,
+    super.key,
+  });
+
+  final LocalMoment moment;
+
+  /// Applies a picked wall-clock time; returns false for a future time
+  /// (nothing changes then and the note shows).
+  final bool Function(DateTime wall) onChanged;
+
+  /// What is being timed, for the pickers' titles: "Day of this mood".
+  final String subject;
 
   @override
-  State<MoodTimeRow> createState() => _MoodTimeRowState();
+  State<MomentChips> createState() => _MomentChipsState();
 }
 
-class _MoodTimeRowState extends State<MoodTimeRow> {
+class _MomentChipsState extends State<MomentChips> {
   /// How long the "future time" note stays. Same as a Material snackbar's
   /// default: long enough to read one short line, then it clears itself so
   /// the sheet doesn't keep showing an error that no longer applies.
@@ -45,7 +58,7 @@ class _MoodTimeRowState extends State<MoodTimeRow> {
   /// Sends the picked wall time to the form. The cubit refuses a time in the
   /// future (returns false); then the note is shown, otherwise hidden.
   void _apply(DateTime wall) {
-    final ok = context.read<MoodFormHolderCubit>().setWallTime(wall);
+    final ok = widget.onChanged(wall);
     _noteTimer?.cancel();
     setState(() => _showFutureNote = !ok);
     if (!ok) {
@@ -65,7 +78,7 @@ class _MoodTimeRowState extends State<MoodTimeRow> {
       initialDate: DateTime(wall.year, wall.month, wall.day),
       firstDate: DateTime(2000),
       lastDate: DateTime(today.year, today.month, today.day),
-      helpText: 'Day of this mood',
+      helpText: 'Day of this ${widget.subject}',
     );
     if (picked == null || !mounted) return;
     _apply(
@@ -80,7 +93,7 @@ class _MoodTimeRowState extends State<MoodTimeRow> {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(wall),
-      helpText: 'Time of this mood',
+      helpText: 'Time of this ${widget.subject}',
     );
     if (picked == null || !mounted) return;
     _apply(
@@ -90,9 +103,7 @@ class _MoodTimeRowState extends State<MoodTimeRow> {
 
   @override
   Widget build(BuildContext context) {
-    final moment = context.select<MoodFormHolderCubit, LocalMoment>(
-      (cubit) => cubit.state.moment,
-    );
+    final moment = widget.moment;
     final colors = context.colors;
     final now = LocalMoment.now(Locator.clock);
     final otherZone = moment.isInOtherZone(now.offset);

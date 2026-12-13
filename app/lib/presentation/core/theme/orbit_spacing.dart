@@ -11,4 +11,9 @@ abstract final class OrbitSpacing {
 
   /// Horizontal padding of a screen's content.
   static const double screen = 20;
+
+  /// Bottom padding of a list with a floating action button over its end,
+  /// so the last row can scroll clear of it: the extended button's height
+  /// (56) plus its margin (16) and a little air.
+  static const double fabClearance = 88;
 }

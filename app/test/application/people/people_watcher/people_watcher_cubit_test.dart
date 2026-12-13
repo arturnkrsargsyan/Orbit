@@ -157,4 +157,27 @@ void main() {
     await settle();
     expect(failing.state.status, PeopleStatus.success);
   });
+
+  test(
+    'lately: the average of the latest three ratings, from two on',
+    () async {
+      Future<void> rated(String id, int day, int rating) => interactions.create(
+        InteractionInput(
+          moment: daysAgo(day),
+          participantIds: {id},
+          rating: Score(rating),
+        ),
+      );
+      await rated('ben', 10, 2);
+      await rated('ben', 5, 6);
+      await rated('ben', 4, 8);
+      await rated('ben', 3, 9);
+      await rated('cleo', 2, 7);
+      await settle();
+
+      expect(cubit.state.latelyFor('ben'), Score(8), reason: '(9 + 8 + 6) / 3');
+      expect(cubit.state.latelyFor('cleo'), isNull, reason: 'only one rating');
+      expect(cubit.state.latelyFor('ani'), isNull);
+    },
+  );
 }
