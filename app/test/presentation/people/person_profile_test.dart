@@ -131,6 +131,34 @@ void main() {
     expect(find.text('All time · based on 3 interactions'), findsOneWidget);
   });
 
+  testWidgets('the name moves to the app bar once scrolled away', (
+    tester,
+  ) async {
+    final data = await seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+      moods: data.moods,
+      interactions: data.interactions,
+      relations: data.relations,
+    );
+    await openAni(tester);
+    final inAppBar = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text('Ani'),
+    );
+    expect(inAppBar, findsNothing);
+
+    await scrollTo(tester, find.text('Add connection'));
+    expect(inAppBar, findsOneWidget);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(inAppBar, findsNothing);
+  });
+
   testWidgets('see all lists every interaction by month', (tester) async {
     final data = await seeded();
     await pumpOrbitApp(
@@ -219,6 +247,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Connection deleted'), findsOneWidget);
     expect(sentence, findsNothing);
+    expect(find.text('No connections yet'), findsOneWidget);
     expect(data.relations.relations, hasLength(1));
   });
 

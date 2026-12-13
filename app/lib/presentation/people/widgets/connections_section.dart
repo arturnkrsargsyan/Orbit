@@ -56,8 +56,7 @@ class ConnectionsSection extends StatelessWidget {
       children: [
         if (relations.isEmpty)
           Text(
-            'How ${person.name} is connected to your other people, like '
-            '“${RelationLabels.sentence(person.name, 'Ben', 'sister')}”.',
+            'No connections yet',
             style: context.text.bodyMedium?.copyWith(
               color: context.colors.textSecondary,
             ),

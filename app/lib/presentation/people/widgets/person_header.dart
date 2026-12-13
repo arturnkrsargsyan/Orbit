@@ -8,9 +8,12 @@ import 'package:orbit_core/orbit_core.dart';
 /// The top of a person's page: a large avatar, the name, closeness, and how
 /// that compares with the closeness you'd like (D028).
 class PersonHeader extends StatelessWidget {
-  const PersonHeader({required this.person, super.key});
+  const PersonHeader({required this.person, this.nameKey, super.key});
 
   final Person person;
+
+  /// On the name, so the page can tell when it has scrolled out of sight.
+  final GlobalKey? nameKey;
 
   /// Large enough for the closeness ring to read at a glance.
   static const double _avatarSize = 96;
@@ -40,6 +43,7 @@ class PersonHeader extends StatelessWidget {
         const SizedBox(height: OrbitSpacing.md),
         Text(
           person.name,
+          key: nameKey,
           textAlign: TextAlign.center,
           style: context.text.headlineSmall,
         ),

@@ -22,6 +22,7 @@ class PersonDetails extends StatelessWidget {
     required this.onRestore,
     required this.onOpenInteraction,
     required this.onSeeAll,
+    this.nameKey,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class PersonDetails extends StatelessWidget {
   final VoidCallback onRestore;
   final ValueChanged<Interaction> onOpenInteraction;
   final VoidCallback onSeeAll;
+
+  /// Passed to the header's name; see [PersonHeader.nameKey].
+  final GlobalKey? nameKey;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +127,7 @@ class PersonDetails extends StatelessWidget {
           _ArchivedBanner(onRestore: onRestore),
           const SizedBox(height: OrbitSpacing.lg),
         ],
-        PersonHeader(person: person),
+        PersonHeader(person: person, nameKey: nameKey),
         const SizedBox(height: OrbitSpacing.xl),
         HowItsGoing(person: person),
         RecentInteractions(
