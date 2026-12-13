@@ -5,6 +5,7 @@ import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/utils/locked_insight.dart';
 import 'package:orbit/presentation/insights/visuals/segment_bar.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
+import 'package:orbit/presentation/insights/widgets/legend_caption.dart';
 import 'package:orbit/presentation/insights/widgets/locked_insight_row.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -80,12 +81,21 @@ class RhythmsCard extends StatelessWidget {
                     ],
                     markers: [rhythm.usualGapDays / scale],
                   ),
-                  Text(
-                    'last time ${InsightTexts.ago(rhythm.daysSinceLast)} · '
-                    'usually every ~${InsightTexts.span(rhythm.usualGapDays)}',
-                    style: context.text.bodySmall?.copyWith(
-                      color: colors.textSecondary,
-                    ),
+                  // The bar's colour, then the mark's.
+                  LegendCaption(
+                    parts: [
+                      (
+                        text:
+                            'last time ${InsightTexts.ago(rhythm.daysSinceLast)}',
+                        color: tone,
+                      ),
+                      (
+                        text:
+                            'usually every '
+                            '~${InsightTexts.span(rhythm.usualGapDays)}',
+                        color: colors.textPrimary,
+                      ),
+                    ],
                   ),
                 ],
               );

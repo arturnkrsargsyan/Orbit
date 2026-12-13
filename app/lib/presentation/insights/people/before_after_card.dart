@@ -5,7 +5,7 @@ import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/utils/locked_insight.dart';
 import 'package:orbit/presentation/insights/visuals/diverging_bar.dart';
-import 'package:orbit/presentation/insights/visuals/score_dumbbell.dart';
+import 'package:orbit/presentation/insights/visuals/score_compare_bars.dart';
 import 'package:orbit/presentation/insights/widgets/change_chip.dart';
 import 'package:orbit/presentation/insights/widgets/confidence_meter.dart';
 import 'package:orbit/presentation/insights/widgets/insight_card.dart';
@@ -55,11 +55,11 @@ class BeforeAfterCard extends StatelessWidget {
       trailing: [ChangeChip(change: effect.change)],
       basis: InsightTexts.basis(effect.count, group: effect.groupCount),
       children: [
-        ScoreDumbbell(
-          from: effect.averageBefore,
-          to: effect.averageAfter,
-          fromLabel: 'before ${InsightTexts.number(effect.averageBefore)}',
-          toLabel: 'after ${InsightTexts.number(effect.averageAfter)}',
+        ScoreCompareBars(
+          rows: [
+            (label: 'Before', value: effect.averageBefore),
+            (label: 'After', value: effect.averageAfter),
+          ],
         ),
         ConfidenceMeter(insight: overall),
         Text('By kind', style: context.text.titleSmall),

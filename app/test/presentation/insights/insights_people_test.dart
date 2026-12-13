@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/insights/people/person_effect_row.dart';
+import 'package:orbit/presentation/insights/visuals/funnel_chart.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 import 'insights_helpers.dart';
@@ -43,16 +44,17 @@ void main() {
     );
 
     // Ani and Ben seen this week; Cleo and Dan not in 90 days.
-    expect(find.text('Everyone · 4'), findsOneWidget);
-    expect(find.text('This week · 2'), findsOneWidget);
+    Finder inFunnel(String text) => find.descendant(
+      of: find.byType(FunnelChart),
+      matching: find.text(text),
+    );
+    expect(find.text('Everyone'), findsOneWidget);
+    expect(inFunnel('4'), findsOneWidget);
+    expect(inFunnel('2'), findsNWidgets(3));
 
     await scrollToInsight(tester, find.text('Lifts you'));
     expect(inRows('+2.0'), findsOneWidget);
-    // Ani's row, and the overall before and after: the same 6.
-    expect(
-      find.text('Based on 6 interactions · 3 in a group'),
-      findsNWidgets(2),
-    );
+    expect(inRows('Based on 6 interactions · 3 in a group'), findsOneWidget);
     // Ben: only the 3 in a group, so no split.
     expect(inRows('+3.0'), findsOneWidget);
     expect(find.text('Based on 3 interactions · 3 in a group'), findsOneWidget);
@@ -67,8 +69,10 @@ void main() {
     // Ben (+3.0) comes first; Ani's row is the second.
     await tester.tap(find.byTooltip('More').at(1));
     await tester.pumpAndSettle();
-    expect(inRows('before 5.0'), findsOneWidget);
-    expect(inRows('after 7.0'), findsOneWidget);
+    expect(inRows('Before'), findsOneWidget);
+    expect(inRows('5.0'), findsOneWidget);
+    expect(inRows('After'), findsOneWidget);
+    expect(inRows('7.0'), findsOneWidget);
     expect(find.text('Just you two: +1.0 · In a group: +3.0'), findsOneWidget);
     expect(find.text('Just you two: 6.0 · In a group: 9.0'), findsOneWidget);
   });

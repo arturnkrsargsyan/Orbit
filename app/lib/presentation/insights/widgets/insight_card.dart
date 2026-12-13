@@ -31,6 +31,9 @@ class InsightCard extends StatelessWidget {
   /// At the end of the title row: a confidence meter, an ⓘ, a button.
   final List<Widget> trailing;
 
+  /// "closeness now → wish" on one line; longer wraps.
+  static const double _metaMaxWidth = 160;
+
   @override
   Widget build(BuildContext context) {
     final secondary = context.text.bodySmall?.copyWith(
@@ -53,10 +56,11 @@ class InsightCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Flexible: on a narrow phone the period wraps under
-                // itself rather than pushing the row off the card.
+                // At the row's end; capped so on a narrow phone it wraps
+                // under itself rather than squeezing the title.
                 if (meta case final meta?)
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _metaMaxWidth),
                     child: Padding(
                       padding: const EdgeInsets.only(left: OrbitSpacing.sm),
                       child: Text(

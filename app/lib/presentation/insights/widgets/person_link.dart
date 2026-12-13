@@ -8,12 +8,20 @@ import 'package:orbit_core/orbit_core.dart';
 
 /// A person's avatar and name in an insight; tapping opens their page.
 class PersonLink extends StatelessWidget {
-  const PersonLink({required this.person, this.trailing, super.key});
+  const PersonLink({
+    required this.person,
+    this.trailing,
+    this.onOpen,
+    super.key,
+  });
 
   final Person person;
 
   /// Next to the name, e.g. "+1.2".
   final Widget? trailing;
+
+  /// Before their page opens: a sheet closing itself.
+  final VoidCallback? onOpen;
 
   /// Smaller than in lists: here the person is part of a sentence.
   static const double _avatarSize = 32;
@@ -22,7 +30,12 @@ class PersonLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: OrbitRadii.mdAll,
-      onTap: () => context.router.push(PersonRoute(personId: person.id)),
+      onTap: () {
+        // The router outlives a sheet that [onOpen] closes.
+        final router = context.router;
+        onOpen?.call();
+        router.push(PersonRoute(personId: person.id));
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: OrbitSpacing.xxs),
         child: Row(

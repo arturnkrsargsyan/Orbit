@@ -1,81 +1,60 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/insights/visuals/segment_bar.dart';
 
 /// One step of a [FunnelChart].
 typedef FunnelStep = ({String label, int count});
 
-/// Steps narrowing from the first: each bar as wide as its share of the
-/// first, deepening in the accent, with the share kept from the step
-/// before ("75%").
+/// Steps narrowing from the first. Each step's label and count sit on a
+/// line above its bar, so a narrow bar never cuts them; the bar is its
+/// share of the first, deepening in the accent; the share kept from the
+/// step before is on the right ("75%").
 class FunnelChart extends StatelessWidget {
   const FunnelChart({required this.steps, super.key});
 
   final List<FunnelStep> steps;
 
-  /// Narrow steps still fit their label.
-  static const double _minShare = 0.32;
-  static const double _barHeight = 28;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final first = steps.first.count;
+    final secondary = context.text.labelMedium?.copyWith(
+      color: colors.textSecondary,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, step) in steps.indexed) ...[
-          if (i > 0) const SizedBox(height: OrbitSpacing.xs),
+          if (i > 0) const SizedBox(height: OrbitSpacing.sm),
           Row(
             children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final share = first == 0 ? 0.0 : step.count / first;
-                    final fill = Color.lerp(
-                      colors.accentSoft,
-                      colors.accent,
-                      steps.length == 1 ? 1 : i / (steps.length - 1),
-                    )!;
-                    return Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Container(
-                        width:
-                            constraints.maxWidth * share.clamp(_minShare, 1.0),
-                        height: _barHeight,
-                        alignment: AlignmentDirectional.centerStart,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: OrbitSpacing.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: fill,
-                          borderRadius: OrbitRadii.smAll,
-                        ),
-                        child: Text(
-                          '${step.label} · ${step.count}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.labelMedium?.copyWith(
-                            color: ColorContrast.textOn(fill),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
+              Text(step.label, style: context.text.bodyMedium),
+              const SizedBox(width: OrbitSpacing.sm),
+              Text(
+                '${step.count}',
+                style: context.text.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(
-                width: _shareWidth,
-                child: Text(
-                  i == 0 || steps[i - 1].count == 0
-                      ? ''
-                      : '${(100 * step.count / steps[i - 1].count).round()}%',
-                  textAlign: TextAlign.end,
-                  style: context.text.labelMedium?.copyWith(
-                    color: colors.textSecondary,
-                  ),
+              const Spacer(),
+              if (i > 0 && steps[i - 1].count > 0)
+                Text(
+                  '${(100 * step.count / steps[i - 1].count).round()}%',
+                  style: secondary,
                 ),
+            ],
+          ),
+          const SizedBox(height: OrbitSpacing.xxs),
+          SegmentBar(
+            segments: [
+              (
+                share: first == 0 ? 0 : step.count / first,
+                color: Color.lerp(
+                  colors.accentSoft,
+                  colors.accent,
+                  steps.length == 1 ? 1 : i / (steps.length - 1),
+                )!,
               ),
             ],
           ),
@@ -83,7 +62,4 @@ class FunnelChart extends StatelessWidget {
       ],
     );
   }
-
-  /// Room for "100%".
-  static const double _shareWidth = 44;
 }

@@ -4,7 +4,7 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/visuals/diverging_bar.dart';
-import 'package:orbit/presentation/insights/visuals/score_dumbbell.dart';
+import 'package:orbit/presentation/insights/visuals/score_compare_bars.dart';
 import 'package:orbit/presentation/insights/widgets/confidence_meter.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -85,11 +85,11 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
         ),
         if (_open) ...[
           const SizedBox(height: OrbitSpacing.md),
-          ScoreDumbbell(
-            from: mood.averageBefore,
-            to: mood.averageAfter,
-            fromLabel: 'before ${InsightTexts.number(mood.averageBefore)}',
-            toLabel: 'after ${InsightTexts.number(mood.averageAfter)}',
+          ScoreCompareBars(
+            rows: [
+              (label: 'Before', value: mood.averageBefore),
+              (label: 'After', value: mood.averageAfter),
+            ],
           ),
           const SizedBox(height: OrbitSpacing.sm),
           ..._details(context, effect, mood),

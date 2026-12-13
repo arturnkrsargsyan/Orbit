@@ -29,10 +29,7 @@ class CloserWishesCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PersonLink(
-                person: wish.person,
-                trailing: _SeenChip(frequency: wish.frequency),
-              ),
+              PersonLink(person: wish.person),
               SegmentBar(
                 segments: [
                   (
@@ -56,6 +53,9 @@ class CloserWishesCard extends StatelessWidget {
                   ),
                 ],
               ),
+              // Under the bar: beside the name it crowds a narrow phone.
+              const SizedBox(height: OrbitSpacing.xs),
+              _SeenChip(frequency: wish.frequency),
             ],
           ),
       ],
@@ -63,7 +63,8 @@ class CloserWishesCard extends StatelessWidget {
   }
 }
 
-/// "2× in 60 days", red when that's less than usual.
+/// "Met 2× · last 60 days": interactions logged with them lately, red when
+/// that's fewer than usual. A tap says so in words.
 class _SeenChip extends StatelessWidget {
   const _SeenChip({required this.frequency});
 
@@ -75,11 +76,14 @@ class _SeenChip extends StatelessWidget {
     final less = frequency.isLessThanUsual ?? false;
     final tone = less ? InsightColors.bad(colors) : colors.textSecondary;
     final usual = frequency.usualPerPeriod;
+    final met =
+        'You logged ${InsightTexts.count(frequency.recent, 'interaction')} '
+        'with them in the last ${frequency.period} days';
     return Tooltip(
+      triggerMode: TooltipTriggerMode.tap,
       message: usual == null
-          ? 'Seen ${InsightTexts.count(frequency.recent, 'time')} in '
-                '${frequency.period} days'
-          : 'Usually about ${usual.round()} in ${frequency.period} days',
+          ? '$met.'
+          : '$met; usually about ${usual.round()}.',
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: InsightColors.wash(tone),
@@ -91,7 +95,7 @@ class _SeenChip extends StatelessWidget {
             vertical: OrbitSpacing.xxs,
           ),
           child: Text(
-            '${frequency.recent}× in ${frequency.period} days',
+            'Met ${frequency.recent}× · last ${frequency.period} days',
             style: context.text.labelMedium?.copyWith(
               color: colors.textPrimary,
             ),
