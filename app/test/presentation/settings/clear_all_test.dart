@@ -12,6 +12,12 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> openClearAll() async {
+      // Built lazily: scroll to it, then make all of it visible.
+      await tester.scrollUntilVisible(
+        find.text('Clear all data'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(find.text('Clear all data'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Clear all data'));

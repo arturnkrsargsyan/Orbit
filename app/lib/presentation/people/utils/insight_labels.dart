@@ -1,4 +1,3 @@
-import 'package:orbit/application/insights/rating_trend.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Words for the profile's "How it's going": trend summaries and the effect

@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
+import 'package:orbit/application/insights/insights_watcher/insights_watcher_cubit.dart';
 import 'package:orbit/application/insights/mood_effect_watcher/mood_effect_watcher_cubit.dart';
 import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
 import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
@@ -28,6 +29,7 @@ import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/presentation/app/app.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
 import 'package:orbit_core/orbit_core.dart';
+import 'package:orbit_core/src/infrastructure/insights/insight_data_repository_impl.dart';
 import 'package:orbit_core/testing.dart';
 
 /// Registers test doubles in GetIt and pumps the whole app.
@@ -72,6 +74,15 @@ Future<void> pumpOrbitApp(
     )
     ..registerSingleton<IDataResetRepository>(
       dataReset ?? FakeDataResetRepository(),
+    )
+    // The real loader: it only joins the (fake) repositories above.
+    ..registerLazySingleton<IInsightDataRepository>(
+      () => InsightDataRepositoryImpl(
+        getIt<IMoodRepository>(),
+        getIt<IInteractionRepository>(),
+        getIt<IPersonRepository>(),
+        getIt<IPlanRepository>(),
+      ),
     )
     ..registerLazySingleton<AppearanceHolderCubit>(
       () => AppearanceHolderCubit(getIt<ISettingsRepository>()),
@@ -144,6 +155,10 @@ Future<void> pumpOrbitApp(
     )
     ..registerFactory<PlanPerformerCubit>(
       () => PlanPerformerCubit(getIt<IPlanRepository>()),
+    )
+    ..registerFactory<InsightsWatcherCubit>(
+      () =>
+          InsightsWatcherCubit(getIt<IInsightDataRepository>(), getIt<Clock>()),
     )
     ..registerFactory<MoodFormHolderCubit>(
       () => MoodFormHolderCubit(getIt<ITagRepository>(), getIt<Clock>()),

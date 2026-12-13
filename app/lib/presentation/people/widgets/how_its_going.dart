@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/insights/mood_effect_watcher/mood_effect_watcher_cubit.dart';
-import 'package:orbit/application/insights/rating_trend.dart';
 import 'package:orbit/application/interactions/person_interactions_watcher/person_interactions_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';

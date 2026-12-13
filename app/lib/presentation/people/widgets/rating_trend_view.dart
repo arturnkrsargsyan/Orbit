@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/application/insights/rating_trend.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/people/utils/insight_labels.dart';
 import 'package:orbit/presentation/people/widgets/rating_chart.dart';
+import 'package:orbit_core/orbit_core.dart';
 
 /// The trend: range chips, a one-line summary and the chart.
 ///

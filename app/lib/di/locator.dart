@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
+import 'package:orbit/application/insights/insights_watcher/insights_watcher_cubit.dart';
 import 'package:orbit/application/insights/mood_effect_watcher/mood_effect_watcher_cubit.dart';
 import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
 import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
@@ -69,6 +70,8 @@ abstract final class Locator {
       _getIt<PlanFormHolderCubit>();
   static PlanPerformerCubit get planPerformerCubit =>
       _getIt<PlanPerformerCubit>();
+  static InsightsWatcherCubit get insightsWatcherCubit =>
+      _getIt<InsightsWatcherCubit>();
   static MoodFormHolderCubit get moodFormHolderCubit =>
       _getIt<MoodFormHolderCubit>();
   static MoodPerformerCubit get moodPerformerCubit =>

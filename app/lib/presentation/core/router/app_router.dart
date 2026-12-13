@@ -33,5 +33,6 @@ class AppRouter extends RootStackRouter {
     AutoRoute(path: '/plans', page: PlansRoute.page),
     AutoRoute(path: '/settings', page: SettingsRoute.page),
     AutoRoute(path: '/theme-preview', page: ThemePreviewRoute.page),
+    AutoRoute(path: '/insights-preview', page: InsightsPreviewRoute.page),
   ];
 }

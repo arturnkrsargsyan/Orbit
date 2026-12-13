@@ -83,6 +83,9 @@ abstract final class DateLabels {
   /// Month names, for menus. January first.
   static List<String> get months => _months;
 
+  /// "Monday" … "Sunday"; Monday first, like [DateTime.weekday] - 1.
+  static List<String> get weekdays => _weekdays;
+
   /// "December 2026": a heading over a month of entries.
   static String monthYear(int year, int month) => '${_months[month - 1]} $year';
 
