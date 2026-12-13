@@ -60,13 +60,6 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.router.push(const ThemePreviewRoute()),
             ),
-            ListTile(
-              leading: const Icon(Icons.insights_outlined),
-              title: const Text('Insights preview'),
-              subtitle: const Text('Every insight as text, from your data'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.router.push(const InsightsPreviewRoute()),
-            ),
             _SampleDataTile(
               title: 'Add sample moods',
               subtitle: 'Two weeks of made-up moods, for trying the screens',

@@ -32,7 +32,7 @@ class PersonScreen extends StatefulWidget implements AutoRouteWrapper {
         create: (_) => Locator.personInteractionsWatcherCubit..start(personId),
       ),
       BlocProvider(
-        create: (_) => Locator.moodEffectWatcherCubit..start(personId),
+        create: (_) => Locator.personInsightsWatcherCubit..start(personId),
       ),
       BlocProvider(
         create: (_) => Locator.personRelationsWatcherCubit..start(personId),

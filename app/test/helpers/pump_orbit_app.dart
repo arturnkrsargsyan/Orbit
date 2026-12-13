@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
 import 'package:orbit/application/insights/insights_watcher/insights_watcher_cubit.dart';
-import 'package:orbit/application/insights/mood_effect_watcher/mood_effect_watcher_cubit.dart';
+import 'package:orbit/application/insights/person_insights_watcher/person_insights_watcher_cubit.dart';
 import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
 import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
 import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
@@ -117,10 +117,10 @@ Future<void> pumpOrbitApp(
         getIt<IPersonRepository>(),
       ),
     )
-    ..registerFactory<MoodEffectWatcherCubit>(
-      () => MoodEffectWatcherCubit(
-        getIt<IInteractionRepository>(),
-        getIt<IMoodRepository>(),
+    ..registerFactory<PersonInsightsWatcherCubit>(
+      () => PersonInsightsWatcherCubit(
+        getIt<IInsightDataRepository>(),
+        getIt<Clock>(),
       ),
     )
     ..registerFactory<PersonRelationsWatcherCubit>(

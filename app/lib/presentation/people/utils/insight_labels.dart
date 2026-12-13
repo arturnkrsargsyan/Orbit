@@ -46,7 +46,11 @@ abstract final class InsightLabels {
 
   /// "Your mood is 1.2 higher after time with Ani (5.4 → 6.6)", with
   /// "Early sign:" while the count is small (Stage 06 answers).
-  static String effect(MoodEffect effect, String name) {
+  static String effect(
+    MoodEffect effect,
+    String name, {
+    required bool earlySign,
+  }) {
     final change = effect.change;
     final sentence = change.abs() < _sameWithin
         ? 'Your mood is about the same before and after time with $name'
@@ -54,16 +58,19 @@ abstract final class InsightLabels {
               '${change > 0 ? 'higher' : 'lower'} after time with $name';
     final numbers =
         '(${number(effect.averageBefore)} → ${number(effect.averageAfter)})';
-    return '${effect.isConfident ? '' : 'Early sign: '}$sentence $numbers';
+    return '${earlySign ? 'Early sign: ' : ''}$sentence $numbers';
   }
 
+  /// "All time · based on 6 interactions · 4 in a group" (Stage 08
+  /// answers: group interactions count fully, and say so).
   static String effectBasis(MoodEffect effect) =>
       'All time · based on ${effect.count} '
-      '${effect.count == 1 ? 'interaction' : 'interactions'}';
+      '${effect.count == 1 ? 'interaction' : 'interactions'}'
+      '${effect.groupCount > 0 ? ' · ${effect.groupCount} in a group' : ''}';
 
-  static String effectNotYet(MoodEffect effect) =>
+  static String effectNotYet(int count) =>
       'Shows once ${MoodEffect.minCount} interactions have a mood logged '
-      'before and after (${effect.count} so far).';
+      'before and after ($count so far).';
 
   /// One decimal, the way averages read naturally: "7.2", "6.0".
   static String number(double value) => value.toStringAsFixed(1);

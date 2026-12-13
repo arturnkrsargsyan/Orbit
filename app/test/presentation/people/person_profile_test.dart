@@ -129,6 +129,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('All time · based on 3 interactions'), findsOneWidget);
+
+    // Met on 6 different days: gaps of 1, 1, 2, 3 and 32 days.
+    await scrollTo(tester, find.text('Rhythm'));
+    expect(
+      find.text('You usually meet every ~2 days · last time yesterday'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the name moves to the app bar once scrolled away', (
