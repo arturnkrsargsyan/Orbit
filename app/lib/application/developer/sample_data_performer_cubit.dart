@@ -19,6 +19,8 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     this._people,
     this._interactions,
     this._relations,
+    this._plans,
+    this._dataReset,
     this._tags,
     this._clock, {
     @ignoreParam Random? random,
@@ -29,6 +31,8 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
   final IPersonRepository _people;
   final IInteractionRepository _interactions;
   final IRelationRepository _relations;
+  final IPlanRepository _plans;
+  final IDataResetRepository _dataReset;
   final ITagRepository _tags;
   final Clock _clock;
   final Random _random;
@@ -130,7 +134,6 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     'Started at the same company',
     'Neighbours for years',
   ];
-  static const _contactGoals = [7, 14, 30, 90];
 
   /// Adds [_names.length] people with tags, dates and goals. A couple of
   /// birthdays fall in the coming week, to show the birthday mark.
@@ -187,7 +190,6 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
               )
             : PartialDate.empty,
         howWeMet: chance(2) ? pick(_howWeMet) : null,
-        contactGoalDays: chance(2) ? pick(_contactGoals) : null,
       );
       (await _people.create(input)).match(
         (failure) => log('SampleData person: ${failure.message}'),
@@ -349,5 +351,92 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     }
     if (isClosed) return;
     emit(SampleDataPerformerState.success(count: added, what: 'connections'));
+  }
+
+  static const int planCount = 8;
+  static const _planTitles = [
+    'Dinner at the new place',
+    'Call about the trip',
+    'Help with the move',
+    'Board games night',
+    'Hike up the hill',
+    'Send the photos',
+    'Coffee and a long walk',
+    'Cook together',
+  ];
+
+  /// Adds [planCount] plans with your people, one of each kind of time:
+  /// someday, this year, a month, days ahead, one still open from last
+  /// week, one on a birthday when someone has one, and two that ended.
+  Future<void> addSamplePlans() async {
+    if (state is _InProgress) return;
+    final people = (await _people.watchAll().first).getOrElse((_) => []);
+    if (isClosed) return;
+    if (people.isEmpty) {
+      emit(const SampleDataPerformerState.needsPeople());
+      return;
+    }
+    emit(const SampleDataPerformerState.inProgress());
+
+    final today = LocalMoment.now(_clock).date;
+    final nextMonth = today.month == 12
+        ? PlanWhen.inMonth(today.year + 1, 1)
+        : PlanWhen.inMonth(today.year, today.month + 1);
+    final withBirthday = people
+        .where((p) => p.birthday.nextAnniversary(today) != null)
+        .firstOrNull;
+    final times = [
+      PlanWhen.someday,
+      PlanWhen.inYear(today.year + 1),
+      PlanWhen.inMonth(today.year, today.month),
+      nextMonth,
+      PlanWhen.onDay(today.addDays(3)),
+      PlanWhen.onDay(today.addDays(-5)),
+      PlanWhen.onDay(today.addDays(-20)),
+      PlanWhen.onDay(today.addDays(-40)),
+    ];
+    // The last two end: one done, one that didn't happen.
+    final endings = {6: PlanStatus.done, 7: PlanStatus.didntHappen};
+
+    var added = 0;
+    for (var i = 0; i < planCount; i++) {
+      final birthdayPlan = i == 4 && withBirthday != null;
+      final person = birthdayPlan
+          ? withBirthday
+          : people[_random.nextInt(people.length)];
+      final other = people[_random.nextInt(people.length)];
+      final input = PlanInput(
+        title: birthdayPlan ? 'Birthday surprise' : _planTitles[i],
+        personIds: {person.id, if (i.isEven) other.id},
+        when: birthdayPlan
+            ? PlanWhen.onDay(withBirthday.birthday.nextAnniversary(today)!)
+            : times[i],
+        note: i == 0 ? 'Ask what they’d like first' : null,
+      );
+      final created = await _plans.create(input);
+      final ending = endings[i];
+      await created.match(
+        (failure) async => log('SampleData plan: ${failure.message}'),
+        (plan) async {
+          added++;
+          if (ending != null) await _plans.setStatus(plan.id, ending);
+        },
+      );
+    }
+    if (isClosed) return;
+    emit(SampleDataPerformerState.success(count: added, what: 'plans'));
+  }
+
+  /// Deletes everything you logged, for a fresh start. Appearance settings
+  /// stay.
+  Future<void> clearAll() async {
+    if (state is _InProgress) return;
+    emit(const SampleDataPerformerState.inProgress());
+    final result = await _dataReset.clearAll();
+    if (isClosed) return;
+    result.match((failure) {
+      log('SampleData clear: ${failure.message}');
+      emit(const SampleDataPerformerState.failure());
+    }, (_) => emit(const SampleDataPerformerState.cleared()));
   }
 }

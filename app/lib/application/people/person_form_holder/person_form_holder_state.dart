@@ -61,7 +61,6 @@ abstract class PersonFormHolderState with _$PersonFormHolderState {
     @Default(DateDraft()) DateDraft metDate,
     @Default('') String howWeMet,
     @Default('') String notes,
-    int? contactGoalDays,
 
     /// Everyone else's names, lower-cased, for the same-name hint.
     @Default(<String>{}) Set<String> otherNames,
@@ -92,7 +91,6 @@ abstract class PersonFormHolderState with _$PersonFormHolderState {
       desiredCloseness: desiredCloseness,
       howWeMet: clean(howWeMet),
       notes: clean(notes),
-      contactGoalDays: contactGoalDays,
       birthday: birthday.toPartialDate(),
       metDate: metDate.toPartialDate(),
       tagIds: tagIds,

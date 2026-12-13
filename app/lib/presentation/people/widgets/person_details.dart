@@ -7,13 +7,14 @@ import 'package:orbit/presentation/people/widgets/how_its_going.dart';
 import 'package:orbit/presentation/people/widgets/person_header.dart';
 import 'package:orbit/presentation/people/widgets/person_section.dart';
 import 'package:orbit/presentation/people/widgets/recent_interactions.dart';
+import 'package:orbit/presentation/plans/widgets/person_plans_section.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Everything on a person's page under the app bar, in the agreed order
 /// (Stage 06 answers): the header, how it's going, recent interactions,
-/// connections, then what you know about them. How things go changes
-/// often; facts rarely do. Fact sections without anything to show are left
-/// out.
+/// plans (Stage 07), connections, then what you know about them. How
+/// things go changes often; facts rarely do. Fact sections without
+/// anything to show are left out.
 class PersonDetails extends StatelessWidget {
   const PersonDetails({
     required this.person,
@@ -44,7 +45,6 @@ class PersonDetails extends StatelessWidget {
     final habits = person.tagsOf(TagKind.habit);
     final notes = person.notes;
     final howWeMet = person.howWeMet;
-    final goal = person.contactGoalDays;
     final birthdayIn = PersonLabels.daysToBirthday(person.birthday, today);
 
     final sections = [
@@ -103,16 +103,6 @@ class PersonDetails extends StatelessWidget {
               PersonFact.text(label: 'How you met', text: howWeMet),
           ],
         ),
-      if (goal != null)
-        PersonSection(
-          title: 'Staying in touch',
-          children: [
-            PersonFact.text(
-              label: 'Contact goal',
-              text: PersonLabels.contactGoal(goal),
-            ),
-          ],
-        ),
     ];
 
     return ListView(
@@ -136,6 +126,8 @@ class PersonDetails extends StatelessWidget {
           onOpen: onOpenInteraction,
           onSeeAll: onSeeAll,
         ),
+        const SizedBox(height: OrbitSpacing.md),
+        PersonPlansSection(person: person, today: today),
         const SizedBox(height: OrbitSpacing.md),
         ConnectionsSection(person: person),
         const SizedBox(height: OrbitSpacing.md),

@@ -28,7 +28,6 @@ void main() {
           // In two days: shows the birthday mark.
           birthday: PartialDate(day: 14, month: 12, year: 1995),
           metDate: PartialDate(month: 6, year: 2019),
-          contactGoalDays: 14,
           notes: 'Loves hiking',
         ),
         Person(
@@ -168,8 +167,7 @@ void main() {
     expect(find.text('14 December · turns 31 in 2 days'), findsOneWidget);
     expect(find.text('June 2019 · known for 7 years'), findsOneWidget);
     // Recent interactions come first; the last facts are further down.
-    await tester.scrollUntilVisible(find.text('Every 2 weeks'), 200);
-    expect(find.text('Every 2 weeks'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Loves hiking'), 200);
     expect(find.text('Loves hiking'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Edit'));
@@ -270,13 +268,13 @@ void main() {
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
-      find.text('Staying in touch'),
+      find.text('How you met'),
       find.byType(ListView),
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();
     // Overflow anywhere above would have failed the test.
-    expect(find.text('Every 2 weeks'), findsOneWidget);
+    expect(find.text('How you met'), findsOneWidget);
   });
 
   testWidgets('scrolled down, a slim bar replaces the title and search', (

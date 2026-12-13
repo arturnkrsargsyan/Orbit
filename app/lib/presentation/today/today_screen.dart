@@ -18,8 +18,11 @@ class TodayScreen extends StatelessWidget implements AutoRouteWrapper {
   const TodayScreen({super.key});
 
   @override
-  Widget wrappedRoute(BuildContext context) => BlocProvider(
-    create: (_) => Locator.dayWatcherCubit..start(),
+  Widget wrappedRoute(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => Locator.dayWatcherCubit..start()),
+      BlocProvider(create: (_) => Locator.openPlansWatcherCubit..start()),
+    ],
     child: this,
   );
 

@@ -48,7 +48,6 @@ class PersonFormHolderCubit extends Cubit<PersonFormHolderState> {
       metDate: DateDraft.of(person.metDate),
       howWeMet: person.howWeMet ?? '',
       notes: person.notes ?? '',
-      contactGoalDays: person.contactGoalDays,
     ),
   );
 
@@ -115,7 +114,6 @@ class PersonFormHolderCubit extends Cubit<PersonFormHolderState> {
       emit(state.copyWith(notes: _clamp(text, notesMaxLength)));
 
   /// Null means no goal.
-  void setContactGoal(int? days) => emit(state.copyWith(contactGoalDays: days));
 
   static String _clamp(String text, int max) =>
       text.length > max ? text.substring(0, max) : text;

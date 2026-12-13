@@ -11,7 +11,6 @@ import 'package:orbit/presentation/core/ui/widgets/discard_changes_dialog.dart';
 import 'package:orbit/presentation/core/ui/widgets/form_section_title.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
 import 'package:orbit/presentation/people/widgets/closeness_fields.dart';
-import 'package:orbit/presentation/people/widgets/contact_goal_picker.dart';
 import 'package:orbit/presentation/people/widgets/date_draft_field.dart';
 import 'package:orbit/presentation/people/widgets/person_tag_fields.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -255,11 +254,6 @@ class _PersonFormViewState extends State<_PersonFormView> {
                   alignLabelWithHint: true,
                   counterText: '',
                 ),
-              ),
-              const FormSectionTitle('Staying in touch'),
-              ContactGoalPicker(
-                days: form.contactGoalDays,
-                onChanged: _form.setContactGoal,
               ),
             ],
           ),

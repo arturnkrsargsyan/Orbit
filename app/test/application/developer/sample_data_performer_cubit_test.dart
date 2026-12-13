@@ -18,6 +18,8 @@ void main() {
       FakePersonRepository(tags: tags),
       FakeInteractionRepository(tags: tags),
       FakeRelationRepository(tags: tags),
+      FakePlanRepository(),
+      FakeDataResetRepository(),
       tags,
       clock,
       random: Random(1),
@@ -53,6 +55,8 @@ void main() {
       people,
       FakeInteractionRepository(tags: tags),
       FakeRelationRepository(tags: tags),
+      FakePlanRepository(),
+      FakeDataResetRepository(),
       tags,
       clock,
       random: Random(2),
@@ -86,6 +90,8 @@ void main() {
       people,
       interactions,
       FakeRelationRepository(tags: tags),
+      FakePlanRepository(),
+      FakeDataResetRepository(),
       tags,
       clock,
       random: Random(3),
@@ -116,6 +122,8 @@ void main() {
       people,
       FakeInteractionRepository(tags: tags),
       relations,
+      FakePlanRepository(),
+      FakeDataResetRepository(),
       tags,
       clock,
       random: Random(4),
@@ -142,5 +150,82 @@ void main() {
       relations.relations.every((r) => r.label.kind == TagKind.relation),
       isTrue,
     );
+  });
+
+  test(
+    'adds plans of every kind, two of them ended, one on a birthday',
+    () async {
+      final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 6));
+      final tags = FakeTagRepository();
+      final people = FakePersonRepository(
+        tags: tags,
+        clock: clock,
+        people: [
+          Person(
+            id: 'ani',
+            name: 'Ani',
+            closeness: Score(5),
+            createdAt: DateTime.utc(2026),
+            birthday: PartialDate(day: 14, month: 3),
+          ),
+          Person(
+            id: 'ben',
+            name: 'Ben',
+            closeness: Score(5),
+            createdAt: DateTime.utc(2026),
+          ),
+        ],
+      );
+      final plans = FakePlanRepository(clock: clock);
+      final cubit = SampleDataPerformerCubit(
+        FakeMoodRepository(tags: tags),
+        people,
+        FakeInteractionRepository(tags: tags),
+        FakeRelationRepository(tags: tags),
+        plans,
+        FakeDataResetRepository(),
+        tags,
+        clock,
+        random: Random(4),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.addSamplePlans();
+
+      expect(plans.plans, hasLength(SampleDataPerformerCubit.planCount));
+      expect(plans.plans.where((p) => !p.isOpen), hasLength(2));
+      expect(
+        plans.plans.map((p) => p.when.kind).toSet(),
+        PlanWhenKind.values.toSet(),
+      );
+      final surprise = plans.plans.singleWhere(
+        (p) => p.title == 'Birthday surprise',
+      );
+      expect(surprise.when.date, LocalDate(2027, 3, 14));
+      expect(surprise.personIds, contains('ani'));
+    },
+  );
+
+  test('sample plans need people; clear all clears', () async {
+    final tags = FakeTagRepository();
+    final reset = FakeDataResetRepository();
+    final cubit = SampleDataPerformerCubit(
+      FakeMoodRepository(tags: tags),
+      FakePersonRepository(tags: tags),
+      FakeInteractionRepository(tags: tags),
+      FakeRelationRepository(tags: tags),
+      FakePlanRepository(),
+      reset,
+      tags,
+      FakeClock(),
+    );
+    addTearDown(cubit.close);
+
+    await cubit.addSamplePlans();
+    expect(cubit.state, const SampleDataPerformerState.needsPeople());
+
+    await cubit.clearAll();
+    expect(cubit.state, const SampleDataPerformerState.cleared());
+    expect(reset.clears, 1);
   });
 }

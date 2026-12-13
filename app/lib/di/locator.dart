@@ -16,6 +16,11 @@ import 'package:orbit/application/people/person_relations_watcher/person_relatio
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
 import 'package:orbit/application/people/relation_form_holder/relation_form_holder_cubit.dart';
 import 'package:orbit/application/people/relation_performer/relation_performer_cubit.dart';
+import 'package:orbit/application/plans/interaction_plan_watcher/interaction_plan_watcher_cubit.dart';
+import 'package:orbit/application/plans/open_plans_watcher/open_plans_watcher_cubit.dart';
+import 'package:orbit/application/plans/person_plans_watcher/person_plans_watcher_cubit.dart';
+import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.dart';
+import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
@@ -54,6 +59,16 @@ abstract final class Locator {
       _getIt<RelationFormHolderCubit>();
   static RelationPerformerCubit get relationPerformerCubit =>
       _getIt<RelationPerformerCubit>();
+  static InteractionPlanWatcherCubit get interactionPlanWatcherCubit =>
+      _getIt<InteractionPlanWatcherCubit>();
+  static OpenPlansWatcherCubit get openPlansWatcherCubit =>
+      _getIt<OpenPlansWatcherCubit>();
+  static PersonPlansWatcherCubit get personPlansWatcherCubit =>
+      _getIt<PersonPlansWatcherCubit>();
+  static PlanFormHolderCubit get planFormHolderCubit =>
+      _getIt<PlanFormHolderCubit>();
+  static PlanPerformerCubit get planPerformerCubit =>
+      _getIt<PlanPerformerCubit>();
   static MoodFormHolderCubit get moodFormHolderCubit =>
       _getIt<MoodFormHolderCubit>();
   static MoodPerformerCubit get moodPerformerCubit =>

@@ -33,10 +33,15 @@ class InteractionFormHolderCubit extends Cubit<InteractionFormHolderState> {
 
   /// A new interaction, now (or on a past [day]), optionally with
   /// [personId] already picked (logging from a person's page).
-  void startNew({String? personId, LocalDate? day}) => _start(
+  /// [personIds] are picked from the start too (logging a plan).
+  void startNew({
+    String? personId,
+    Set<String> personIds = const {},
+    LocalDate? day,
+  }) => _start(
     InteractionFormHolderState(
       moment: startMoment(_clock, day: day),
-      participantIds: {?personId},
+      participantIds: {?personId, ...personIds},
     ),
   );
 

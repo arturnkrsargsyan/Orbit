@@ -15,8 +15,8 @@ class SlidingSegment<T> {
   final IconData icon;
 }
 
-/// Pick exactly one of a few options: a soft track with a pill that slides
-/// under the picked one. Calmer than Material's outlined segmented button,
+/// Pick one of a few options: a soft track with a pill that slides under
+/// the picked one. Calmer than Material's outlined segmented button,
 /// and the movement shows what changed.
 ///
 /// The track sizes itself from the row of options; the pill is laid over it
@@ -30,7 +30,10 @@ class SlidingSegments<T> extends StatelessWidget {
   });
 
   final List<SlidingSegment<T>> segments;
-  final T selected;
+
+  /// Null for none yet: the pill fades out, and slides in from the middle
+  /// when something is picked.
+  final T? selected;
   final ValueChanged<T> onChanged;
 
   /// Long enough to follow the pill, short enough not to wait for it.
@@ -68,8 +71,10 @@ class SlidingSegments<T> extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          if (index >= 0)
-            Positioned.fill(
+          Positioned.fill(
+            child: AnimatedOpacity(
+              opacity: index < 0 ? 0 : 1,
+              duration: _slide,
               child: AnimatedAlign(
                 alignment: alignment,
                 duration: _slide,
@@ -95,6 +100,7 @@ class SlidingSegments<T> extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           Row(
             children: [
               for (final segment in segments)

@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
 import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
+import 'package:orbit/application/plans/interaction_plan_watcher/interaction_plan_watcher_cubit.dart';
+import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
@@ -17,6 +19,7 @@ import 'package:orbit/presentation/interactions/widgets/interaction_tag_field.da
 import 'package:orbit/presentation/interactions/widgets/interaction_type_picker.dart';
 import 'package:orbit/presentation/interactions/widgets/mood_after_section.dart';
 import 'package:orbit/presentation/interactions/widgets/participant_picker.dart';
+import 'package:orbit/presentation/interactions/widgets/plan_origin.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Log or edit an interaction. Built for speed: who, how it went, Save.
@@ -30,6 +33,7 @@ class InteractionFormScreen extends StatelessWidget
     this.interaction,
     this.personId,
     this.day,
+    this.plan,
     super.key,
   });
 
@@ -42,6 +46,10 @@ class InteractionFormScreen extends StatelessWidget
   /// A past day to log on (from Today's page for that day).
   final LocalDate? day;
 
+  /// The done plan this logs: its people start picked, and saving links
+  /// the two (Stage 07 answers).
+  final Plan? plan;
+
   static const Set<TagKind> _tagKinds = {TagKind.mistake, TagKind.interaction};
 
   @override
@@ -53,12 +61,25 @@ class InteractionFormScreen extends StatelessWidget
           create: (_) {
             final form = Locator.interactionFormHolderCubit;
             editing == null
-                ? form.startNew(personId: personId, day: day)
+                ? form.startNew(
+                    personId: personId,
+                    personIds: plan?.personIds ?? const {},
+                    day: day,
+                  )
                 : form.startEdit(editing);
             return form;
           },
         ),
         BlocProvider(create: (_) => Locator.interactionPerformerCubit),
+        BlocProvider(create: (_) => Locator.planPerformerCubit),
+        // An edited interaction may have been logged for a plan.
+        BlocProvider(
+          create: (_) {
+            final watcher = Locator.interactionPlanWatcherCubit;
+            if (editing != null) watcher.start(editing.id);
+            return watcher;
+          },
+        ),
         // Not lazy: chips and tags should be there when the form appears.
         BlocProvider(
           lazy: false,
@@ -75,13 +96,15 @@ class InteractionFormScreen extends StatelessWidget
   }
 
   @override
-  Widget build(BuildContext context) => const _InteractionFormView();
+  Widget build(BuildContext context) => _InteractionFormView(plan: plan);
 }
 
 /// Stateful for the text fields' controllers, which keep the cursor where
 /// it is while the cubit holds the values.
 class _InteractionFormView extends StatefulWidget {
-  const _InteractionFormView();
+  const _InteractionFormView({this.plan});
+
+  final Plan? plan;
 
   @override
   State<_InteractionFormView> createState() => _InteractionFormViewState();
@@ -134,10 +157,25 @@ class _InteractionFormViewState extends State<_InteractionFormView> {
     });
   }
 
+  /// Saved: links the plan this logs, if any, then closes. A failed link
+  /// keeps the interaction; the plan just won't point to it.
+  Future<void> _saved(Interaction interaction) async {
+    final plan = widget.plan;
+    if (plan != null) {
+      await context.read<PlanPerformerCubit>().linkInteraction(
+        plan,
+        interaction.id,
+      );
+    }
+    _closeWith(InteractionSaved(interaction));
+  }
+
   @override
   Widget build(BuildContext context) {
     final form = context.watch<InteractionFormHolderCubit>().state;
     final performer = context.watch<InteractionPerformerCubit>().state;
+    final plan =
+        widget.plan ?? context.watch<InteractionPlanWatcherCubit>().state;
     final isBusy = performer.maybeWhen(
       inProgress: () => true,
       orElse: () => false,
@@ -149,7 +187,7 @@ class _InteractionFormViewState extends State<_InteractionFormView> {
 
     return BlocListener<InteractionPerformerCubit, InteractionPerformerState>(
       listener: (context, state) => state.whenOrNull<void>(
-        saved: (interaction) => _closeWith(InteractionSaved(interaction)),
+        saved: _saved,
         deleted: () => _closeWith(const InteractionDeleted()),
       ),
       child: PopScope(
@@ -200,6 +238,10 @@ class _InteractionFormViewState extends State<_InteractionFormView> {
                     ),
                   ),
                 ),
+              if (plan != null) ...[
+                PlanOrigin(title: plan.title),
+                const SizedBox(height: OrbitSpacing.md),
+              ],
               Text('Who', style: labelStyle),
               const SizedBox(height: OrbitSpacing.sm),
               const ParticipantPicker(),

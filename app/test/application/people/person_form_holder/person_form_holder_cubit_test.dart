@@ -14,7 +14,6 @@ void main() {
     closeness: Score(7),
     createdAt: DateTime.utc(2026),
     birthday: PartialDate(day: 14, month: 3),
-    contactGoalDays: 14,
   );
 
   setUp(() {
@@ -45,9 +44,9 @@ void main() {
       expect(cubit.state.birthday, const DateDraft(day: 14, month: 3));
       expect(cubit.hasChanges, isFalse);
 
-      cubit.setContactGoal(30);
+      cubit.setNotes('Loves hiking');
       expect(cubit.hasChanges, isTrue);
-      cubit.setContactGoal(14);
+      cubit.setNotes('');
       expect(cubit.hasChanges, isFalse);
     },
   );

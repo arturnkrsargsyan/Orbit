@@ -14,4 +14,9 @@ sealed class SampleDataPerformerState with _$SampleDataPerformerState {
   /// Sample interactions and connections need people (two, for a
   /// connection).
   const factory SampleDataPerformerState.needsPeople() = _NeedsPeople;
+
+  /// Everything logged was deleted.
+  const factory SampleDataPerformerState.cleared() = _Cleared;
+
+  const factory SampleDataPerformerState.failure() = _Failure;
 }

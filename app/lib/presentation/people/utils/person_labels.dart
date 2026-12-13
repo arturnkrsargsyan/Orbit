@@ -49,18 +49,6 @@ abstract final class PersonLabels {
     return '$date · $known';
   }
 
-  /// "Every week", "Every 2 weeks", "Every month", "Every 3 months", or
-  /// "Every 10 days".
-  static String contactGoal(int days) => switch (days) {
-    1 => 'Every day',
-    7 => 'Every week',
-    30 => 'Every month',
-    365 => 'Every year',
-    _ when days % 30 == 0 => 'Every ${days ~/ 30} months',
-    _ when days % 7 == 0 => 'Every ${days ~/ 7} weeks',
-    _ => 'Every $days days',
-  };
-
   /// How [desired] closeness compares with [closeness], or null when not
   /// set (D028).
   static String? closenessGap(Score closeness, Score? desired) {

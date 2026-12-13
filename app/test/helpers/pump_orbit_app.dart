@@ -18,6 +18,11 @@ import 'package:orbit/application/people/person_relations_watcher/person_relatio
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
 import 'package:orbit/application/people/relation_form_holder/relation_form_holder_cubit.dart';
 import 'package:orbit/application/people/relation_performer/relation_performer_cubit.dart';
+import 'package:orbit/application/plans/interaction_plan_watcher/interaction_plan_watcher_cubit.dart';
+import 'package:orbit/application/plans/open_plans_watcher/open_plans_watcher_cubit.dart';
+import 'package:orbit/application/plans/person_plans_watcher/person_plans_watcher_cubit.dart';
+import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.dart';
+import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/presentation/app/app.dart';
@@ -35,6 +40,8 @@ Future<void> pumpOrbitApp(
   FakePersonRepository? people,
   FakeInteractionRepository? interactions,
   FakeRelationRepository? relations,
+  FakePlanRepository? plans,
+  FakeDataResetRepository? dataReset,
   Size size = const Size(400, 800),
 }) async {
   final getIt = GetIt.instance;
@@ -59,6 +66,12 @@ Future<void> pumpOrbitApp(
     )
     ..registerSingleton<IRelationRepository>(
       relations ?? FakeRelationRepository(tags: tagRepository),
+    )
+    ..registerSingleton<IPlanRepository>(
+      plans ?? FakePlanRepository(clock: testClock),
+    )
+    ..registerSingleton<IDataResetRepository>(
+      dataReset ?? FakeDataResetRepository(),
     )
     ..registerLazySingleton<AppearanceHolderCubit>(
       () => AppearanceHolderCubit(getIt<ISettingsRepository>()),
@@ -114,6 +127,24 @@ Future<void> pumpOrbitApp(
         getIt<ITagRepository>(),
       ),
     )
+    ..registerFactory<InteractionPlanWatcherCubit>(
+      () => InteractionPlanWatcherCubit(getIt<IPlanRepository>()),
+    )
+    ..registerFactory<OpenPlansWatcherCubit>(
+      () => OpenPlansWatcherCubit(
+        getIt<IPlanRepository>(),
+        getIt<IPersonRepository>(),
+      ),
+    )
+    ..registerFactory<PersonPlansWatcherCubit>(
+      () => PersonPlansWatcherCubit(getIt<IPlanRepository>()),
+    )
+    ..registerFactory<PlanFormHolderCubit>(
+      () => PlanFormHolderCubit(getIt<IPersonRepository>(), getIt<Clock>()),
+    )
+    ..registerFactory<PlanPerformerCubit>(
+      () => PlanPerformerCubit(getIt<IPlanRepository>()),
+    )
     ..registerFactory<MoodFormHolderCubit>(
       () => MoodFormHolderCubit(getIt<ITagRepository>(), getIt<Clock>()),
     )
@@ -152,6 +183,8 @@ Future<void> pumpOrbitApp(
         getIt<IPersonRepository>(),
         getIt<IInteractionRepository>(),
         getIt<IRelationRepository>(),
+        getIt<IPlanRepository>(),
+        getIt<IDataResetRepository>(),
         getIt<ITagRepository>(),
         getIt<Clock>(),
       ),
