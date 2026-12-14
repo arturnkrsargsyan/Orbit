@@ -35,6 +35,7 @@ export 'src/domain/interactions/i_interaction_repository.dart';
 export 'src/domain/interactions/interaction.dart';
 export 'src/domain/interactions/interaction_input.dart';
 export 'src/domain/interactions/interaction_type.dart';
+export 'src/domain/map/map_filter.dart';
 export 'src/domain/map/map_group.dart';
 export 'src/domain/map/map_layout.dart';
 export 'src/domain/map/map_person.dart';
