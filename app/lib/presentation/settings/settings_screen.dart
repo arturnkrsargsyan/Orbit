@@ -52,8 +52,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
           ),
-          if (kDebugMode) ...[
-            const SectionLabel('Developer'),
+          const SectionLabel('Developer'),
+          if (kDebugMode)
             ListTile(
               leading: const Icon(Icons.palette_outlined),
               title: const Text('Theme preview'),
@@ -61,25 +61,26 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.router.push(const ThemePreviewRoute()),
             ),
-            _SampleDataTile(
-              title: 'Add sample data',
-              subtitle: 'Replaces everything with made-up data you choose',
-              icon: Icons.auto_awesome_outlined,
-              run: (context, cubit) async {
-                final options = await showSampleDataSheet(context);
-                if (options != null) await cubit.generate(options);
-              },
-            ),
-            _SampleDataTile(
-              title: 'Clear all data',
-              subtitle: 'Deletes everything you logged; keeps appearance',
-              icon: Icons.delete_forever_outlined,
-              isDestructive: true,
-              run: (context, cubit) async {
-                if (await showClearAllDialog(context)) await cubit.clearAll();
-              },
-            ),
-          ],
+          // Sample data shows in release builds too, for trying a real
+          // build with data (owner, 2026-12-14; not committed).
+          _SampleDataTile(
+            title: 'Add sample data',
+            subtitle: 'Replaces everything with made-up data you choose',
+            icon: Icons.auto_awesome_outlined,
+            run: (context, cubit) async {
+              final options = await showSampleDataSheet(context);
+              if (options != null) await cubit.generate(options);
+            },
+          ),
+          _SampleDataTile(
+            title: 'Clear all data',
+            subtitle: 'Deletes everything you logged; keeps appearance',
+            icon: Icons.delete_forever_outlined,
+            isDestructive: true,
+            run: (context, cubit) async {
+              if (await showClearAllDialog(context)) await cubit.clearAll();
+            },
+          ),
         ],
       ),
     );
