@@ -9,6 +9,8 @@ import 'package:orbit/application/interactions/interaction_form_holder/interacti
 import 'package:orbit/application/interactions/interaction_performer/interaction_performer_cubit.dart';
 import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
 import 'package:orbit/application/interactions/person_interactions_watcher/person_interactions_watcher_cubit.dart';
+import 'package:orbit/application/map/map_layout_runner.dart';
+import 'package:orbit/application/map/map_watcher/map_watcher_cubit.dart';
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
@@ -160,6 +162,15 @@ Future<void> pumpOrbitApp(
       () =>
           InsightsWatcherCubit(getIt<IInsightDataRepository>(), getIt<Clock>()),
     )
+    ..registerSingleton<MapLayoutRunner>(const InlineMapLayoutRunner())
+    ..registerFactory<MapWatcherCubit>(
+      () => MapWatcherCubit(
+        getIt<IInsightDataRepository>(),
+        getIt<IRelationRepository>(),
+        getIt<MapLayoutRunner>(),
+        getIt<Clock>(),
+      ),
+    )
     ..registerFactory<MoodFormHolderCubit>(
       () => MoodFormHolderCubit(getIt<ITagRepository>(), getIt<Clock>()),
     )
@@ -216,4 +227,13 @@ Future<void> pumpOrbitApp(
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(const OrbitApp());
   await tester.pumpAndSettle();
+}
+
+/// Lays the map out on the test's own thread: widget tests run in fake
+/// time, where a real isolate's answer would never arrive.
+class InlineMapLayoutRunner extends MapLayoutRunner {
+  const InlineMapLayoutRunner();
+
+  @override
+  Future<MapLayout> run(PeopleMap map) async => MapLayout.of(map);
 }
