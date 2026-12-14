@@ -109,6 +109,66 @@ void main() {
     }
   });
 
+  test('a group tilts: closer members sit on the side facing you', () {
+    final family = ['f1', 'f2', 'f3', 'f4'];
+    final layout = MapLayout.of(
+      mapOf([
+        person('f1', closeness: 10),
+        person('f2', closeness: 7),
+        person('f3', closeness: 4),
+        person('f4', closeness: 1),
+      ], everyPair(family, 'sister')),
+    );
+    final distances = [for (final id in family) fromYou(layout.spots[id]!)];
+    expect(distances, orderedEquals([...distances]..sort()));
+    // Still one island, not four loners on their own orbits.
+    for (final id in family) {
+      expect(layout.spots[id]!.distanceTo(layout.groups['f1']!), lessThan(150));
+    }
+  });
+
+  test("groups' areas keep clear of each other and of loners", () {
+    final people = crowd(120);
+    final groups = [
+      for (var g = 0; g < 12; g++)
+        [
+          for (var k = 0; k < 5; k++)
+            'p${(g * 5 + k).toString().padLeft(3, '0')}',
+        ],
+    ];
+    final layout = MapLayout.of(
+      mapOf(people, [for (final group in groups) ...everyPair(group)]),
+    );
+    final groupOf = {
+      for (var g = 0; g < groups.length; g++)
+        for (final id in groups[g]) id: g,
+    };
+    // Settling may leave a sliver short; a pixel or two doesn't show.
+    const tolerance = 2;
+    final ids = layout.spots.keys.toList();
+    for (var i = 0; i < ids.length; i++) {
+      for (var j = i + 1; j < ids.length; j++) {
+        final gi = groupOf[ids[i]];
+        final gj = groupOf[ids[j]];
+        if (gi == gj) continue;
+        final a = layout.spots[ids[i]]!;
+        final b = layout.spots[ids[j]]!;
+        final areas = (gi == null ? 0 : 1) + (gj == null ? 0 : 1);
+        expect(
+          a.distanceTo(b),
+          greaterThanOrEqualTo(
+            a.radius +
+                b.radius +
+                areas * MapLayout.areaPadding +
+                MapLayout.groupGap -
+                tolerance,
+          ),
+          reason: '${ids[i]} and ${ids[j]} sit too close',
+        );
+      }
+    }
+  });
+
   test('adding someone barely moves anyone else', () {
     final people = crowd(60);
     final links = [

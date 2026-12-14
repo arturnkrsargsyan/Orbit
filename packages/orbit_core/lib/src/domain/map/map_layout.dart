@@ -24,8 +24,10 @@ final class MapSpot {
 
 /// Where everyone sits on the map (vault: D037 People map as a sky).
 ///
-/// Distance from you follows closeness; a group sits at its average
-/// closeness with related people pulled together; nobody overlaps.
+/// Distance from you follows closeness. A group is an island at its
+/// average closeness, tilted so the people you're closer to sit on the
+/// side facing you. Groups keep clear of each other so each one's area
+/// reads on its own; nobody overlaps.
 /// Starting points come from hashes of the ids, so the same map always
 /// lays out the same way, and adding someone mostly moves only their
 /// neighbours. Pure and a little heavy (a few hundred rounds over every
@@ -59,6 +61,13 @@ final class MapLayout {
   /// How far apart related people like to sit: close enough to read as
   /// together, far enough for the line between them to show.
   static const double linkLength = 80;
+
+  /// How far a group's area reaches past its dots.
+  static const double areaPadding = 14;
+
+  /// The least clear space between a group's area and anything outside
+  /// it: wider than [dotGap], so groups read apart at a glance.
+  static const double groupGap = 24;
 
   static const int _bits32 = 0xffffffff;
 
@@ -121,6 +130,10 @@ final class _Simulation {
   static const double _groupPull = 0.02;
   static const double _orbitPull = 0.05;
 
+  /// Each group member's pull toward their own orbit: weaker than the
+  /// group's hold, so the island only tilts and never comes apart.
+  static const double _tiltPull = 0.01;
+
   static const int _noGroup = -1;
 
   final PeopleMap _map;
@@ -129,7 +142,8 @@ final class _Simulation {
   final Float64List _y;
   final Float64List _r;
 
-  /// Each loner's distance from you; unused for group members.
+  /// Each person's own distance from you: where a loner sits and where a
+  /// group member leans.
   final Float64List _target;
   final Int32List _groupOf;
   final List<List<int>> _members = [];
@@ -240,10 +254,10 @@ final class _Simulation {
 
   void _pullToOrbits() {
     for (var i = 0; i < _n; i++) {
-      if (_groupOf[i] != _noGroup) continue;
       final d = math.sqrt(_x[i] * _x[i] + _y[i] * _y[i]);
       if (d == 0) continue;
-      final move = (_target[i] - d) * _orbitPull / d;
+      final pull = _groupOf[i] == _noGroup ? _orbitPull : _tiltPull;
+      final move = (_target[i] - d) * pull / d;
       _x[i] += _x[i] * move;
       _y[i] += _y[i] * move;
     }
@@ -254,7 +268,7 @@ final class _Simulation {
       for (var j = i + 1; j < _n; j++) {
         var dx = _x[j] - _x[i];
         var dy = _y[j] - _y[i];
-        final least = _r[i] + _r[j] + MapLayout.dotGap;
+        final least = _r[i] + _r[j] + _gapBetween(i, j);
         if (dx.abs() >= least || dy.abs() >= least) continue;
         var d = math.sqrt(dx * dx + dy * dy);
         if (d >= least) continue;
@@ -270,9 +284,13 @@ final class _Simulation {
         _x[j] += dx * move;
         _y[j] += dy * move;
       }
-      // Nobody sits on you.
+      // Nobody sits on you, nor does a group's area.
       final d = math.sqrt(_x[i] * _x[i] + _y[i] * _y[i]);
-      final least = MapLayout.youRadius + _r[i] + MapLayout.dotGap;
+      final least =
+          MapLayout.youRadius +
+          _r[i] +
+          MapLayout.dotGap +
+          (_groupOf[i] == _noGroup ? 0 : MapLayout.areaPadding);
       if (d < least) {
         if (d == 0) {
           _at(i, MapLayout.angleOf(_map.people[i].id), least);
@@ -282,6 +300,17 @@ final class _Simulation {
         }
       }
     }
+  }
+
+  /// The least space between the edges of [i]'s and [j]'s dots: the usual
+  /// gap inside a group or between loners; across an area's edge, the
+  /// area's padding plus the wider [MapLayout.groupGap].
+  double _gapBetween(int i, int j) {
+    final gi = _groupOf[i];
+    final gj = _groupOf[j];
+    if (gi == gj) return MapLayout.dotGap;
+    final areas = (gi == _noGroup ? 0 : 1) + (gj == _noGroup ? 0 : 1);
+    return areas * MapLayout.areaPadding + MapLayout.groupGap;
   }
 
   (double, double) _centre(List<int> members) {
