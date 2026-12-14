@@ -71,6 +71,23 @@ void main() {
     expect(effect.averageAfter, 5);
   });
 
+  test('a mood exactly 6 h before still counts, among many far off', () {
+    final effect = MoodEffect.of(
+      [interaction('i1', at(20, 12))],
+      [
+        // Many days of moods before and after: the search jumps to the
+        // window instead of walking them.
+        for (var day = 1; day < 20; day++) mood(at(day, 12), 1),
+        mood(at(20, 6), 3),
+        mood(at(20, 18), 7),
+        for (var day = 21; day < 30; day++) mood(at(day, 12), 10),
+      ],
+    );
+    expect(effect.count, 1);
+    expect(effect.averageBefore, 3);
+    expect(effect.averageAfter, 7);
+  });
+
   test('needs 3 interactions; 5 make it more than an early sign', () {
     List<Interaction> some(int n) => [
       for (var d = 1; d <= n; d++) interaction('i$d', at(d, 12)),

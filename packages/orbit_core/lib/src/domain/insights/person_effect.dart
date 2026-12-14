@@ -75,7 +75,9 @@ final class PersonEffect {
     List<Interaction> interactions,
     List<MoodEntry> moods,
   ) {
-    final effect = MoodEffect.of(interactions, moods);
+    // Sorted once for the effect and both halves of its split.
+    final sorted = MoodEffect.sortByMoment(moods);
+    final effect = MoodEffect.ofSorted(interactions, sorted);
     final rating = RatingSummary.of(interactions);
     final oneOnOne = [
       for (final i in interactions)
@@ -103,7 +105,10 @@ final class PersonEffect {
         confidentCount: InsightThresholds.effectConfident,
         compute: () => effect,
       ),
-      moodSplit: split((list) => MoodEffect.of(list, moods), (e) => e.count),
+      moodSplit: split(
+        (list) => MoodEffect.ofSorted(list, sorted),
+        (e) => e.count,
+      ),
       rating: Insight.of(
         count: rating.count,
         minCount: InsightThresholds.ratingMin,
@@ -120,9 +125,13 @@ final class PersonEffect {
   final Split<RatingSummary>? ratingSplit;
 
   /// Null while the mood effect is locked.
-  Lift? get lift {
-    final change = mood.value?.change;
-    if (change == null) return null;
+  Lift? get lift => liftOf(mood.value);
+
+  /// What [effect] says about lift; null without one, or with too few
+  /// interactions to tell ([MoodEffect.isEnough]).
+  static Lift? liftOf(MoodEffect? effect) {
+    if (effect == null || !effect.isEnough) return null;
+    final change = effect.change;
     if (change >= InsightThresholds.liftDifference) return Lift.lifts;
     if (change <= -InsightThresholds.liftDifference) return Lift.drains;
     return Lift.steady;

@@ -58,8 +58,19 @@ final class MoodEffect {
   static MoodEffect of(
     Iterable<Interaction> interactions,
     Iterable<MoodEntry> moods,
+  ) => ofSorted(interactions, sortByMoment(moods));
+
+  /// [moods] oldest first, as [ofSorted] takes them.
+  static List<MoodEntry> sortByMoment(Iterable<MoodEntry> moods) =>
+      [...moods]..sort((a, b) => a.moment.compareTo(b.moment));
+
+  /// [of] for moods already sorted by [sortByMoment]: working out many
+  /// effects from the same moods (one per person on the map) sorts them
+  /// once instead of every time.
+  static MoodEffect ofSorted(
+    Iterable<Interaction> interactions,
+    List<MoodEntry> sorted,
   ) {
-    final sorted = [...moods]..sort((a, b) => a.moment.compareTo(b.moment));
     var count = 0;
     var groupCount = 0;
     var before = 0;
@@ -84,12 +95,14 @@ final class MoodEffect {
   /// The latest mood strictly before [moment], within the window. A mood
   /// logged at the same minute isn't "before".
   static MoodEntry? _before(LocalMoment moment, List<MoodEntry> sorted) {
-    final from = moment.utc.subtract(window);
     MoodEntry? found;
-    for (final mood in sorted) {
-      final at = mood.moment.utc;
-      if (!at.isBefore(moment.utc)) break;
-      if (!at.isBefore(from)) found = mood;
+    for (
+      var i = _firstFrom(sorted, moment.utc.subtract(window));
+      i < sorted.length;
+      i++
+    ) {
+      if (!sorted[i].moment.utc.isBefore(moment.utc)) break;
+      found = sorted[i];
     }
     return found;
   }
@@ -100,7 +113,8 @@ final class MoodEffect {
   static MoodEntry? _after(Interaction interaction, List<MoodEntry> sorted) {
     final start = interaction.moment.utc;
     final end = start.add(window);
-    for (final mood in sorted) {
+    for (var i = _firstFrom(sorted, start); i < sorted.length; i++) {
+      final mood = sorted[i];
       final at = mood.moment.utc;
       if (at.isAfter(end)) break;
       if (!at.isAfter(start)) continue;
@@ -109,5 +123,21 @@ final class MoodEffect {
       return mood;
     }
     return null;
+  }
+
+  /// The first mood at or after [from]: found by halving, so a year of
+  /// moods isn't walked from the start for every interaction.
+  static int _firstFrom(List<MoodEntry> sorted, DateTime from) {
+    var low = 0;
+    var high = sorted.length;
+    while (low < high) {
+      final middle = (low + high) >> 1;
+      if (sorted[middle].moment.utc.isBefore(from)) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    return low;
   }
 }

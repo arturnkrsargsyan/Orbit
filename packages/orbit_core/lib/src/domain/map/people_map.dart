@@ -1,5 +1,6 @@
 import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
 import 'package:orbit_core/src/domain/insights/insight_data.dart';
+import 'package:orbit_core/src/domain/insights/mood_effect.dart';
 import 'package:orbit_core/src/domain/insights/person_effect.dart';
 import 'package:orbit_core/src/domain/interactions/interaction.dart';
 import 'package:orbit_core/src/domain/map/map_group.dart';
@@ -46,6 +47,8 @@ final class PeopleMap {
             .length,
     };
     final busiest = recentCounts.values.fold(0, (a, b) => a > b ? a : b);
+    // Sorted once for everyone's lift, not once a person.
+    final moods = MoodEffect.sortByMoment(data.moods);
 
     MapPerson dotOf(Person person) {
       final interactions = byPerson[person.id] ?? const <Interaction>[];
@@ -61,7 +64,7 @@ final class PeopleMap {
         size: busiest == 0 ? 0 : count / busiest,
         lift: interactions.isEmpty
             ? null
-            : PersonEffect.of(person.id, interactions, data.moods).lift,
+            : PersonEffect.liftOf(MoodEffect.ofSorted(interactions, moods)),
         lastSeen: lastSeen,
         recency: MapPerson.recencyOf(lastSeen, today),
       );
