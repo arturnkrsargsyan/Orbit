@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
 import 'package:orbit/presentation/map/widgets/map_group_names.dart';
+import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
+import 'package:orbit/presentation/map/widgets/map_selection.dart';
 import 'package:orbit/presentation/map/widgets/map_stars.dart';
 import 'package:orbit/presentation/map/widgets/map_style.dart';
 import 'package:orbit/presentation/map/widgets/map_texts.dart';
@@ -9,7 +11,8 @@ import 'package:orbit_core/orbit_core.dart';
 
 /// Draws the map as the camera sees it (vault: D037): the star field,
 /// faint orbits, group areas, relation lines, you, the dots, and the
-/// labels each zoom level shows.
+/// labels each zoom level shows. With Connections on, everyone but the
+/// focused person and those they're related to steps back.
 class MapPainter extends CustomPainter {
   MapPainter({
     required this.map,
@@ -20,6 +23,7 @@ class MapPainter extends CustomPainter {
     required this.texts,
     required this.areas,
     required this.stars,
+    required this.selection,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
@@ -34,11 +38,18 @@ class MapPainter extends CustomPainter {
   /// Full names show from this zoom in; further out they'd overlap.
   static const double namesZoom = 1.4;
 
-  /// Lines bend by this share of their length, so a line passing a dot
-  /// reads as passing, not pointing at it.
-  static const double _lineBend = 0.12;
-
   static const double _lineWidth = 1;
+
+  /// A picked line, or the focused person's lines: wider, in the accent.
+  static const double _litLineWidth = 2;
+
+  /// Strength of everything Connections steps back: still there for
+  /// your bearings, too faint to compete.
+  static const double _dimmed = 0.15;
+
+  /// The ring round a picked dot: its width and the space inside it.
+  static const double _ringWidth = 2;
+  static const double _ringGap = 3;
   static const double _orbitWidth = 1;
 
   /// Space between a dot and its name.
@@ -60,6 +71,7 @@ class MapPainter extends CustomPainter {
   final MapTexts texts;
   final MapAreas areas;
   final MapStars stars;
+  final MapSelection selection;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -80,8 +92,15 @@ class MapPainter extends CustomPainter {
       style: style,
       visible: visible,
     );
-    MapAreas.paint(canvas, size, onScreen, style);
-    _paintLines(canvas, visible);
+    final lit = selection.litIn(map);
+    MapAreas.paint(
+      canvas,
+      size,
+      onScreen,
+      style,
+      opacity: lit == null ? 1 : _dimmed,
+    );
+    _paintLines(canvas, visible, dimmed: lit != null);
     _paintYou(canvas);
 
     final showNames = zoom >= namesZoom;
@@ -90,18 +109,38 @@ class MapPainter extends CustomPainter {
       if (!visible.contains(Offset(spot.x, spot.y))) continue;
       final centre = camera.toScreen(Offset(spot.x, spot.y));
       final radius = spot.radius * zoom;
-      canvas.drawCircle(centre, radius, Paint()..color = style.dotOf(person));
-      if (radius >= initialsMinRadius) {
+      final isLit = lit?.contains(person.id) ?? true;
+      final dot = style.dotOf(person);
+      canvas.drawCircle(
+        centre,
+        radius,
+        Paint()..color = isLit ? dot : dot.withValues(alpha: dot.a * _dimmed),
+      );
+      // Stepped back, a dot is only a dot: its initials would be noise.
+      if (isLit && radius >= initialsMinRadius) {
         _paintScaled(canvas, texts.initials[person.id]!, centre, zoom);
       }
-      if (showNames) {
+      if (person.id == selection.personId) {
+        canvas.drawCircle(
+          centre,
+          radius + _ringGap + _ringWidth / 2,
+          Paint()
+            ..color = style.you
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = _ringWidth,
+        );
+      }
+      // With Connections on, the people in focus are named at any zoom,
+      // so you can see who to hop to.
+      if (isLit && (showNames || lit != null)) {
         final name = texts.names[person.id]!;
         name.paint(canvas, centre + Offset(-name.width / 2, radius + _nameGap));
       }
     }
 
-    // Last, so names stay on top of dots and lines.
-    _paintGroupNames(canvas, size, onScreen);
+    // Last, so names stay on top of dots and lines. With Connections on
+    // the focus is people, not groups.
+    if (lit == null) _paintGroupNames(canvas, size, onScreen);
   }
 
   void _paintOrbits(Canvas canvas) {
@@ -119,8 +158,12 @@ class MapPainter extends CustomPainter {
     }
   }
 
-  void _paintLines(Canvas canvas, Rect visible) {
-    final path = Path();
+  /// One path for the plain lines and one for the lit ones: the focused
+  /// person's and a picked line.
+  void _paintLines(Canvas canvas, Rect visible, {required bool dimmed}) {
+    final plain = Path();
+    final lit = Path();
+    final focus = selection.focusId;
     for (final link in map.links) {
       final a = spotOf(link.fromPersonId);
       final b = spotOf(link.toPersonId);
@@ -128,26 +171,31 @@ class MapPainter extends CustomPainter {
       if (!bounds.overlaps(visible)) continue;
       final from = camera.toScreen(Offset(a.x, a.y));
       final to = camera.toScreen(Offset(b.x, b.y));
-      final along = to - from;
-      final middle = from + along / 2;
-      // Bend sideways: a quarter turn of the line's direction.
-      final bend = Offset(along.dy, -along.dx) * _lineBend;
-      path
+      final bend = MapHitTest.bendOf(from, to);
+      final isLit =
+          link.id == selection.link?.id ||
+          focus != null &&
+              (link.fromPersonId == focus || link.toPersonId == focus);
+      (isLit ? lit : plain)
         ..moveTo(from.dx, from.dy)
-        ..quadraticBezierTo(
-          middle.dx + bend.dx,
-          middle.dy + bend.dy,
-          to.dx,
-          to.dy,
-        );
+        ..quadraticBezierTo(bend.dx, bend.dy, to.dx, to.dy);
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = style.line
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _lineWidth,
-    );
+    final line = style.line;
+    canvas
+      ..drawPath(
+        plain,
+        Paint()
+          ..color = dimmed ? line.withValues(alpha: line.a * _dimmed) : line
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _lineWidth,
+      )
+      ..drawPath(
+        lit,
+        Paint()
+          ..color = style.you
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _litLineWidth,
+      );
   }
 
   void _paintYou(Canvas canvas) {
@@ -216,5 +264,6 @@ class MapPainter extends CustomPainter {
       oldDelegate.layout != layout ||
       oldDelegate.style != style ||
       oldDelegate.texts != texts ||
-      oldDelegate.areas != areas;
+      oldDelegate.areas != areas ||
+      oldDelegate.selection != selection;
 }

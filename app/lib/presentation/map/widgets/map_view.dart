@@ -1,11 +1,21 @@
 import 'dart:math' as math;
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/di/locator.dart';
+import 'package:orbit/presentation/core/extensions/context_x.dart';
+import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
+import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
+import 'package:orbit/presentation/map/widgets/map_link_card.dart';
+import 'package:orbit/presentation/map/widgets/map_minimap.dart';
 import 'package:orbit/presentation/map/widgets/map_painter.dart';
+import 'package:orbit/presentation/map/widgets/map_person_card.dart';
+import 'package:orbit/presentation/map/widgets/map_search_sheet.dart';
+import 'package:orbit/presentation/map/widgets/map_selection.dart';
 import 'package:orbit/presentation/map/widgets/map_stars.dart';
 import 'package:orbit/presentation/map/widgets/map_style.dart';
 import 'package:orbit/presentation/map/widgets/map_texts.dart';
@@ -14,11 +24,23 @@ import 'package:orbit_core/orbit_core.dart';
 /// The map you travel across (vault: D037): drag to move, pinch or scroll
 /// to zoom, throw to coast. When people are added or move, their dots
 /// slide to their new places instead of jumping.
+///
+/// Tap a dot for its card, a line for its sentence, empty space to put
+/// them away. Search, the minimap and Back to me float over the corners.
 class MapView extends StatefulWidget {
-  const MapView({required this.map, required this.layout, super.key});
+  const MapView({
+    required this.map,
+    required this.layout,
+    required this.header,
+    super.key,
+  });
 
   final PeopleMap map;
   final MapLayout layout;
+
+  /// The tab's title, drawn see-through over the top of the map with the
+  /// minimap beside it.
+  final PreferredSizeWidget header;
 
   @override
   State<MapView> createState() => _MapViewState();
@@ -31,6 +53,23 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   /// Zoom change per pixel of mouse-wheel scroll: one notch (about 100
   /// pixels) zooms by about a sixth.
   static const double _wheelZoomRate = 0.0015;
+
+  /// Room kept clear around the people Connections fits on screen, so
+  /// their names fit too.
+  static const double _fitMargin = 48;
+
+  /// Room the card takes at the bottom (its height and the gap below),
+  /// so Connections fits people above it, not under it.
+  static const double _cardRoom = 200;
+
+  /// Connections zooms in no further than where names show anyway: one
+  /// connection shouldn't fill the screen.
+  static const double _fitMaxZoom = MapPainter.namesZoom;
+
+  /// How much of the background shows at the very top, fading to none
+  /// below the title: the sky shows through, the title still reads over
+  /// a dot passing under it.
+  static const double _headerScrim = 0.7;
 
   late final MapCamera _camera = MapCamera(vsync: this);
   late final AnimationController _settle = AnimationController(
@@ -46,6 +85,10 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   MapStyle? _style;
   MapTexts? _texts;
   late MapAreas _areas = MapAreas(widget.map);
+
+  late Map<String, MapPerson> _people = _peopleOf(widget.map);
+  late Map<String, MapGroup> _groupOf = _groupsOf(widget.map);
+  MapSelection _selection = MapSelection.none;
 
   double _zoomAtStart = MapCamera.homeZoom;
 
@@ -69,6 +112,9 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     if (oldWidget.map != widget.map) {
       _resetTexts();
       _areas = MapAreas(widget.map);
+      _people = _peopleOf(widget.map);
+      _groupOf = _groupsOf(widget.map);
+      _selection = _stillThere(_selection);
     }
     if (oldWidget.layout != widget.layout) {
       _from = {
@@ -77,6 +123,29 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
       };
       _settle.forward(from: 0);
     }
+  }
+
+  static Map<String, MapPerson> _peopleOf(PeopleMap map) => {
+    for (final person in map.people) person.id: person,
+  };
+
+  /// Person id → their group.
+  static Map<String, MapGroup> _groupsOf(PeopleMap map) => {
+    for (final group in map.groups)
+      for (final id in group.personIds) id: group,
+  };
+
+  /// [selection] on the new map: someone archived or a deleted line is
+  /// let go; an edited line shows its new sentence.
+  MapSelection _stillThere(MapSelection selection) {
+    final personId = selection.personId;
+    if (personId != null && !_people.containsKey(personId)) {
+      return MapSelection.none;
+    }
+    final link = selection.link;
+    if (link == null) return selection;
+    final now = widget.map.links.where((l) => l.id == link.id).firstOrNull;
+    return selection.withLink(now);
   }
 
   void _resetTexts() {
@@ -119,6 +188,96 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     if (!_pinched) _camera.fling(details.velocity.pixelsPerSecond);
   }
 
+  void _onTapUp(TapUpDetails details) {
+    final focus = _selection.focusId;
+    final hit = MapHitTest.at(
+      details.localPosition,
+      map: widget.map,
+      spotOf: (id) => _spotIn(widget.layout, id),
+      camera: _camera,
+      // With Connections on, only the focused person's lines are lit, so
+      // only those take taps.
+      lineFilter: focus == null
+          ? null
+          : (link) => link.fromPersonId == focus || link.toPersonId == focus,
+    );
+    setState(() {
+      switch (hit) {
+        case MapHitPerson(:final personId) when _selection.focused:
+          _focusOn(personId);
+        case MapHitPerson(:final personId):
+          _selection = MapSelection(personId: personId);
+        case MapHitLink(:final link):
+          _selection = _selection.withLink(link);
+        // Empty space puts away the top card first: a line's sentence,
+        // then the person under it.
+        case null when _selection.link != null:
+          _selection = _selection.withLink(null);
+        case null:
+          _selection = MapSelection.none;
+      }
+    });
+  }
+
+  /// Connections on [personId]: they and everyone they're related to fill
+  /// the screen above the card. Tapping someone else while it's on hops
+  /// the focus to them.
+  void _focusOn(String personId) {
+    _selection = MapSelection(personId: personId, focused: true);
+    final lit = _selection.litIn(widget.map)!;
+    Rect? world;
+    for (final id in lit) {
+      final spot = _spotIn(widget.layout, id);
+      final dot = Rect.fromCircle(
+        center: Offset(spot.x, spot.y),
+        radius: spot.radius,
+      );
+      world = world?.expandToInclude(dot) ?? dot;
+    }
+    _camera.fit(
+      world!,
+      padding: EdgeInsets.fromLTRB(
+        _fitMargin,
+        _topRoom + _fitMargin,
+        _fitMargin,
+        _cardRoom,
+      ),
+      maxZoom: _fitMaxZoom,
+    );
+  }
+
+  /// The status bar and the title.
+  double get _headerBottom =>
+      MediaQuery.paddingOf(context).top + widget.header.preferredSize.height;
+
+  /// Where the minimap starts: in the title's row.
+  double get _minimapTop => MediaQuery.paddingOf(context).top + OrbitSpacing.sm;
+
+  /// What the header and minimap cover at the top.
+  double get _topRoom => math.max(_headerBottom, _minimapTop + MapMinimap.size);
+
+  void _toggleConnections() {
+    final personId = _selection.personId!;
+    setState(() {
+      if (_selection.focused) {
+        _selection = MapSelection(personId: personId);
+      } else {
+        _focusOn(personId);
+      }
+    });
+  }
+
+  Future<void> _search() async {
+    final personId = await showMapSearchSheet(context, widget.map.people);
+    if (personId == null || !mounted) return;
+    final spot = widget.layout.spots[personId]!;
+    setState(() => _selection = MapSelection(personId: personId));
+    _camera.flyTo(
+      Offset(spot.x, spot.y),
+      zoom: math.max(_camera.zoom, MapPainter.namesZoom),
+    );
+  }
+
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     _camera
@@ -127,6 +286,32 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
         _camera.zoom * math.exp(-event.scrollDelta.dy * _wheelZoomRate),
         focal: event.localPosition,
       );
+  }
+
+  /// The top card: a line's sentence over the person's card.
+  Widget? _card() {
+    if (_selection.link case final link?) {
+      return MapLinkCard(
+        link: link,
+        from: _people[link.fromPersonId]!.person,
+        to: _people[link.toPersonId]!.person,
+        onClose: () => setState(() => _selection = _selection.withLink(null)),
+      );
+    }
+    final person = _people[_selection.personId];
+    if (person == null) return null;
+    return MapPersonCard(
+      person: person,
+      group: _groupOf[person.id],
+      style: _style!,
+      connections: widget.map.linksOf(person.id).length,
+      focused: _selection.focused,
+      today: LocalMoment.now(Locator.clock).date,
+      onOpenProfile: () =>
+          context.router.push(PersonRoute(personId: person.id)),
+      onConnections: _toggleConnections,
+      onClose: () => setState(() => _selection = MapSelection.none),
+    );
   }
 
   @override
@@ -140,6 +325,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final count = widget.map.people.length;
+    final background = context.colors.background;
     return ClipRect(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -150,6 +336,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                 child: Listener(
                   onPointerSignal: _onPointerSignal,
                   child: GestureDetector(
+                    onTapUp: _onTapUp,
                     onScaleStart: _onScaleStart,
                     onScaleUpdate: _onScaleUpdate,
                     onScaleEnd: _onScaleEnd,
@@ -168,6 +355,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                           texts: _texts!,
                           areas: _areas,
                           stars: _stars,
+                          selection: _selection,
                           repaint: _repaint,
                         ),
                       ),
@@ -176,13 +364,63 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                 ),
               ),
               Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                // Only words: drags over it still move the map.
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          background.withValues(alpha: _headerScrim),
+                          background.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                    child: widget.header,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: OrbitSpacing.lg,
+                top: _headerBottom + OrbitSpacing.sm,
+                child: IconButton.filledTonal(
+                  tooltip: 'Find someone',
+                  icon: const Icon(Icons.search),
+                  onPressed: _search,
+                ),
+              ),
+              Positioned(
+                right: OrbitSpacing.lg,
+                top: _minimapTop,
+                child: MapMinimap(
+                  map: widget.map,
+                  layout: widget.layout,
+                  camera: _camera,
+                  style: _style!,
+                ),
+              ),
+              Positioned(
+                left: OrbitSpacing.lg,
                 right: OrbitSpacing.lg,
                 bottom: OrbitSpacing.lg,
-                child: IconButton.filledTonal(
-                  tooltip: 'Back to me',
-                  icon: const Icon(Icons.my_location),
-                  onPressed: () =>
-                      _camera.flyTo(Offset.zero, zoom: MapCamera.homeZoom),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    IconButton.filledTonal(
+                      tooltip: 'Back to me',
+                      icon: const Icon(Icons.my_location),
+                      onPressed: () =>
+                          _camera.flyTo(Offset.zero, zoom: MapCamera.homeZoom),
+                    ),
+                    if (_card() case final card?) ...[
+                      const SizedBox(height: OrbitSpacing.sm),
+                      card,
+                    ],
+                  ],
                 ),
               ),
             ],

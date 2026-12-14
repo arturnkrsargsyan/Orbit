@@ -24,8 +24,15 @@ class MapScreen extends StatelessWidget implements AutoRouteWrapper {
     final state = context.watch<MapWatcherCubit>().state;
     final map = state.map;
     final layout = state.layout;
+    const header = OrbitPageHeader(title: 'Map');
+    final hasMap =
+        state.status == MapStatus.success &&
+        map != null &&
+        layout != null &&
+        !map.isEmpty;
     return Scaffold(
-      appBar: const OrbitPageHeader(title: 'Map'),
+      // The map runs under its own see-through header instead.
+      appBar: hasMap ? null : header,
       body: switch (state.status) {
         MapStatus.inProgress => const SizedBox.shrink(),
         MapStatus.failure => const EmptyState(
@@ -41,7 +48,14 @@ class MapScreen extends StatelessWidget implements AutoRouteWrapper {
                 'Add people and how they know each other to see the map of '
                 'everyone around you.',
           ),
-        MapStatus.success => MapView(map: map!, layout: layout!),
+        MapStatus.success => MapView(
+          map: map!,
+          layout: layout!,
+          header: const OrbitPageHeader(
+            title: 'Map',
+            backgroundColor: Colors.transparent,
+          ),
+        ),
       },
     );
   }

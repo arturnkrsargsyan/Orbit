@@ -77,6 +77,32 @@ class MapCamera extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Puts [world] in the centre at once (the minimap's drag follows the
+  /// finger, no easing).
+  void centreOn(Offset world) {
+    stop();
+    _centre = world;
+    notifyListeners();
+  }
+
+  /// Flies so all of [world] shows inside the view less [padding], no
+  /// closer than [maxZoom] allows; a lone dot doesn't fill the screen.
+  void fit(
+    Rect world, {
+    EdgeInsets padding = EdgeInsets.zero,
+    double? maxZoom,
+  }) {
+    final room = padding.deflateRect(Offset.zero & viewSize);
+    if (room.isEmpty) return;
+    final zoom = math
+        .min(room.width / world.width, room.height / world.height)
+        .clamp(minZoom, maxZoom ?? MapCamera.maxZoom);
+    // The centre of the room, not of the view, lands on the world's
+    // centre.
+    final shift = (room.center - viewSize.center(Offset.zero)) / zoom;
+    flyTo(world.center - shift, zoom: zoom);
+  }
+
   /// Keeps moving after a throw at [velocity] (screen pixels a second),
   /// slowing down to a stop.
   void fling(Offset velocity) {

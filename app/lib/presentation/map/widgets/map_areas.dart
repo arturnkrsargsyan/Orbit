@@ -143,7 +143,7 @@ final class MapAreas {
     return areas;
   }
 
-  /// Paints [areas] as one layer. Inside it every shape replaces what's
+  /// Paints [areas] as one layer, at [opacity]. Inside it every shape replaces what's
   /// under it instead of blending, so where circles and bands overlap
   /// the wash stays even: edges first, a little wider, then the wash on
   /// top leaves only the rim of each edge showing.
@@ -151,10 +151,14 @@ final class MapAreas {
     Canvas canvas,
     Size size,
     List<MapArea> areas,
-    MapStyle style,
-  ) {
+    MapStyle style, {
+    double opacity = 1,
+  }) {
     if (areas.isEmpty) return;
-    canvas.saveLayer(Offset.zero & size, Paint());
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
+    );
     for (final edge in [true, false]) {
       final grow = edge ? edgeWidth : 0.0;
       for (final area in areas) {

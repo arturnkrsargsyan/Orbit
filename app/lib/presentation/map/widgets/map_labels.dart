@@ -1,3 +1,4 @@
+import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Words the map shows.
@@ -11,6 +12,31 @@ abstract final class MapLabels {
     final plural = _plural(name.trim());
     return '${plural[0].toUpperCase()}${plural.substring(1)} · $count';
   }
+
+  static String closeness(MapPerson person) => 'Closeness ${person.closeness}';
+
+  /// "Seen today", "Seen 3 days ago", "Not met yet".
+  static String lastSeen(MapPerson person, LocalDate today) {
+    final seen = person.lastSeen;
+    if (seen == null) return 'Not met yet';
+    return 'Seen ${DateLabels.lastDay(seen, today).toLowerCase()}';
+  }
+
+  /// What the dot's colour means, in words (the Insights rule; never
+  /// "causes", vault: D014).
+  static String lift(Lift? lift) => switch (lift) {
+    Lift.lifts => 'Usually lifts you',
+    Lift.drains => 'Usually drains you',
+    Lift.steady => 'Neither lifts nor drains you',
+    null => 'Not enough data yet',
+  };
+
+  /// "1 connection", "4 connections", "No connections".
+  static String connections(int count) => switch (count) {
+    0 => 'No connections',
+    1 => '1 connection',
+    _ => '$count connections',
+  };
 
   /// English plural for a relation label's last word: boss → bosses,
   /// family → families, friend → friends.

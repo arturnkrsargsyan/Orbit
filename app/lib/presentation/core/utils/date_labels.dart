@@ -91,9 +91,13 @@ abstract final class DateLabels {
 
   /// When you last spoke, roughly: "Today", "3 days ago", "2 weeks ago",
   /// "5 months ago", "2 years ago", or "No contact yet".
-  static String lastContact(LocalMoment? last, LocalDate today) {
-    if (last == null) return 'No contact yet';
-    final days = last.date.daysUntil(today);
+  static String lastContact(LocalMoment? last, LocalDate today) =>
+      last == null ? 'No contact yet' : lastDay(last.date, today);
+
+  /// How long ago [day] was, roughly: "Today", "Yesterday", "3 days
+  /// ago", "2 weeks ago", "5 months ago", "2 years ago".
+  static String lastDay(LocalDate day, LocalDate today) {
+    final days = day.daysUntil(today);
     if (days <= 0) return 'Today';
     if (days == 1) return 'Yesterday';
     if (days < _daysInWeek) return '$days days ago';

@@ -22,4 +22,36 @@ void main() {
   test('a group without a name counts its people', () {
     expect(label(null, 5), '5 people');
   });
+
+  test('the card says closeness and when you last met', () {
+    MapPerson met(LocalDate? lastSeen) => MapPerson(
+      person: Person(
+        id: 'ani',
+        name: 'Ani',
+        closeness: Score(7),
+        createdAt: DateTime.utc(2026),
+      ),
+      recentCount: 0,
+      size: 0,
+      lift: null,
+      lastSeen: lastSeen,
+      recency: MapRecency.faded,
+    );
+    final today = LocalDate(2026, 12, 14);
+    expect(MapLabels.closeness(met(null)), 'Closeness 7');
+    expect(
+      MapLabels.lastSeen(met(LocalDate(2026, 12, 11)), today),
+      'Seen 3 days ago',
+    );
+    expect(MapLabels.lastSeen(met(today), today), 'Seen today');
+    expect(MapLabels.lastSeen(met(null), today), 'Not met yet');
+  });
+
+  test('lift and connections in words', () {
+    expect(MapLabels.lift(Lift.lifts), 'Usually lifts you');
+    expect(MapLabels.lift(null), 'Not enough data yet');
+    expect(MapLabels.connections(0), 'No connections');
+    expect(MapLabels.connections(1), '1 connection');
+    expect(MapLabels.connections(4), '4 connections');
+  });
 }

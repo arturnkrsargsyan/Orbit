@@ -10,6 +10,7 @@ class OrbitPageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.onTitleTap,
     this.titleTapHint,
+    this.backgroundColor,
     super.key,
   });
 
@@ -22,6 +23,10 @@ class OrbitPageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   /// Read by screen readers for [onTitleTap].
   final String? titleTapHint;
+
+  /// The theme's background when null; the map passes see-through so it
+  /// runs under the title.
+  final Color? backgroundColor;
 
   /// Room for the subtitle line above a headline-size title.
   static const double height = 88;
@@ -36,6 +41,7 @@ class OrbitPageHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      backgroundColor: backgroundColor,
       toolbarHeight: preferredSize.height,
       titleSpacing: OrbitSpacing.screen,
       title: _TappableTitle(
