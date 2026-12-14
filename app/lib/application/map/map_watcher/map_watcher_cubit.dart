@@ -27,9 +27,10 @@ class MapWatcherCubit extends Cubit<MapWatcherState> {
   InsightData? _latestData;
   List<Relation>? _latestRelations;
 
-  /// Counts builds, so a slow layout finishing after a newer one started
-  /// is dropped instead of showing old data.
-  var _build = 0;
+  /// One layout at a time: changes arriving meanwhile (sample data adds
+  /// hundreds in a row) wait and are laid out together, newest only.
+  bool _building = false;
+  bool _changedMeanwhile = false;
 
   void start() {
     if (_subscriptions.isNotEmpty) return;
@@ -53,18 +54,34 @@ class MapWatcherCubit extends Cubit<MapWatcherState> {
   }
 
   Future<void> _rebuild() async {
-    final data = _latestData;
-    final relations = _latestRelations;
-    if (data == null || relations == null || isClosed) return;
-    final build = ++_build;
-    final map = PeopleMap.build(
-      data,
-      relations,
-      today: LocalMoment.now(_clock).date,
-    );
-    final layout = await _runner.run(map);
-    if (isClosed || build != _build) return;
-    emit(MapWatcherState(status: MapStatus.success, map: map, layout: layout));
+    if (_building) {
+      _changedMeanwhile = true;
+      return;
+    }
+    _building = true;
+    try {
+      do {
+        _changedMeanwhile = false;
+        final data = _latestData;
+        final relations = _latestRelations;
+        if (data == null || relations == null || isClosed) return;
+        final map = PeopleMap.build(
+          data,
+          relations,
+          today: LocalMoment.now(_clock).date,
+        );
+        final layout = await _runner.run(map);
+        if (isClosed) return;
+        // Newer data came in while this one was laid out: skip showing
+        // it and lay out the newer one instead.
+        if (_changedMeanwhile) continue;
+        emit(
+          MapWatcherState(status: MapStatus.success, map: map, layout: layout),
+        );
+      } while (_changedMeanwhile);
+    } finally {
+      _building = false;
+    }
   }
 
   void _fail(Failure failure) {

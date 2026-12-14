@@ -128,4 +128,42 @@ void main() {
     expect(world.cubit.state, const SampleDataPerformerState.cleared());
     expect(world.reset.clears, 1);
   });
+
+  test(
+    '200 people: all different, most in circles, some on their own',
+    () async {
+      final world = _World(seed: 5);
+      addTearDown(world.cubit.close);
+
+      await world.cubit.generate(
+        const SampleOptions(
+          span: SampleSpan.month,
+          minMoodsADay: 1,
+          maxMoodsADay: 1,
+          people: SampleOptions.mostPeople,
+          interactionsAWeek: 1,
+        ),
+      );
+
+      final people = world.people.people;
+      expect(people, hasLength(SampleOptions.mostPeople));
+      expect({for (final p in people) p.name}, hasLength(people.length));
+
+      final relations = world.relations.relations;
+      final connected = {
+        for (final r in relations) ...[r.fromPersonId, r.toPersonId],
+      };
+      // About 70% in circles.
+      expect(connected.length, inInclusiveRange(120, 160));
+      final groups = MapGroup.findAll({
+        for (final p in people) p.id,
+      }, relations);
+      // Circles of 3–8, with a few joined across: islands, not one blob.
+      expect(groups.length, greaterThan(15));
+      expect(
+        groups.map((g) => g.personIds.length).reduce(max),
+        lessThan(30),
+      );
+    },
+  );
 }

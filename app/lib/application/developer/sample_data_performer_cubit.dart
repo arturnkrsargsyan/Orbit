@@ -1,5 +1,5 @@
 import 'dart:developer';
-import 'dart:math' show Random;
+import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -28,8 +28,8 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     this._dataReset,
     this._tags,
     this._clock, {
-    @ignoreParam Random? random,
-  }) : _random = random ?? Random(),
+    @ignoreParam math.Random? random,
+  }) : _random = random ?? math.Random(),
        super(const SampleDataPerformerState.initial());
 
   final IMoodRepository _moods;
@@ -40,7 +40,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
   final IDataResetRepository _dataReset;
   final ITagRepository _tags;
   final Clock _clock;
-  final Random _random;
+  final math.Random _random;
 
   T _pick<T>(List<T> items) => items[_random.nextInt(items.length)];
   bool _chance(int inEvery) => _random.nextInt(inEvery) == 0;
@@ -213,6 +213,26 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     'Wen',
     'Yara',
     'Zoe',
+    'Aram',
+    'Bella',
+    'Carlos',
+    'Dina',
+    'Emil',
+    'Frida',
+    'Gor',
+    'Hana',
+    'Ivan',
+    'Jade',
+    'Karen',
+    'Leo',
+    'Mila',
+    'Nina',
+    'Oscar',
+    'Petra',
+    'Rafael',
+    'Sona',
+    'Theo',
+    'Vera',
   ];
   static const _lastNames = [
     'Petrosyan',
@@ -241,7 +261,10 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
         '${_lastNames[(round * _surnameShift + i) % _lastNames.length]}';
   }
 
-  /// Moves each round of first names onto other surnames.
+  /// Moves each round of first names onto other surnames. With 40 first
+  /// names and 15 surnames, 40 + 7 shares no factor with 15, so a first
+  /// name meets every surname once before any repeats: 600 different
+  /// names.
   static const int _surnameShift = 7;
 
   static const _personTags = {
@@ -419,50 +442,104 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     return added;
   }
 
-  /// Enough to see sentences on several profiles, few enough that the
-  /// people don't all know each other.
-  static const int connectionCount = 10;
+  /// Circles people belong to, each with the relation labels it uses.
+  /// Most people sit in one, so the map has islands to show (vault: D037);
+  /// the rest know you on their own.
+  static const _circles = [
+    ['sister', 'brother', 'cousin', 'partner'],
+    ['colleague', 'colleague', 'boss'],
+    ['friend'],
+    ['neighbour'],
+    ['teacher', 'friend'],
+  ];
 
-  /// Both kinds: labels that read the same either way round (friend) and
-  /// one-way ones (boss, teacher).
+  /// Every label the circles use, made once as tags.
   static const _relationLabels = [
     'sister',
     'brother',
-    'friend',
+    'cousin',
+    'partner',
     'colleague',
     'boss',
-    'teacher',
-    'partner',
+    'friend',
     'neighbour',
-    'cousin',
+    'teacher',
   ];
 
-  /// Up to [connectionCount] connections, each pair at most once.
+  /// Circle sizes: a family or a team, not a crowd.
+  static const int _smallestCircle = 3;
+  static const int _largestCircle = 8;
+
+  /// Share of people in a circle; the rest have no connections.
+  static const double _inCircles = 0.7;
+
+  /// One link between two circles per this many circles: the friend who
+  /// also knows your colleagues.
+  static const int _bridgeEvery = 4;
+
+  /// Connections inside circles, and a few across them. In a circle each
+  /// newcomer knows one or two of those before them: everyone is joined
+  /// up without everyone knowing everyone.
   Future<int> _addConnections(List<Person> people) async {
     if (people.length < 2) return 0;
-    final labels = await _tagIds(TagKind.relation, _relationLabels);
+    final labelIds = <String, String>{
+      for (final label in _relationLabels)
+        ...(await _tags.findOrCreate(TagKind.relation, label)).match((failure) {
+          log('SampleData tag: ${failure.message}');
+          return const <String, String>{};
+        }, (tag) => {label: tag.id}),
+    };
+
+    final shuffled = [...people]..shuffle(_random);
+    final inCircles = (people.length * _inCircles).round();
+    final circles = <List<Person>>[];
+    for (var start = 0; inCircles - start >= 2;) {
+      final size = math.min(
+        _smallestCircle + _random.nextInt(_largestCircle - _smallestCircle + 1),
+        inCircles - start,
+      );
+      circles.add(shuffled.sublist(start, start + size));
+      start += size;
+    }
+
     final pairs = <(String, String)>{};
     var added = 0;
-    // Bounded tries: with few people there are few distinct pairs.
-    for (var tries = 0; tries < connectionCount * 4; tries++) {
-      if (added == connectionCount || labels.isEmpty) break;
-      final from = _pick(people).id;
-      final to = _pick(people).id;
-      if (from == to ||
-          pairs.contains((from, to)) ||
-          pairs.contains((to, from))) {
-        continue;
+    Future<void> connect(Person from, Person to, String label) async {
+      final labelId = labelIds[label];
+      if (labelId == null ||
+          pairs.contains((from.id, to.id)) ||
+          pairs.contains((to.id, from.id))) {
+        return;
       }
-      pairs.add((from, to));
+      pairs.add((from.id, to.id));
       final input = RelationInput(
-        fromPersonId: from,
-        toPersonId: to,
-        labelTagId: _pick(labels),
+        fromPersonId: from.id,
+        toPersonId: to.id,
+        labelTagId: labelId,
       );
       (await _relations.create(input)).match(
         (failure) => log('SampleData relation: ${failure.message}'),
         (_) => added++,
       );
+    }
+
+    for (final circle in circles) {
+      final labels = _pick(_circles);
+      for (var i = 1; i < circle.length; i++) {
+        final known = {
+          circle[_random.nextInt(i)],
+          if (_chance(2)) circle[_random.nextInt(i)],
+        };
+        for (final other in known) {
+          await connect(circle[i], other, _pick(labels));
+        }
+      }
+    }
+    for (var i = 0; i < circles.length ~/ _bridgeEvery; i++) {
+      final a = _pick(circles);
+      final b = _pick(circles);
+      if (identical(a, b)) continue;
+      await connect(_pick(a), _pick(b), 'friend');
     }
     return added;
   }

@@ -39,7 +39,10 @@ final class SampleOptions {
   /// The sheet's limits.
   static const int mostMoodsADay = 10;
   static const int fewestPeople = 2;
-  static const int mostPeople = 60;
+
+  /// The map is built for up to 200 people (vault: D037), so sample data
+  /// goes that far to try it.
+  static const int mostPeople = 200;
   static const int mostInteractionsAWeek = 20;
 
   SampleOptions copyWith({

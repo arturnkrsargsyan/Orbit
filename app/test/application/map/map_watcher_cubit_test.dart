@@ -1,10 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbit/application/map/map_layout_runner.dart';
 import 'package:orbit/application/map/map_watcher/map_watcher_cubit.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/src/infrastructure/insights/insight_data_repository_impl.dart';
 import 'package:orbit_core/testing.dart';
 
 import '../../helpers/pump_orbit_app.dart';
+
+/// Holds each layout until the test lets it finish.
+class _HeldRunner extends MapLayoutRunner {
+  final List<Completer<void>> holds = [];
+
+  @override
+  Future<MapLayout> run(PeopleMap map) async {
+    final hold = Completer<void>();
+    holds.add(hold);
+    await hold.future;
+    return MapLayout.of(map);
+  }
+}
+
+/// Lets queued stream events and futures run.
+Future<void> _settle() async {
+  for (var i = 0; i < 20; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
 
 void main() {
   Person person(String id, int closeness) => Person(
@@ -78,4 +101,65 @@ void main() {
     );
     expect(failed.map, isNull);
   });
+
+  test(
+    'changes during a layout wait, then lay out once with the newest',
+    () async {
+      final moods = FakeMoodRepository(tags: tags);
+      final runner = _HeldRunner();
+      final held = MapWatcherCubit(
+        InsightDataRepositoryImpl(
+          moods,
+          FakeInteractionRepository(tags: tags, moods: moods),
+          FakePersonRepository(
+            tags: tags,
+            people: [person('ani', 8), person('ben', 5), person('cat', 3)],
+          ),
+          FakePlanRepository(),
+        ),
+        relations,
+        runner,
+        FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 12)),
+      );
+      addTearDown(held.close);
+      final shown = <MapWatcherState>[];
+      final listening = held.stream.listen(shown.add);
+      addTearDown(listening.cancel);
+
+      held.start();
+      await _settle();
+      expect(runner.holds, hasLength(1));
+
+      final label = (await tags.findOrCreate(
+        TagKind.relation,
+        'friend',
+      )).getOrElse((f) => throw StateError(f.message));
+      for (final (from, to) in [
+        ('ani', 'ben'),
+        ('ben', 'cat'),
+        ('ani', 'cat'),
+      ]) {
+        await relations.create(
+          RelationInput(
+            fromPersonId: from,
+            toPersonId: to,
+            labelTagId: label.id,
+          ),
+        );
+      }
+      await _settle();
+      // Three changes, still one layout running.
+      expect(runner.holds, hasLength(1));
+
+      runner.holds.single.complete();
+      await _settle();
+      // The old layout isn't shown; one more runs for all three.
+      expect(shown, isEmpty);
+      expect(runner.holds, hasLength(2));
+
+      runner.holds.last.complete();
+      await _settle();
+      expect(shown.single.map!.links, hasLength(3));
+    },
+  );
 }
