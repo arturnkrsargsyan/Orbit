@@ -264,4 +264,66 @@ void main() {
     expect(find.text('Not enough data yet'), findsOneWidget);
     expect(find.text('1 connection'), findsOneWidget);
   });
+
+  group('filters', () {
+    const colleague = Tag(
+      id: 'colleague',
+      kind: TagKind.role,
+      label: 'colleague',
+    );
+    const friend = Tag(id: 'friend', kind: TagKind.role, label: 'friend');
+    final tagged = [
+      person('ani', 9).copyWith(tags: const [colleague]),
+      person('ben', 8).copyWith(tags: const [friend]),
+      person('dan', 10),
+    ];
+
+    Future<void> filterBy(WidgetTester tester, String chip) async {
+      await tester.tap(find.byTooltip('Filter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, chip));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a tag makes its people stand out, and clears from the map', (
+      tester,
+    ) async {
+      await openMap(tester, people: tagged);
+      await filterBy(tester, 'colleague');
+      // The sheet only offers tags someone on the map has.
+      expect(find.widgetWithText(FilterChip, 'friend'), findsOneWidget);
+      await tester.tap(find.text('Show 1 of 3'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 3 stand out'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Clear filter'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('stand out'), findsNothing);
+    });
+
+    testWidgets('recently seen and Clear all', (tester) async {
+      await openMap(tester, people: tagged);
+      await tester.tap(find.byTooltip('Filter'));
+      await tester.pumpAndSettle();
+      // Nobody has been met: all are "not in 3 months".
+      await tester.tap(find.text('Not in 3 months'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show 3 of 3'), findsOneWidget);
+      await tester.tap(find.text('In the last month'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show 0 of 3'), findsOneWidget);
+      await tester.tap(find.text('Clear all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show everyone'), findsOneWidget);
+    });
+
+    testWidgets('the filter row fits a phone width', (tester) async {
+      await openMap(tester, people: tagged, size: const Size(320, 640));
+      await filterBy(tester, 'colleague');
+      await tester.tap(find.text('Show 1 of 3'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 3 stand out'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

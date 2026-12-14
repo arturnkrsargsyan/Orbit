@@ -54,4 +54,10 @@ void main() {
     expect(MapLabels.connections(1), '1 connection');
     expect(MapLabels.connections(4), '4 connections');
   });
+
+  test('filter words', () {
+    expect(MapLabels.filterButton(null, 200), 'Show everyone');
+    expect(MapLabels.filterButton(12, 200), 'Show 12 of 200');
+    expect(MapLabels.filtered(12, 200), '12 of 200 stand out');
+  });
 }

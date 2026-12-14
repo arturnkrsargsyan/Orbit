@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/filter_choices.dart';
+import 'package:orbit/presentation/core/ui/widgets/filter_section.dart';
 import 'package:orbit/presentation/people/widgets/people_filter_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -56,13 +58,6 @@ class _PeopleFilterSheet extends StatefulWidget {
   final int Function(PeopleFilter) countFor;
   final ScrollController scrollController;
 
-  static const _kindTitles = {
-    TagKind.role: 'Roles',
-    TagKind.feeling: 'How you feel',
-    TagKind.trait: 'Traits',
-    TagKind.habit: 'Habits',
-  };
-
   @override
   State<_PeopleFilterSheet> createState() => _PeopleFilterSheetState();
 }
@@ -109,9 +104,9 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
                 ],
               ),
               for (final MapEntry(key: kind, value: title)
-                  in _PeopleFilterSheet._kindTitles.entries)
+                  in FilterSection.tagKindTitles.entries)
                 if (widget.tags[kind] case final tags? when tags.isNotEmpty)
-                  _Section(
+                  FilterSection(
                     title: title,
                     child: Wrap(
                       spacing: OrbitSpacing.sm,
@@ -126,7 +121,7 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
                       ],
                     ),
                   ),
-              _Section(
+              FilterSection(
                 title:
                     'Closeness ${_draft.minCloseness}–${_draft.maxCloseness}',
                 child: RangeSlider(
@@ -149,18 +144,18 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
                   ),
                 ),
               ),
-              _Section(
+              FilterSection(
                 title: 'Desired closeness',
-                child: _Choices<DesiredGapFilter>(
+                child: FilterChoices<DesiredGapFilter>(
                   labels: PeopleFilterLabels.desiredGap,
                   selected: _draft.desiredGap,
                   onSelected: (gap) =>
                       _update(_draft.copyWith(desiredGap: gap)),
                 ),
               ),
-              _Section(
+              FilterSection(
                 title: 'Last contact',
-                child: _Choices<LastContactFilter>(
+                child: FilterChoices<LastContactFilter>(
                   labels: PeopleFilterLabels.lastContact,
                   selected: _draft.lastContact,
                   onSelected: (contact) =>
@@ -207,68 +202,6 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: OrbitSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: context.text.labelLarge?.copyWith(
-              color: context.colors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: OrbitSpacing.sm),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-/// "Any" plus one chip per option; picking the picked one again goes back
-/// to "Any".
-class _Choices<T> extends StatelessWidget {
-  const _Choices({
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final Map<T, String> labels;
-  final T? selected;
-  final ValueChanged<T?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: OrbitSpacing.sm,
-      runSpacing: OrbitSpacing.sm,
-      children: [
-        ChoiceChip(
-          label: const Text('Any'),
-          selected: selected == null,
-          onSelected: (_) => onSelected(null),
-        ),
-        for (final MapEntry(key: value, value: label) in labels.entries)
-          ChoiceChip(
-            label: Text(label),
-            selected: selected == value,
-            onSelected: (_) => onSelected(selected == value ? null : value),
-          ),
       ],
     );
   }

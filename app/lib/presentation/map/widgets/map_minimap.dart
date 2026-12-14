@@ -14,6 +14,7 @@ class MapMinimap extends StatelessWidget {
     required this.layout,
     required this.camera,
     required this.style,
+    required this.matching,
     super.key,
   });
 
@@ -27,6 +28,10 @@ class MapMinimap extends StatelessWidget {
   final MapLayout layout;
   final MapCamera camera;
   final MapStyle style;
+
+  /// Who the filter lets stand out; null without a filter. The rest fade
+  /// here too, so the minimap shows where the matches are.
+  final Set<String>? matching;
 
   /// Everyone and you, with room for the biggest dot.
   Rect get _world {
@@ -86,6 +91,7 @@ class MapMinimap extends StatelessWidget {
                   layout: layout,
                   camera: camera,
                   style: style,
+                  matching: matching,
                   world: world,
                   scale: scale,
                 ),
@@ -107,9 +113,13 @@ class _MinimapPainter extends CustomPainter {
     required this.layout,
     required this.camera,
     required this.style,
+    required this.matching,
     required this.world,
     required this.scale,
   }) : super(repaint: camera);
+
+  /// Faded people on the minimap: still there, clearly not the point.
+  static const double _fadedOpacity = 0.2;
 
   /// Dots are points here: sizes would be under a pixel apart.
   static const double _dotRadius = 1.5;
@@ -120,6 +130,7 @@ class _MinimapPainter extends CustomPainter {
   final MapLayout layout;
   final MapCamera camera;
   final MapStyle style;
+  final Set<String>? matching;
   final Rect world;
   final double scale;
 
@@ -131,10 +142,12 @@ class _MinimapPainter extends CustomPainter {
     for (final person in map.people) {
       final spot = layout.spots[person.id];
       if (spot == null) continue;
+      final dot = style.dotOf(person);
+      final stands = matching?.contains(person.id) ?? true;
       canvas.drawCircle(
         toLocal(Offset(spot.x, spot.y)),
         _dotRadius,
-        Paint()..color = style.dotOf(person),
+        Paint()..color = stands ? dot : dot.withValues(alpha: _fadedOpacity),
       );
     }
     canvas
@@ -155,5 +168,6 @@ class _MinimapPainter extends CustomPainter {
   bool shouldRepaint(_MinimapPainter oldDelegate) =>
       oldDelegate.map != map ||
       oldDelegate.layout != layout ||
-      oldDelegate.style != style;
+      oldDelegate.style != style ||
+      oldDelegate.matching != matching;
 }

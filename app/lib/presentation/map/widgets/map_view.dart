@@ -9,7 +9,9 @@ import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
+import 'package:orbit/presentation/map/widgets/map_filter_sheet.dart';
 import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
+import 'package:orbit/presentation/map/widgets/map_labels.dart';
 import 'package:orbit/presentation/map/widgets/map_link_card.dart';
 import 'package:orbit/presentation/map/widgets/map_minimap.dart';
 import 'package:orbit/presentation/map/widgets/map_painter.dart';
@@ -26,7 +28,8 @@ import 'package:orbit_core/orbit_core.dart';
 /// slide to their new places instead of jumping.
 ///
 /// Tap a dot for its card, a line for its sentence, empty space to put
-/// them away. Search, the minimap and Back to me float over the corners.
+/// them away. Search, filters, the minimap and Back to me float over the
+/// corners.
 class MapView extends StatefulWidget {
   const MapView({
     required this.map,
@@ -89,6 +92,10 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   late Map<String, MapPerson> _people = _peopleOf(widget.map);
   late Map<String, MapGroup> _groupOf = _groupsOf(widget.map);
   MapSelection _selection = MapSelection.none;
+  MapFilter _filter = const MapFilter();
+
+  /// Who [_filter] lets stand out; null without a filter.
+  Set<String>? _matching;
 
   double _zoomAtStart = MapCamera.homeZoom;
 
@@ -115,6 +122,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
       _people = _peopleOf(widget.map);
       _groupOf = _groupsOf(widget.map);
       _selection = _stillThere(_selection);
+      _matching = _filter.matchingIn(widget.map);
     }
     if (oldWidget.layout != widget.layout) {
       _from = {
@@ -278,6 +286,21 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     );
   }
 
+  Future<void> _openFilters() async {
+    final filter = await showMapFilterSheet(
+      context,
+      filter: _filter,
+      map: widget.map,
+    );
+    if (filter == null || !mounted) return;
+    _setFilter(filter);
+  }
+
+  void _setFilter(MapFilter filter) => setState(() {
+    _filter = filter;
+    _matching = filter.matchingIn(widget.map);
+  });
+
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     _camera
@@ -356,6 +379,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                           areas: _areas,
                           stars: _stars,
                           selection: _selection,
+                          matching: _matching,
                           repaint: _repaint,
                         ),
                       ),
@@ -386,11 +410,36 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
               ),
               Positioned(
                 left: OrbitSpacing.lg,
+                // Clear of the minimap on the right.
+                right: OrbitSpacing.lg * 2 + MapMinimap.size,
                 top: _headerBottom + OrbitSpacing.sm,
-                child: IconButton.filledTonal(
-                  tooltip: 'Find someone',
-                  icon: const Icon(Icons.search),
-                  onPressed: _search,
+                child: Wrap(
+                  spacing: OrbitSpacing.sm,
+                  runSpacing: OrbitSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    IconButton.filledTonal(
+                      tooltip: 'Find someone',
+                      icon: const Icon(Icons.search),
+                      onPressed: _search,
+                    ),
+                    IconButton.filledTonal(
+                      tooltip: 'Filter',
+                      onPressed: _openFilters,
+                      icon: Badge(
+                        isLabelVisible: !_filter.isEmpty,
+                        label: Text('${_filter.activeCount}'),
+                        child: const Icon(Icons.tune),
+                      ),
+                    ),
+                    if (_matching case final matching?)
+                      InputChip(
+                        label: Text(MapLabels.filtered(matching.length, count)),
+                        onPressed: _openFilters,
+                        onDeleted: () => _setFilter(const MapFilter()),
+                        deleteButtonTooltipMessage: 'Clear filter',
+                      ),
+                  ],
                 ),
               ),
               Positioned(
@@ -401,6 +450,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                   layout: widget.layout,
                   camera: _camera,
                   style: _style!,
+                  matching: _matching,
                 ),
               ),
               Positioned(

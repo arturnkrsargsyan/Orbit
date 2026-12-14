@@ -12,7 +12,8 @@ import 'package:orbit_core/orbit_core.dart';
 /// Draws the map as the camera sees it (vault: D037): the star field,
 /// faint orbits, group areas, relation lines, you, the dots, and the
 /// labels each zoom level shows. With Connections on, everyone but the
-/// focused person and those they're related to steps back.
+/// focused person and those they're related to steps back; with a filter
+/// on, everyone it leaves out does.
 class MapPainter extends CustomPainter {
   MapPainter({
     required this.map,
@@ -24,6 +25,7 @@ class MapPainter extends CustomPainter {
     required this.areas,
     required this.stars,
     required this.selection,
+    required this.matching,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
@@ -46,6 +48,10 @@ class MapPainter extends CustomPainter {
   /// Strength of everything Connections steps back: still there for
   /// your bearings, too faint to compete.
   static const double _dimmed = 0.15;
+
+  /// Group areas while a filter is on: softer, so the people who match
+  /// stand out, but kept for your bearings (who's in which circle).
+  static const double _filteredAreas = 0.5;
 
   /// The ring round a picked dot: its width and the space inside it.
   static const double _ringWidth = 2;
@@ -73,6 +79,15 @@ class MapPainter extends CustomPainter {
   final MapStars stars;
   final MapSelection selection;
 
+  /// Who the filter lets stand out; null without a filter.
+  final Set<String>? matching;
+
+  /// Whether [personId] is drawn at full strength: in focus, if
+  /// Connections is on, and matching, if a filter is.
+  bool _stands(String personId, Set<String>? lit) =>
+      (lit?.contains(personId) ?? true) &&
+      (matching?.contains(personId) ?? true);
+
   @override
   void paint(Canvas canvas, Size size) {
     final zoom = camera.zoom;
@@ -98,9 +113,13 @@ class MapPainter extends CustomPainter {
       size,
       onScreen,
       style,
-      opacity: lit == null ? 1 : _dimmed,
+      opacity: lit != null
+          ? _dimmed
+          : matching != null
+          ? _filteredAreas
+          : 1,
     );
-    _paintLines(canvas, visible, dimmed: lit != null);
+    _paintLines(canvas, visible, lit);
     _paintYou(canvas);
 
     final showNames = zoom >= namesZoom;
@@ -109,7 +128,7 @@ class MapPainter extends CustomPainter {
       if (!visible.contains(Offset(spot.x, spot.y))) continue;
       final centre = camera.toScreen(Offset(spot.x, spot.y));
       final radius = spot.radius * zoom;
-      final isLit = lit?.contains(person.id) ?? true;
+      final isLit = _stands(person.id, lit);
       final dot = style.dotOf(person);
       canvas.drawCircle(
         centre,
@@ -158,10 +177,12 @@ class MapPainter extends CustomPainter {
     }
   }
 
-  /// One path for the plain lines and one for the lit ones: the focused
-  /// person's and a picked line.
-  void _paintLines(Canvas canvas, Rect visible, {required bool dimmed}) {
+  /// One path each for plain lines, stepped-back ones (an end faded by
+  /// Connections or the filter) and lit ones: the focused person's and a
+  /// picked line.
+  void _paintLines(Canvas canvas, Rect visible, Set<String>? people) {
     final plain = Path();
+    final faint = Path();
     final lit = Path();
     final focus = selection.focusId;
     for (final link in map.links) {
@@ -176,7 +197,13 @@ class MapPainter extends CustomPainter {
           link.id == selection.link?.id ||
           focus != null &&
               (link.fromPersonId == focus || link.toPersonId == focus);
-      (isLit ? lit : plain)
+      final path = isLit
+          ? lit
+          : _stands(link.fromPersonId, people) &&
+                _stands(link.toPersonId, people)
+          ? plain
+          : faint;
+      path
         ..moveTo(from.dx, from.dy)
         ..quadraticBezierTo(bend.dx, bend.dy, to.dx, to.dy);
     }
@@ -185,7 +212,14 @@ class MapPainter extends CustomPainter {
       ..drawPath(
         plain,
         Paint()
-          ..color = dimmed ? line.withValues(alpha: line.a * _dimmed) : line
+          ..color = line
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _lineWidth,
+      )
+      ..drawPath(
+        faint,
+        Paint()
+          ..color = line.withValues(alpha: line.a * _dimmed)
           ..style = PaintingStyle.stroke
           ..strokeWidth = _lineWidth,
       )
@@ -265,5 +299,6 @@ class MapPainter extends CustomPainter {
       oldDelegate.style != style ||
       oldDelegate.texts != texts ||
       oldDelegate.areas != areas ||
-      oldDelegate.selection != selection;
+      oldDelegate.selection != selection ||
+      oldDelegate.matching != matching;
 }

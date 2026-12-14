@@ -160,10 +160,7 @@ void main() {
       }, relations);
       // Circles of 3–8, with a few joined across: islands, not one blob.
       expect(groups.length, greaterThan(15));
-      expect(
-        groups.map((g) => g.personIds.length).reduce(max),
-        lessThan(30),
-      );
+      expect(groups.map((g) => g.personIds.length).reduce(max), lessThan(30));
     },
   );
 }
