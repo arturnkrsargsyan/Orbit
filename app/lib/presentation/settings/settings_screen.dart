@@ -62,7 +62,7 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => context.router.push(const ThemePreviewRoute()),
             ),
           // Sample data shows in release builds too, for trying a real
-          // build with data (owner, 2026-12-14; not committed).
+          // build with data (owner, 2026-12-14).
           _SampleDataTile(
             title: 'Add sample data',
             subtitle: 'Replaces everything with made-up data you choose',
@@ -87,7 +87,7 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Debug only (vault: D018): one button that replaces everything with
+/// Developer tool (vault: D018): one button that replaces everything with
 /// made-up data, or clears it all.
 class _SampleDataTile extends StatelessWidget {
   const _SampleDataTile({

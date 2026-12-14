@@ -4,7 +4,7 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/sliding_segments.dart';
 
-/// Debug only (vault: D018): what sample data to make. Completes with the
+/// Developer tool (vault: D018): what sample data to make. Completes with the
 /// options, or null when closed without generating.
 Future<SampleOptions?> showSampleDataSheet(BuildContext context) =>
     showModalBottomSheet<SampleOptions>(
