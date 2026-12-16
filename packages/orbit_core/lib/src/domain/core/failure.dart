@@ -29,3 +29,22 @@ final class NotFoundFailure extends Failure {
 final class ValidationFailure extends Failure {
   const ValidationFailure(super.message);
 }
+
+/// The backup is protected and no password was given: ask for it.
+final class PasswordNeededFailure extends Failure {
+  const PasswordNeededFailure() : super('The backup is protected');
+}
+
+/// The password doesn't open the backup.
+final class WrongPasswordFailure extends Failure {
+  const WrongPasswordFailure() : super('Wrong password for the backup');
+}
+
+/// The file isn't an Orbit backup, is damaged, or was made by a newer
+/// Orbit than this one.
+final class InvalidBackupFailure extends Failure {
+  const InvalidBackupFailure(super.message, {this.fromNewerApp = false});
+
+  /// Made by a newer Orbit: updating the app will open it.
+  final bool fromNewerApp;
+}

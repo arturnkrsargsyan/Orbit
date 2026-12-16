@@ -4,6 +4,8 @@
 library;
 
 export 'src/di/orbit_core_di.module.dart';
+export 'src/domain/backup/backup.dart';
+export 'src/domain/backup/i_backup_repository.dart';
 export 'src/domain/core/clock.dart';
 export 'src/domain/core/failure.dart';
 export 'src/domain/core/id_generator.dart';

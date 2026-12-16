@@ -6,6 +6,9 @@ abstract final class SettingKeys {
   static const deviceId = 'device_id';
   static const themePreference = 'theme_preference';
   static const peopleSort = 'people_sort';
+
+  /// UTC milliseconds when a backup last left the app (vault: D038).
+  static const lastBackupAt = 'last_backup_at';
 }
 
 /// Plain key/value access to the local `settings` table.

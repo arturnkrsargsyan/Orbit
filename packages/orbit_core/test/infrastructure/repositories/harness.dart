@@ -1,5 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/orbit_core.dart';
+import 'package:orbit_core/src/infrastructure/backup/backup_codec.dart';
+import 'package:orbit_core/src/infrastructure/backup/backup_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/core/uuid_id_generator.dart';
 import 'package:orbit_core/src/infrastructure/data/data_reset_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/database/record_stamper.dart';
@@ -8,21 +10,22 @@ import 'package:orbit_core/src/infrastructure/moods/mood_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/people/person_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/plans/plan_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/relations/relation_repository_impl.dart';
+import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
 import 'package:orbit_core/src/infrastructure/tags/tag_repository_impl.dart';
 import 'package:orbit_core/testing.dart';
 
-/// An in-memory database with every repository, on a [FakeClock].
+/// Light key stretching, so backup tests stay fast.
+const BackupKdf testKdf = BackupKdf(memory: 64, iterations: 1, parallelism: 1);
+
+/// An in-memory database with every repository, on a [FakeClock]. Two
+/// harnesses with different [deviceId]s act as two devices.
 class Harness {
-  Harness() {
+  Harness({String deviceId = 'test-device'}) {
     clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 11, 12));
     db = OrbitDatabase.inMemory();
-    const device = DeviceIdentity('test-device');
-    final stamper = RecordStamper(
-      clock,
-      UuidIdGenerator(),
-      HlcClock(clock: clock, node: device.id),
-      device,
-    );
+    final device = DeviceIdentity(deviceId);
+    hlc = HlcClock(clock: clock, node: device.id);
+    final stamper = RecordStamper(clock, UuidIdGenerator(), hlc, device);
     tags = TagRepositoryImpl(db, stamper);
     people = PersonRepositoryImpl(db, stamper, clock);
     moods = MoodRepositoryImpl(db, stamper);
@@ -30,10 +33,19 @@ class Harness {
     relations = RelationRepositoryImpl(db, stamper);
     plans = PlanRepositoryImpl(db, stamper);
     reset = DataResetRepositoryImpl(db);
+    backup = BackupRepositoryImpl(
+      db,
+      SettingsStore(db),
+      clock,
+      hlc,
+      device,
+      kdf: testKdf,
+    );
   }
 
   late final FakeClock clock;
   late final OrbitDatabase db;
+  late final HlcClock hlc;
   late final TagRepositoryImpl tags;
   late final PersonRepositoryImpl people;
   late final MoodRepositoryImpl moods;
@@ -41,6 +53,7 @@ class Harness {
   late final RelationRepositoryImpl relations;
   late final PlanRepositoryImpl plans;
   late final DataResetRepositoryImpl reset;
+  late final BackupRepositoryImpl backup;
 
   Future<void> close() => db.close();
 

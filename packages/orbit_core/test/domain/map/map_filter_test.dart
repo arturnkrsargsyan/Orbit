@@ -35,30 +35,32 @@ void main() {
   });
 
   test('tags of one kind widen; of different kinds narrow', () {
-    expect(
-      matching(MapFilter(tags: {friend, colleague})),
-      {'ani', 'ben', 'cat'},
-    );
+    expect(matching(MapFilter(tags: {friend, colleague})), {
+      'ani',
+      'ben',
+      'cat',
+    });
     expect(matching(MapFilter(tags: {friend, kind})), {'ani'});
   });
 
   test('closeness range', () {
-    expect(
-      matching(const MapFilter(minCloseness: 3, maxCloseness: 6)),
-      {'ben', 'cat'},
-    );
+    expect(matching(const MapFilter(minCloseness: 3, maxCloseness: 6)), {
+      'ben',
+      'cat',
+    });
   });
 
   test('recently seen follows the fading steps; never met is long ago', () {
     expect(matching(const MapFilter(seen: MapSeenFilter.lastMonth)), {'ani'});
-    expect(
-      matching(const MapFilter(seen: MapSeenFilter.notInAMonth)),
-      {'ben', 'cat', 'dan'},
-    );
-    expect(
-      matching(const MapFilter(seen: MapSeenFilter.notInThreeMonths)),
-      {'cat', 'dan'},
-    );
+    expect(matching(const MapFilter(seen: MapSeenFilter.notInAMonth)), {
+      'ben',
+      'cat',
+      'dan',
+    });
+    expect(matching(const MapFilter(seen: MapSeenFilter.notInThreeMonths)), {
+      'cat',
+      'dan',
+    });
   });
 
   test('filters combine, and count for the badge', () {
