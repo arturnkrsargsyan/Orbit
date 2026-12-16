@@ -69,7 +69,7 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('About Orbit'),
-            subtitle: const Text('Version, privacy, open-source licences'),
+            subtitle: const Text('Version and privacy'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.router.push(const AboutRoute()),
           ),

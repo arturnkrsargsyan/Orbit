@@ -42,7 +42,7 @@ void main() {
     expect(find.text('Last backup: today'), findsOneWidget);
   });
 
-  testWidgets('About shows the version, privacy and licences', (tester) async {
+  testWidgets('About shows the version and privacy', (tester) async {
     PackageInfo.setMockInitialValues(
       appName: 'Orbit',
       packageName: 'app.orbit',
@@ -63,11 +63,6 @@ void main() {
 
     expect(find.text('Version 0.1.0 (1)'), findsOneWidget);
     expect(find.text('Everything stays on this device'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Open-source licences'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Open-source licences'), findsOneWidget);
+    expect(find.text('Open-source licences'), findsNothing);
   });
 }

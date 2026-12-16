@@ -6,8 +6,8 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/section_label.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// What Orbit is, its version, privacy in short and the open-source
-/// licences (vault: Basic screens, Privacy).
+/// What Orbit is, its version and privacy in short (vault: Basic screens,
+/// Privacy).
 @RoutePage()
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -105,17 +105,6 @@ class AboutScreen extends StatelessWidget {
                           'unlocked phone can open it.',
                     ),
                   ],
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.description_outlined),
-                title: const Text('Open-source licences'),
-                subtitle: const Text('The libraries Orbit is built with'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: _name,
-                  applicationVersion: version,
                 ),
               ),
             ],
