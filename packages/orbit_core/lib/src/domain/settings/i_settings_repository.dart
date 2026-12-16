@@ -15,4 +15,8 @@ abstract interface class ISettingsRepository {
   /// The saved People order, or [PeopleSort.name] if none was saved.
   FutureResult<PeopleSort> getPeopleSort();
   FutureResult<Unit> setPeopleSort(PeopleSort sort);
+
+  /// Whether the welcome on first launch was shown (vault: D038).
+  FutureResult<bool> getWelcomeSeen();
+  FutureResult<Unit> setWelcomeSeen();
 }

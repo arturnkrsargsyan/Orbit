@@ -47,6 +47,18 @@ class SettingsRepositoryImpl implements ISettingsRepository {
         return unit;
       });
 
+  @override
+  FutureResult<bool> getWelcomeSeen() => guard(
+    'read whether the welcome was seen',
+    () async => await _store.read(SettingKeys.welcomeSeen) != null,
+  );
+
+  @override
+  FutureResult<Unit> setWelcomeSeen() => guard('note the welcome', () async {
+    await _store.write(SettingKeys.welcomeSeen, 'true');
+    return unit;
+  });
+
   static ThemePreference _parseTheme(String? value) =>
       ThemePreference.values.asNameMap()[value] ?? ThemePreference.system;
 }

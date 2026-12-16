@@ -11,7 +11,12 @@ class FakeSettingsRepository implements ISettingsRepository {
   FakeSettingsRepository({
     this._theme = ThemePreference.system,
     this.peopleSort = PeopleSort.name,
+    this.welcomeSeen = true,
   });
+
+  /// Seen by default, so tests start at Today unless they ask for the
+  /// welcome.
+  bool welcomeSeen;
 
   ThemePreference _theme;
 
@@ -60,4 +65,13 @@ class FakeSettingsRepository implements ISettingsRepository {
   }
 
   Future<void> dispose() => _changes.close();
+
+  @override
+  FutureResult<bool> getWelcomeSeen() async => Right(welcomeSeen);
+
+  @override
+  FutureResult<Unit> setWelcomeSeen() async {
+    welcomeSeen = true;
+    return const Right(unit);
+  }
 }

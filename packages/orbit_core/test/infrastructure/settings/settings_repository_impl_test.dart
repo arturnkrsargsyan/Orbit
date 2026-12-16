@@ -46,6 +46,12 @@ void main() {
     );
   });
 
+  test('the welcome is unseen until noted', () async {
+    expect((await repository.getWelcomeSeen()).getRight().toNullable(), false);
+    await repository.setWelcomeSeen();
+    expect((await repository.getWelcomeSeen()).getRight().toNullable(), true);
+  });
+
   test('watch emits changes', () async {
     final emitted = repository.watchThemePreference().take(2).toList();
     await Future<void>.delayed(Duration.zero);

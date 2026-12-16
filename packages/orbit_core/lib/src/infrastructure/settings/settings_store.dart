@@ -7,6 +7,9 @@ abstract final class SettingKeys {
   static const themePreference = 'theme_preference';
   static const peopleSort = 'people_sort';
 
+  /// Set once the welcome on first launch was shown.
+  static const welcomeSeen = 'welcome_seen';
+
   /// UTC milliseconds when a backup last left the app (vault: D038).
   static const lastBackupAt = 'last_backup_at';
 
