@@ -9,5 +9,9 @@ Future<void> runOrbit() async {
   await configureDependencies();
   // Load the saved theme before the first frame, so it never flashes.
   await Locator.appearanceHolderCubit.load();
-  runApp(const OrbitApp());
+  // If it can't be read, better no welcome than one on every launch.
+  final welcomeSeen = (await Locator.settings.getWelcomeSeen()).getOrElse(
+    (_) => true,
+  );
+  runApp(OrbitApp(showWelcome: !welcomeSeen));
 }

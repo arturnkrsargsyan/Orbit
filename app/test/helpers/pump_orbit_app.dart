@@ -33,6 +33,7 @@ import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.
 import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
+import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
 import 'package:orbit/presentation/app/app.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -56,6 +57,9 @@ Future<void> pumpOrbitApp(
   FakeBackupRepository? backup,
   FakeBackupFiles? backupFiles,
   Size size = const Size(400, 800),
+
+  /// Starts with the welcome on top, as on first launch.
+  bool showWelcome = false,
 }) async {
   final getIt = GetIt.instance;
   await getIt.reset();
@@ -100,6 +104,9 @@ Future<void> pumpOrbitApp(
     ..registerFactory<BackupStatusWatcherCubit>(
       () =>
           BackupStatusWatcherCubit(getIt<IBackupRepository>(), getIt<Clock>()),
+    )
+    ..registerFactory<WelcomePerformerCubit>(
+      () => WelcomePerformerCubit(getIt<ISettingsRepository>()),
     )
     ..registerFactory<DataResetPerformerCubit>(
       () => DataResetPerformerCubit(getIt<IDataResetRepository>()),
@@ -258,7 +265,7 @@ Future<void> pumpOrbitApp(
   // Start from an empty tree, so a second call doesn't reuse the old app
   // (and the old dependencies inside it).
   await tester.pumpWidget(const SizedBox());
-  await tester.pumpWidget(const OrbitApp());
+  await tester.pumpWidget(OrbitApp(showWelcome: showWelcome));
   await tester.pumpAndSettle();
 }
 
