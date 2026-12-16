@@ -1,5 +1,6 @@
 import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
+import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
@@ -50,6 +51,18 @@ void main() {
     expect((await repository.getWelcomeSeen()).getRight().toNullable(), false);
     await repository.setWelcomeSeen();
     expect((await repository.getWelcomeSeen()).getRight().toNullable(), true);
+  });
+
+  test('syncing on open asks until chosen otherwise', () async {
+    expect(
+      (await repository.getSyncOnOpen()).getRight().toNullable(),
+      SyncOnOpen.ask,
+    );
+    await repository.setSyncOnOpen(SyncOnOpen.automatically);
+    expect(
+      (await repository.getSyncOnOpen()).getRight().toNullable(),
+      SyncOnOpen.automatically,
+    );
   });
 
   test('watch emits changes', () async {

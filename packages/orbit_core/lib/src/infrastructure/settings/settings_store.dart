@@ -10,6 +10,9 @@ abstract final class SettingKeys {
   /// Set once the welcome on first launch was shown.
   static const welcomeSeen = 'welcome_seen';
 
+  /// Whether the phone syncs on open by itself or asks first.
+  static const syncOnOpen = 'sync_on_open';
+
   /// UTC milliseconds when a backup last left the app (vault: D038).
   static const lastBackupAt = 'last_backup_at';
 

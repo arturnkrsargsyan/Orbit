@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
+import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
 
 /// Local, per-device preferences. Never synced.
 abstract interface class ISettingsRepository {
@@ -19,4 +20,9 @@ abstract interface class ISettingsRepository {
   /// Whether the welcome on first launch was shown (vault: D038).
   FutureResult<bool> getWelcomeSeen();
   FutureResult<Unit> setWelcomeSeen();
+
+  /// The phone's choice about syncing on open, or [SyncOnOpen.ask] if none
+  /// was saved.
+  FutureResult<SyncOnOpen> getSyncOnOpen();
+  FutureResult<Unit> setSyncOnOpen(SyncOnOpen choice);
 }

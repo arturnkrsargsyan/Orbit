@@ -4,6 +4,7 @@ import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/i_settings_repository.dart';
+import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
 import 'package:orbit_core/src/infrastructure/core/guard.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
 
@@ -58,6 +59,23 @@ class SettingsRepositoryImpl implements ISettingsRepository {
     await _store.write(SettingKeys.welcomeSeen, 'true');
     return unit;
   });
+
+  @override
+  FutureResult<SyncOnOpen> getSyncOnOpen() => guard(
+    'read the sync choice',
+    () async =>
+        SyncOnOpen.values.asNameMap()[await _store.read(
+          SettingKeys.syncOnOpen,
+        )] ??
+        SyncOnOpen.ask,
+  );
+
+  @override
+  FutureResult<Unit> setSyncOnOpen(SyncOnOpen choice) =>
+      guard('save the sync choice', () async {
+        await _store.write(SettingKeys.syncOnOpen, choice.name);
+        return unit;
+      });
 
   static ThemePreference _parseTheme(String? value) =>
       ThemePreference.values.asNameMap()[value] ?? ThemePreference.system;

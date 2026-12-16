@@ -5,6 +5,7 @@ import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/i_settings_repository.dart';
+import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
 
 /// An in-memory [ISettingsRepository].
 class FakeSettingsRepository implements ISettingsRepository {
@@ -12,7 +13,11 @@ class FakeSettingsRepository implements ISettingsRepository {
     this._theme = ThemePreference.system,
     this.peopleSort = PeopleSort.name,
     this.welcomeSeen = true,
+    this.syncOnOpen = SyncOnOpen.ask,
   });
+
+  /// The phone's choice about syncing on open.
+  SyncOnOpen syncOnOpen;
 
   /// Seen by default, so tests start at Today unless they ask for the
   /// welcome.
@@ -72,6 +77,15 @@ class FakeSettingsRepository implements ISettingsRepository {
   @override
   FutureResult<Unit> setWelcomeSeen() async {
     welcomeSeen = true;
+    return const Right(unit);
+  }
+
+  @override
+  FutureResult<SyncOnOpen> getSyncOnOpen() async => Right(syncOnOpen);
+
+  @override
+  FutureResult<Unit> setSyncOnOpen(SyncOnOpen choice) async {
+    syncOnOpen = choice;
     return const Right(unit);
   }
 }
