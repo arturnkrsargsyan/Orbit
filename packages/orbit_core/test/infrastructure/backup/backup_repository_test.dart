@@ -300,9 +300,36 @@ void main() {
     });
   });
 
-  test('remembers when a backup last left the app', () async {
-    expect(await phone.backup.watchLastExport().first, isNull);
-    (await phone.backup.recordExport()).orThrow();
-    expect(await phone.backup.watchLastExport().first, phone.clock.nowUtc());
+  group('status', () {
+    Future<BackupStatus> statusOf(Harness h) =>
+        h.backup.watchStatus().firstValue();
+
+    test('counts from the first use until the first backup', () async {
+      final first = phone.clock.nowUtc();
+      final status = await statusOf(phone);
+      expect(status.lastExport, isNull);
+      expect(status.firstUsedAt, first);
+
+      // The first use stays put when asked again later.
+      phone.clock.advance(const Duration(days: 3));
+      expect((await statusOf(phone)).firstUsedAt, first);
+    });
+
+    test('remembers when a backup last left the app', () async {
+      (await phone.backup.recordExport()).orThrow();
+      expect((await statusOf(phone)).lastExport, phone.clock.nowUtc());
+    });
+
+    test('a snooze is kept and the watch follows changes', () async {
+      final seen = <BackupStatus>[];
+      final subscription = phone.backup.watchStatus().listen(
+        (result) => seen.add(result.orThrow()),
+      );
+      addTearDown(subscription.cancel);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      (await phone.backup.snoozeReminder()).orThrow();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(seen.last.snoozedAt, phone.clock.nowUtc());
+    });
   });
 }

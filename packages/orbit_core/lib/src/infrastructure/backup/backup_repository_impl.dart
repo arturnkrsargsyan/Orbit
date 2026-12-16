@@ -10,6 +10,7 @@ import 'package:orbit_core/src/domain/sync/device_identity.dart';
 import 'package:orbit_core/src/domain/sync/hlc.dart';
 import 'package:orbit_core/src/infrastructure/backup/backup_codec.dart';
 import 'package:orbit_core/src/infrastructure/core/guard.dart';
+import 'package:orbit_core/src/infrastructure/database/database_watch.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
 
@@ -204,26 +205,50 @@ class BackupRepositoryImpl implements IBackupRepository {
   }
 
   @override
-  Stream<DateTime?> watchLastExport() => _store
-      .watch(SettingKeys.lastBackupAt)
-      .map(
-        (value) => switch (int.tryParse(value ?? '')) {
-          final millis? => DateTime.fromMillisecondsSinceEpoch(
-            millis,
-            isUtc: true,
-          ),
-          null => null,
-        },
-      );
+  Stream<Result<BackupStatus>> watchStatus() => _db.watchLoad(
+    {_db.settingsEntries},
+    'watch backups',
+    () async => BackupStatus(
+      lastExport: _moment(await _store.read(SettingKeys.lastBackupAt)),
+      firstUsedAt: await _firstUsedAt(),
+      snoozedAt: _moment(
+        await _store.read(SettingKeys.backupReminderSnoozedAt),
+      ),
+    ),
+  );
+
+  /// When Orbit was first used here, noted now if it never was (installs
+  /// from before this was kept count from their first look).
+  Future<DateTime> _firstUsedAt() async {
+    final saved = _moment(await _store.read(SettingKeys.firstUsedAt));
+    if (saved != null) return saved;
+    final now = _clock.nowUtc();
+    await _store.write(SettingKeys.firstUsedAt, _millis(now));
+    return now;
+  }
 
   @override
   FutureResult<Unit> recordExport() => guard('note the backup', () async {
+    await _store.write(SettingKeys.lastBackupAt, _millis(_clock.nowUtc()));
+    return unit;
+  });
+
+  @override
+  FutureResult<Unit> snoozeReminder() => guard('snooze the reminder', () async {
     await _store.write(
-      SettingKeys.lastBackupAt,
-      '${_clock.nowUtc().millisecondsSinceEpoch}',
+      SettingKeys.backupReminderSnoozedAt,
+      _millis(_clock.nowUtc()),
     );
     return unit;
   });
+
+  static String _millis(DateTime utc) => '${utc.millisecondsSinceEpoch}';
+
+  static DateTime? _moment(String? millis) =>
+      switch (int.tryParse(millis ?? '')) {
+        final value? => DateTime.fromMillisecondsSinceEpoch(value, isUtc: true),
+        null => null,
+      };
 }
 
 final class _TableMerge {

@@ -17,9 +17,11 @@ class FakeBackupRepository implements IBackupRepository {
     this.password,
     this.summary = const MergeSummary(added: 3, updated: 1, alreadyHad: 10),
     this.lastExport,
+    DateTime? firstUsedAt,
     Clock? clock,
   }) : preview = preview ?? defaultPreview,
-       _clock = clock ?? FakeClock();
+       _clock = clock ?? FakeClock(),
+       firstUsedAt = firstUsedAt ?? (clock ?? FakeClock()).nowUtc();
 
   static final BackupPreview defaultPreview = BackupPreview(
     exportedAt: DateTime.utc(2026, 1, 1, 10),
@@ -41,6 +43,8 @@ class FakeBackupRepository implements IBackupRepository {
   String? password;
   MergeSummary summary;
   DateTime? lastExport;
+  DateTime firstUsedAt;
+  DateTime? snoozedAt;
   final Clock _clock;
 
   /// When set, the next call of that kind fails with it (and clears it).
@@ -52,7 +56,13 @@ class FakeBackupRepository implements IBackupRepository {
   final List<String?> exports = [];
   int merges = 0;
 
-  final _lastExportChanges = StreamController<DateTime?>.broadcast();
+  final _statusChanges = StreamController<BackupStatus>.broadcast();
+
+  BackupStatus get status => BackupStatus(
+    lastExport: lastExport,
+    firstUsedAt: firstUsedAt,
+    snoozedAt: snoozedAt,
+  );
 
   @override
   FutureResult<Uint8List> export({String? password}) async {
@@ -99,13 +109,15 @@ class FakeBackupRepository implements IBackupRepository {
 
   @override
   /// A controller, not `async*`: cancelling must complete.
-  Stream<DateTime?> watchLastExport() {
-    late final StreamController<DateTime?> controller;
-    StreamSubscription<DateTime?>? changes;
-    controller = StreamController<DateTime?>(
+  Stream<Result<BackupStatus>> watchStatus() {
+    late final StreamController<Result<BackupStatus>> controller;
+    StreamSubscription<BackupStatus>? changes;
+    controller = StreamController<Result<BackupStatus>>(
       onListen: () {
-        changes = _lastExportChanges.stream.listen(controller.add);
-        controller.add(lastExport);
+        changes = _statusChanges.stream.listen(
+          (status) => controller.add(Right(status)),
+        );
+        controller.add(Right(status));
       },
       onCancel: () async {
         await changes?.cancel();
@@ -118,7 +130,14 @@ class FakeBackupRepository implements IBackupRepository {
   @override
   FutureResult<Unit> recordExport() async {
     lastExport = _clock.nowUtc();
-    _lastExportChanges.add(lastExport);
+    _statusChanges.add(status);
+    return const Right(unit);
+  }
+
+  @override
+  FutureResult<Unit> snoozeReminder() async {
+    snoozedAt = _clock.nowUtc();
+    _statusChanges.add(status);
     return const Right(unit);
   }
 }

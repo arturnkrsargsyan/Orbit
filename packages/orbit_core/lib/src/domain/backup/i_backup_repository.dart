@@ -21,9 +21,12 @@ abstract interface class IBackupRepository {
   /// deletes carry over. Merging the same backup twice changes nothing.
   FutureResult<MergeSummary> merge(BackupContents contents);
 
-  /// When a backup last left the app (shared or saved); null if never.
-  Stream<DateTime?> watchLastExport();
+  /// When a backup last left the app, and whether to remind about one.
+  Stream<Result<BackupStatus>> watchStatus();
 
   /// Notes that a backup was just shared or saved.
   FutureResult<Unit> recordExport();
+
+  /// "Not now" on the reminder: quiet for [BackupStatus.snoozeFor].
+  FutureResult<Unit> snoozeReminder();
 }

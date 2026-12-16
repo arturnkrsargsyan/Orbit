@@ -9,6 +9,12 @@ abstract final class SettingKeys {
 
   /// UTC milliseconds when a backup last left the app (vault: D038).
   static const lastBackupAt = 'last_backup_at';
+
+  /// UTC milliseconds when Orbit was first used on this device.
+  static const firstUsedAt = 'first_used_at';
+
+  /// UTC milliseconds of the last "Not now" on the backup reminder.
+  static const backupReminderSnoozedAt = 'backup_reminder_snoozed_at';
 }
 
 /// Plain key/value access to the local `settings` table.

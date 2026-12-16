@@ -110,6 +110,56 @@ final class MergeSummary {
       '$alreadyHad)';
 }
 
+/// Where backups stand, for "Last backup: 12 days ago" and the reminder on
+/// Today (vault: D038).
+@immutable
+final class BackupStatus {
+  const BackupStatus({
+    required this.lastExport,
+    required this.firstUsedAt,
+    this.snoozedAt,
+  });
+
+  /// A reminder comes after this long without a backup.
+  static const Duration remindAfter = Duration(days: 30);
+
+  /// "Not now" quiets the reminder for this long.
+  static const Duration snoozeFor = Duration(days: 7);
+
+  /// When a backup last left the app (UTC); null if never.
+  final DateTime? lastExport;
+
+  /// When Orbit was first used here (UTC). Without any backup, the wait
+  /// for a reminder counts from it.
+  final DateTime firstUsedAt;
+
+  /// When the reminder was last put off with "Not now" (UTC).
+  final DateTime? snoozedAt;
+
+  /// Whether to remind about a backup at [now].
+  bool isDue(DateTime now) {
+    final since = lastExport ?? firstUsedAt;
+    if (now.difference(since) < remindAfter) return false;
+    final snoozed = snoozedAt;
+    return snoozed == null || now.difference(snoozed) >= snoozeFor;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BackupStatus &&
+      other.lastExport == lastExport &&
+      other.firstUsedAt == firstUsedAt &&
+      other.snoozedAt == snoozedAt;
+
+  @override
+  int get hashCode => Object.hash(lastExport, firstUsedAt, snoozedAt);
+
+  @override
+  String toString() =>
+      'BackupStatus(last $lastExport, first used $firstUsedAt, snoozed '
+      '$snoozedAt)';
+}
+
 /// Backup file naming (vault: Backup).
 abstract final class BackupFile {
   static const String extension = 'orbit';
