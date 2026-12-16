@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 
-
 /// Keeps `change_seq` on every synced row (vault: D040).
 ///
 /// SQLite triggers rather than Dart: every insert, update and merged-in row
@@ -43,5 +42,4 @@ abstract final class ChangeTracking {
     for (final c in table.$columns)
       if (c.name != column) c.name,
   ];
-
 }

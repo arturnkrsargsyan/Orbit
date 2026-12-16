@@ -48,3 +48,35 @@ final class InvalidBackupFailure extends Failure {
   /// Made by a newer Orbit: updating the app will open it.
   final bool fromNewerApp;
 }
+
+/// Why two devices won't sync, so neither is harmed (vault: D040).
+enum SyncRefusal {
+  /// This device runs an older Orbit than the peer.
+  updateThisDevice,
+
+  /// The peer runs an older Orbit than this device.
+  updatePeer,
+
+  /// The two clocks are too far apart to tell which edit is newer.
+  clocksApart,
+}
+
+/// The devices can't sync until [refusal] is put right.
+final class SyncRefusedFailure extends Failure {
+  SyncRefusedFailure(this.refusal, {required this.peerName})
+    : super(switch (refusal) {
+        SyncRefusal.updateThisDevice => 'Update Orbit on this device',
+        SyncRefusal.updatePeer => 'Update Orbit on $peerName',
+        SyncRefusal.clocksApart =>
+          'Check the date and time on this device and $peerName',
+      });
+
+  final SyncRefusal refusal;
+  final String peerName;
+}
+
+/// What a peer sent can't be used: cut short, malformed, or records that
+/// don't fit together. Nothing of it was saved.
+final class SyncDataFailure extends Failure {
+  const SyncDataFailure(super.message);
+}

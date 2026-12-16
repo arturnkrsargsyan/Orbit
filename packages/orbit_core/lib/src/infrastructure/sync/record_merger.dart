@@ -2,12 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 import 'package:orbit_core/src/domain/backup/backup.dart';
 import 'package:orbit_core/src/domain/sync/hlc.dart';
+import 'package:orbit_core/src/domain/sync/sync_message.dart';
 import 'package:orbit_core/src/infrastructure/database/change_tracking.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
-
-/// Records as they travel: table name to rows, each row column name to value,
-/// without `change_seq`.
-typedef RecordSet = Map<String, List<Map<String, Object?>>>;
 
 /// Why records couldn't be merged; callers turn it into their own failure.
 final class MergeRejected implements Exception {

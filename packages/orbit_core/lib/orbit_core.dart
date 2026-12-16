@@ -59,6 +59,8 @@ export 'src/domain/settings/appearance.dart';
 export 'src/domain/settings/i_settings_repository.dart';
 export 'src/domain/sync/device_identity.dart';
 export 'src/domain/sync/hlc.dart';
+export 'src/domain/sync/i_sync_repository.dart';
+export 'src/domain/sync/sync_message.dart';
 export 'src/domain/tags/i_tag_repository.dart';
 export 'src/domain/tags/tag.dart';
 export 'src/domain/tags/tag_kind.dart';

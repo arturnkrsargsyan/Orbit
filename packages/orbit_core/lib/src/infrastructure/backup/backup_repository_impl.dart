@@ -50,9 +50,7 @@ class BackupRepositoryImpl implements IBackupRepository {
             // Without change_seq: it means something only on this device.
             final columns = ChangeTracking.syncedColumns(table).join(', ');
             final rows = await _db
-                .customSelect(
-                  'SELECT $columns FROM "${table.actualTableName}"',
-                )
+                .customSelect('SELECT $columns FROM "${table.actualTableName}"')
                 .get();
             records[table.actualTableName] = [for (final row in rows) row.data];
           }

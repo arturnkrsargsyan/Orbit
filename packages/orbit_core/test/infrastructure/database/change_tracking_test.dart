@@ -11,16 +11,18 @@ void main() {
   setUp(() => h = Harness());
   tearDown(() => h.close());
 
-  Future<int> seqOf(String table, String id) async => (await h.db
-      .customSelect(
-        'SELECT change_seq FROM "$table" WHERE id = ?',
-        variables: [Variable(id)],
-      )
-      .getSingle()).read<int>('change_seq');
+  Future<int> seqOf(String table, String id) async =>
+      (await h.db
+              .customSelect(
+                'SELECT change_seq FROM "$table" WHERE id = ?',
+                variables: [Variable(id)],
+              )
+              .getSingle())
+          .read<int>('change_seq');
 
-  Future<int> counter() async => (await h.db
-      .customSelect('SELECT value FROM change_counter')
-      .getSingle()).read<int>('value');
+  Future<int> counter() async =>
+      (await h.db.customSelect('SELECT value FROM change_counter').getSingle())
+          .read<int>('value');
 
   test('every write takes the next number', () async {
     final anna = await h.person('Anna');
