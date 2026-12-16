@@ -10,6 +10,7 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/settings/widgets/settings_progress.dart';
 import 'package:orbit/presentation/sync/pair_phone_sheet.dart';
+import 'package:orbit/presentation/sync/widgets/auto_sync_tile.dart';
 import 'package:orbit/presentation/sync/widgets/forget_device_dialog.dart';
 import 'package:orbit/presentation/sync/widgets/paired_device_tile.dart';
 import 'package:orbit/presentation/sync/widgets/sync_labels.dart';
@@ -82,16 +83,30 @@ class SyncTiles extends StatelessWidget {
     final pc = pcs.firstOrNull;
     if (pc == null) {
       return [
-        ListTile(
-          leading: const Icon(Icons.qr_code_scanner),
-          title: const Text('Pair with your PC'),
-          subtitle: const Text('Scan the code Orbit shows on your PC'),
-          onTap: () async {
-            final performer = context.read<SyncPerformerCubit>();
-            final scanned = await context.router.push<String>(
-              const PairScanRoute(),
+        BlocBuilder<SyncPerformerCubit, SyncPerformerState>(
+          builder: (context, state) {
+            // After the scan, while the phone reaches the PC.
+            final pairing = state.maybeWhen(
+              pairing: () => true,
+              orElse: () => false,
             );
-            if (scanned != null) await performer.pair(scanned);
+            return ListTile(
+              leading: const Icon(Icons.qr_code_scanner),
+              title: const Text('Pair with your PC'),
+              subtitle: Text(
+                pairing ? 'Pairing…' : 'Scan the code Orbit shows on your PC',
+              ),
+              trailing: pairing ? const SettingsProgress() : null,
+              onTap: pairing
+                  ? null
+                  : () async {
+                      final performer = context.read<SyncPerformerCubit>();
+                      final scanned = await context.router.push<String>(
+                        const PairScanRoute(),
+                      );
+                      if (scanned != null) await performer.pair(scanned);
+                    },
+            );
           },
         ),
       ];
@@ -120,6 +135,7 @@ class SyncTiles extends StatelessWidget {
           );
         },
       ),
+      const AutoSyncTile(),
       ListTile(
         leading: const Icon(Icons.link_off),
         title: const Text('Forget this PC'),

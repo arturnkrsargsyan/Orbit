@@ -40,6 +40,7 @@ void main() {
         clock: testClock,
         sync: sync,
         syncClient: client,
+        settings: FakeSettingsRepository(syncOnOpen: SyncOnOpen.automatically),
       );
       expect(client.syncs, 1);
       expect(find.text('Synced with Desk PC: 2 new'), findsOneWidget);
@@ -52,6 +53,62 @@ void main() {
       client.received = const MergeSummary(added: 0, updated: 0, alreadyHad: 4);
       await leaveAndComeBack(tester);
       expect(client.syncs, 2);
+    });
+
+    testWidgets('asks first, unless told not now', (tester) async {
+      final testClock = clock();
+      final sync = FakeSyncRepository(
+        paired: const [PairedDevice(deviceId: 'pc', name: 'Desk PC')],
+      );
+      final client = FakeSyncClient(repository: sync, now: testClock.nowUtc);
+      await pumpOrbitApp(
+        tester,
+        clock: testClock,
+        sync: sync,
+        syncClient: client,
+      );
+      expect(find.text('Sync with Desk PC?'), findsOneWidget);
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      expect(client.syncs, 0);
+
+      testClock.advance(const Duration(minutes: 2));
+      await leaveAndComeBack(tester);
+      await tester.tap(find.widgetWithText(TextButton, 'Sync'));
+      await tester.pumpAndSettle();
+      expect(client.syncs, 1);
+    });
+
+    testWidgets('asked once, it can stop asking', (tester) async {
+      final testClock = clock();
+      final settings = FakeSettingsRepository();
+      final sync = FakeSyncRepository(
+        paired: const [PairedDevice(deviceId: 'pc', name: 'Desk PC')],
+      );
+      final client = FakeSyncClient(repository: sync, now: testClock.nowUtc);
+      await pumpOrbitApp(
+        tester,
+        clock: testClock,
+        settings: settings,
+        sync: sync,
+        syncClient: client,
+      );
+      await tester.tap(find.text('Sync automatically from now on'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(TextButton, 'Sync'));
+      await tester.pumpAndSettle();
+      expect(settings.syncOnOpen, SyncOnOpen.automatically);
+      expect(client.syncs, 1);
+
+      testClock.advance(const Duration(minutes: 2));
+      await leaveAndComeBack(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(client.syncs, 2);
+    });
+
+    testWidgets('not paired: no question', (tester) async {
+      await pumpOrbitApp(tester);
+      expect(find.byType(AlertDialog), findsNothing);
     });
 
     testWidgets('a PC that’s off stays quiet', (tester) async {

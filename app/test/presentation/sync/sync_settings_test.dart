@@ -130,6 +130,7 @@ void main() {
         clock: testClock,
         sync: sync,
         syncClient: client,
+        settings: FakeSettingsRepository(syncOnOpen: SyncOnOpen.automatically),
         size: const Size(320, 640),
       );
       await openSettings(tester);
@@ -160,11 +161,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the switch chooses between syncing and asking', (
+      tester,
+    ) async {
+      final settings = FakeSettingsRepository();
+      final sync = FakeSyncRepository(
+        paired: const [PairedDevice(deviceId: 'pc', name: 'Desk PC')],
+      );
+      await pumpOrbitApp(tester, sync: sync, settings: settings);
+      // Asks first until chosen otherwise.
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+      await openSettings(tester);
+      expect(find.text('When Orbit opens, it asks first'), findsOneWidget);
+
+      await tester.tap(find.text('Sync automatically'));
+      await tester.pumpAndSettle();
+      expect(settings.syncOnOpen, SyncOnOpen.automatically);
+      expect(find.text('When Orbit opens, without asking'), findsOneWidget);
+    });
+
     testWidgets('forgetting the PC offers pairing again', (tester) async {
       final sync = FakeSyncRepository(
         paired: const [PairedDevice(deviceId: 'pc', name: 'Desk PC')],
       );
-      await pumpOrbitApp(tester, sync: sync);
+      await pumpOrbitApp(
+        tester,
+        sync: sync,
+        settings: FakeSettingsRepository(syncOnOpen: SyncOnOpen.automatically),
+      );
       await openSettings(tester);
       await tester.tap(find.text('Forget this PC'));
       await tester.pumpAndSettle();

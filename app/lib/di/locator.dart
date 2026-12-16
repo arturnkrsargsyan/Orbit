@@ -33,6 +33,7 @@ import 'package:orbit/application/sync/sync_device.dart';
 import 'package:orbit/application/sync/sync_host_runner.dart';
 import 'package:orbit/application/sync/sync_peers_watcher/sync_peers_watcher_cubit.dart';
 import 'package:orbit/application/sync/sync_performer/sync_performer_cubit.dart';
+import 'package:orbit/application/sync/sync_preference_holder/sync_preference_holder_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
@@ -113,6 +114,9 @@ abstract final class Locator {
   static WelcomePerformerCubit get welcomePerformerCubit =>
       _getIt<WelcomePerformerCubit>();
   static SyncDevice get syncDevice => _getIt<SyncDevice>();
+  static ISyncRepository get syncRepository => _getIt<ISyncRepository>();
+  static SyncPreferenceHolderCubit get syncPreferenceHolderCubit =>
+      _getIt<SyncPreferenceHolderCubit>();
   static SyncHostRunner get syncHostRunner => _getIt<SyncHostRunner>();
   static ISyncHost get syncHost => _getIt<ISyncHost>();
   static SyncPeersWatcherCubit get syncPeersWatcherCubit =>

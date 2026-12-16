@@ -61,7 +61,12 @@ void main() {
     final sync = FakeSyncRepository(
       paired: const [PairedDevice(deviceId: 'pc', name: 'Desk PC')],
     );
-    await pumpOrbitApp(tester, sync: sync);
+    await pumpOrbitApp(
+      tester,
+      sync: sync,
+      // No question on opening in the way.
+      settings: FakeSettingsRepository(syncOnOpen: SyncOnOpen.automatically),
+    );
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await openClearAll(tester);

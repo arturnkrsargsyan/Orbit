@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/sync/sync_device.dart';
 import 'package:orbit/application/sync/sync_performer/sync_performer_cubit.dart';
 import 'package:orbit/di/locator.dart';
+import 'package:orbit/presentation/sync/widgets/sync_ask_dialog.dart';
 import 'package:orbit/presentation/sync/widgets/sync_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Sync without asking (vault: D041). On a phone: when the app opens or
-/// comes back to the front. On a PC: listening while a phone is paired,
+/// Sync in the background (vault: D041). On a phone: when the app opens or
+/// comes back to the front, by itself or after asking, as chosen in
+/// Settings (vault: D042). On a PC: listening while a phone is paired,
 /// saying when a phone's sync brought something.
 ///
 /// Only news is shown: a sync that found nothing new, or a PC that's off,
@@ -34,6 +36,9 @@ class _SyncInBackgroundState extends State<SyncInBackground> {
   StreamSubscription<Object?>? _news;
   DateTime? _lastTry;
 
+  /// While the question is on screen, coming back doesn't ask again.
+  bool _asking = false;
+
   @override
   void initState() {
     super.initState();
@@ -53,12 +58,41 @@ class _SyncInBackgroundState extends State<SyncInBackground> {
     }
   }
 
-  void _sync() {
+  void _sync() => unawaited(_syncOrAsk());
+
+  Future<void> _syncOrAsk() async {
+    final performer = _performer;
     final now = Locator.clock.nowUtc();
     final last = _lastTry;
-    if (last != null && now.difference(last) < _minGap) return;
+    if (performer == null ||
+        _asking ||
+        (last != null && now.difference(last) < _minGap)) {
+      return;
+    }
     _lastTry = now;
-    unawaited(_performer?.syncNow());
+    final pc = (await Locator.syncRepository.watchPaired().first)
+        .toNullable()
+        ?.firstOrNull;
+    // Not paired: nothing to sync with, nothing to ask.
+    if (pc == null || !mounted) return;
+    final choice = (await Locator.settings.getSyncOnOpen()).getOrElse(
+      (_) => SyncOnOpen.ask,
+    );
+    if (choice == SyncOnOpen.ask) {
+      if (!mounted) return;
+      _asking = true;
+      final answer = await showSyncAskDialog(context, pcName: pc.name);
+      _asking = false;
+      switch (answer) {
+        case SyncAskAnswer.notNow:
+          return;
+        case SyncAskAnswer.sync:
+          break;
+        case SyncAskAnswer.always:
+          await Locator.settings.setSyncOnOpen(SyncOnOpen.automatically);
+      }
+    }
+    await performer.syncNow();
   }
 
   void _showIfNews(SyncResult result) {

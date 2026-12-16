@@ -37,6 +37,7 @@ import 'package:orbit/application/sync/sync_discovery.dart';
 import 'package:orbit/application/sync/sync_host_runner.dart';
 import 'package:orbit/application/sync/sync_peers_watcher/sync_peers_watcher_cubit.dart';
 import 'package:orbit/application/sync/sync_performer/sync_performer_cubit.dart';
+import 'package:orbit/application/sync/sync_preference_holder/sync_preference_holder_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
@@ -137,6 +138,9 @@ Future<void> pumpOrbitApp(
         getIt<SyncDevice>(),
         getIt<SyncDiscovery>(),
       ),
+    )
+    ..registerFactory<SyncPreferenceHolderCubit>(
+      () => SyncPreferenceHolderCubit(getIt<ISettingsRepository>()),
     )
     ..registerFactory<PairingHolderCubit>(
       () => PairingHolderCubit(
