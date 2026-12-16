@@ -71,29 +71,34 @@ class MapMinimap extends StatelessWidget {
       },
       child: Semantics(
         label: 'Minimap. Tap to go to that part of the map',
-        child: GestureDetector(
-          onTapUp: (details) => camera.flyTo(toWorld(details.localPosition)),
-          onPanUpdate: (details) =>
-              camera.centreOn(toWorld(details.localPosition)),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: context.colors.surface.withValues(alpha: _surfaceOpacity),
-              borderRadius: OrbitRadii.mdAll,
-              border: Border.all(color: context.colors.border),
-            ),
-            child: ClipRRect(
-              borderRadius: OrbitRadii.mdAll,
-              child: CustomPaint(
-                painter: _MinimapPainter(
-                  map: map,
-                  layout: layout,
-                  camera: camera,
-                  style: style,
-                  matching: matching,
-                  world: world,
-                  scale: scale,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTapUp: (details) => camera.flyTo(toWorld(details.localPosition)),
+            onPanUpdate: (details) =>
+                camera.centreOn(toWorld(details.localPosition)),
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: context.colors.surface.withValues(
+                  alpha: _surfaceOpacity,
+                ),
+                borderRadius: OrbitRadii.mdAll,
+                border: Border.all(color: context.colors.border),
+              ),
+              child: ClipRRect(
+                borderRadius: OrbitRadii.mdAll,
+                child: CustomPaint(
+                  painter: _MinimapPainter(
+                    map: map,
+                    layout: layout,
+                    camera: camera,
+                    style: style,
+                    matching: matching,
+                    world: world,
+                    scale: scale,
+                  ),
                 ),
               ),
             ),

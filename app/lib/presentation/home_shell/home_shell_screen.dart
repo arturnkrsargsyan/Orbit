@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/breakpoints.dart';
 import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
+import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/interactions/open_interaction_form.dart';
 
 /// The four main tabs: bottom navigation on phones, a side rail on wide
@@ -27,84 +29,104 @@ class HomeShellScreen extends StatelessWidget {
       routes: const [TodayRoute(), PeopleRoute(), InsightsRoute(), MapRoute()],
       transitionBuilder: (context, child, animation) =>
           FadeTransition(opacity: animation, child: child),
-      builder: (context, child) {
-        final tabsRouter = AutoTabsRouter.of(context);
-        final isWide =
-            MediaQuery.sizeOf(context).width >= OrbitBreakpoints.navigationRail;
+      builder: (context, child) => PageShortcuts(
+        shortcuts: _shortcuts(context, AutoTabsRouter.of(context)),
+        child: _shell(context, child),
+      ),
+    );
+  }
 
-        if (isWide) {
-          return Scaffold(
-            body: Row(
-              children: [
-                SafeArea(
-                  right: false,
-                  child: NavigationRail(
-                    selectedIndex: tabsRouter.activeIndex,
-                    onDestinationSelected: tabsRouter.setActiveIndex,
-                    groupAlignment: -0.9,
-                    // The one thing to do from anywhere (D039).
-                    leading: Padding(
-                      padding: const EdgeInsets.only(bottom: OrbitSpacing.lg),
-                      child: FloatingActionButton(
-                        heroTag: null,
-                        elevation: 0,
-                        tooltip: 'Log interaction',
-                        onPressed: () =>
-                            unawaited(openInteractionForm(context)),
-                        child: const Icon(Icons.forum_outlined),
-                      ),
-                    ),
-                    trailingAtBottom: true,
-                    trailing: Padding(
-                      padding: const EdgeInsets.only(bottom: OrbitSpacing.lg),
-                      child: IconButton(
-                        tooltip: 'Settings',
-                        icon: const Icon(Icons.settings_outlined),
-                        onPressed: () =>
-                            context.router.push(const SettingsRoute()),
-                      ),
-                    ),
-                    destinations: [
-                      for (final tab in _tabs)
-                        NavigationRailDestination(
-                          icon: Icon(tab.icon),
-                          selectedIcon: Icon(tab.selectedIcon),
-                          label: Text(tab.label),
-                        ),
-                    ],
+  /// Ctrl+1–4 switch tabs, Ctrl+N logs an interaction (D039).
+  static Map<SingleActivator, VoidCallback> _shortcuts(
+    BuildContext context,
+    TabsRouter tabsRouter,
+  ) => {
+    for (final (index, key) in const [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.digit4,
+    ].indexed)
+      SingleActivator(key, control: true): () =>
+          tabsRouter.setActiveIndex(index),
+    const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
+        unawaited(openInteractionForm(context)),
+  };
+
+  Widget _shell(BuildContext context, Widget child) {
+    final tabsRouter = AutoTabsRouter.of(context);
+    final isWide =
+        MediaQuery.sizeOf(context).width >= OrbitBreakpoints.navigationRail;
+
+    if (isWide) {
+      return Scaffold(
+        body: Row(
+          children: [
+            SafeArea(
+              right: false,
+              child: NavigationRail(
+                selectedIndex: tabsRouter.activeIndex,
+                onDestinationSelected: tabsRouter.setActiveIndex,
+                groupAlignment: -0.9,
+                // The one thing to do from anywhere (D039).
+                leading: Padding(
+                  padding: const EdgeInsets.only(bottom: OrbitSpacing.lg),
+                  child: FloatingActionButton(
+                    heroTag: null,
+                    elevation: 0,
+                    tooltip: 'Log interaction',
+                    onPressed: () => unawaited(openInteractionForm(context)),
+                    child: const Icon(Icons.forum_outlined),
                   ),
                 ),
-                const VerticalDivider(width: 1),
-                // Reading pages centre themselves in what's left.
-                Expanded(child: ReadableWidth(child: child)),
-              ],
-            ),
-          );
-        }
-
-        return Scaffold(
-          body: ReadableWidth(child: child),
-          bottomNavigationBar: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: Theme.of(context).dividerTheme.color!),
+                trailingAtBottom: true,
+                trailing: Padding(
+                  padding: const EdgeInsets.only(bottom: OrbitSpacing.lg),
+                  child: IconButton(
+                    tooltip: 'Settings',
+                    icon: const Icon(Icons.settings_outlined),
+                    onPressed: () => context.router.push(const SettingsRoute()),
+                  ),
+                ),
+                destinations: [
+                  for (final tab in _tabs)
+                    NavigationRailDestination(
+                      icon: Icon(tab.icon),
+                      selectedIcon: Icon(tab.selectedIcon),
+                      label: Text(tab.label),
+                    ),
+                ],
               ),
             ),
-            child: NavigationBar(
-              selectedIndex: tabsRouter.activeIndex,
-              onDestinationSelected: tabsRouter.setActiveIndex,
-              destinations: [
-                for (final tab in _tabs)
-                  NavigationDestination(
-                    icon: Icon(tab.icon),
-                    selectedIcon: Icon(tab.selectedIcon),
-                    label: tab.label,
-                  ),
-              ],
-            ),
+            const VerticalDivider(width: 1),
+            // Reading pages centre themselves in what's left.
+            Expanded(child: ReadableWidth(child: child)),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      body: ReadableWidth(child: child),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: Theme.of(context).dividerTheme.color!),
           ),
-        );
-      },
+        ),
+        child: NavigationBar(
+          selectedIndex: tabsRouter.activeIndex,
+          onDestinationSelected: tabsRouter.setActiveIndex,
+          destinations: [
+            for (final tab in _tabs)
+              NavigationDestination(
+                icon: Icon(tab.icon),
+                selectedIcon: Icon(tab.selectedIcon),
+                label: tab.label,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

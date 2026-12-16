@@ -178,58 +178,64 @@ class _ScaleSlotState extends State<_ScaleSlot> {
       selected: widget.isSelected,
       label: '${widget.name} $value of ${Score.max}',
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _setPressed(true),
-        onTapCancel: () => _setPressed(false),
-        onTapUp: (_) => _setPressed(false),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          widget.onTap();
-        },
-        child: SizedBox(
-          height: _ScaleSlot.height,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final diameter =
-                  (constraints.maxWidth - _ScaleSlot.gap - _ScaleSlot.ringWidth)
-                      .clamp(_ScaleSlot.minDiameter, _ScaleSlot.maxDiameter);
-              return Center(
-                child: AnimatedScale(
-                  scale: scale,
-                  duration: _duration,
-                  curve: Curves.easeOutBack,
-                  child: AnimatedOpacity(
-                    opacity: widget.isDimmed ? _dimmedOpacity : 1,
+      child: MouseRegion(
+        // A pointer over each number, as over any button (D039).
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _setPressed(true),
+          onTapCancel: () => _setPressed(false),
+          onTapUp: (_) => _setPressed(false),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            widget.onTap();
+          },
+          child: SizedBox(
+            height: _ScaleSlot.height,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final diameter =
+                    (constraints.maxWidth -
+                            _ScaleSlot.gap -
+                            _ScaleSlot.ringWidth)
+                        .clamp(_ScaleSlot.minDiameter, _ScaleSlot.maxDiameter);
+                return Center(
+                  child: AnimatedScale(
+                    scale: scale,
                     duration: _duration,
-                    child: AnimatedContainer(
+                    curve: Curves.easeOutBack,
+                    child: AnimatedOpacity(
+                      opacity: widget.isDimmed ? _dimmedOpacity : 1,
                       duration: _duration,
-                      width: diameter,
-                      height: diameter,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: fill,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: widget.isSelected
-                              ? colors.textPrimary
-                              : Colors.transparent,
-                          width: _ScaleSlot.ringWidth,
-                          strokeAlign: BorderSide.strokeAlignOutside,
+                      child: AnimatedContainer(
+                        duration: _duration,
+                        width: diameter,
+                        height: diameter,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: fill,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.isSelected
+                                ? colors.textPrimary
+                                : Colors.transparent,
+                            width: _ScaleSlot.ringWidth,
+                            strokeAlign: BorderSide.strokeAlignOutside,
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        '$value',
-                        style: context.text.labelLarge?.copyWith(
-                          color: ColorContrast.textOn(fill),
-                          fontWeight: FontWeight.w600,
+                        child: Text(
+                          '$value',
+                          style: context.text.labelLarge?.copyWith(
+                            color: ColorContrast.textOn(fill),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

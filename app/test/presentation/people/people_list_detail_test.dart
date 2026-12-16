@@ -33,14 +33,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('wide: a click opens the person beside the list', (
-    tester,
-  ) async {
-    await pumpOrbitApp(
-      tester,
-      people: people(),
-      size: const Size(1280, 800),
-    );
+  testWidgets('wide: a click opens the person beside the list', (tester) async {
+    await pumpOrbitApp(tester, people: people(), size: const Size(1280, 800));
     await openPeople(tester);
     expect(find.text('Pick someone'), findsOneWidget);
 
@@ -65,11 +59,7 @@ void main() {
   });
 
   testWidgets('wide: the filter opens as a dialog', (tester) async {
-    await pumpOrbitApp(
-      tester,
-      people: people(),
-      size: const Size(1280, 800),
-    );
+    await pumpOrbitApp(tester, people: people(), size: const Size(1280, 800));
     await openPeople(tester);
     await tester.tap(find.byTooltip('Filter'));
     await tester.pumpAndSettle();

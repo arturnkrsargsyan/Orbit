@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,7 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/frosted_background.dart';
 import 'package:orbit/presentation/core/ui/widgets/orbit_page_header.dart';
+import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/people/widgets/active_filter_chips.dart';
 import 'package:orbit/presentation/people/widgets/people_collapsed_bar.dart';
 import 'package:orbit/presentation/people/widgets/people_list_message.dart';
@@ -107,131 +110,138 @@ class _PeopleListState extends State<PeopleList> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // No app bar here to set the status bar icons, so say it directly.
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-      child: Stack(
-        children: [
-          NotificationListener<ScrollNotification>(
-            onNotification: _onScroll,
-            child: CustomScrollView(
-              controller: _scroll,
-              slivers: [
-                SliverToBoxAdapter(child: SizedBox(height: topInset)),
-                SliverToBoxAdapter(
-                  child: Column(
-                    key: _headerKey,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Laid out like the other tabs' headers, so switching
-                      // tabs doesn't move the title.
-                      Container(
-                        height: OrbitPageHeader.compactHeight,
-                        alignment: Alignment.centerLeft,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: OrbitSpacing.screen,
+      child: PageShortcuts(
+        // Ctrl+F jumps to the search field (D039).
+        shortcuts: {
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
+              unawaited(_goToSearch()),
+        },
+        child: Stack(
+          children: [
+            NotificationListener<ScrollNotification>(
+              onNotification: _onScroll,
+              child: CustomScrollView(
+                controller: _scroll,
+                slivers: [
+                  SliverToBoxAdapter(child: SizedBox(height: topInset)),
+                  SliverToBoxAdapter(
+                    child: Column(
+                      key: _headerKey,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Laid out like the other tabs' headers, so switching
+                        // tabs doesn't move the title.
+                        Container(
+                          height: OrbitPageHeader.compactHeight,
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: OrbitSpacing.screen,
+                          ),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              'People',
+                              style: context.text.headlineMedium,
+                            ),
+                          ),
                         ),
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            'People',
-                            style: context.text.headlineMedium,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            OrbitSpacing.screen,
+                            0,
+                            OrbitSpacing.sm,
+                            OrbitSpacing.sm,
+                          ),
+                          child: PeopleToolbar(
+                            query: state.query,
+                            sort: state.sort,
+                            activeFilters: filter.activeCount,
+                            focusNode: _searchFocus,
+                            onQueryChanged: cubit.setQuery,
+                            onSortChanged: cubit.setSort,
+                            onOpenFilters: widget.onOpenFilters,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (!filter.isEmpty)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        OrbitSpacing.screen,
+                        0,
+                        OrbitSpacing.screen,
+                        OrbitSpacing.sm,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: ActiveFilterChips(
+                            filter: filter,
+                            onChanged: cubit.setFilter,
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          OrbitSpacing.screen,
-                          0,
-                          OrbitSpacing.sm,
-                          OrbitSpacing.sm,
-                        ),
-                        child: PeopleToolbar(
-                          query: state.query,
-                          sort: state.sort,
-                          activeFilters: filter.activeCount,
-                          focusNode: _searchFocus,
-                          onQueryChanged: cubit.setQuery,
-                          onSortChanged: cubit.setSort,
-                          onOpenFilters: widget.onOpenFilters,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (!filter.isEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      OrbitSpacing.screen,
-                      0,
-                      OrbitSpacing.screen,
-                      OrbitSpacing.sm,
                     ),
-                    sliver: SliverToBoxAdapter(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: ActiveFilterChips(
-                          filter: filter,
-                          onChanged: cubit.setFilter,
-                        ),
+                  if (people.isEmpty)
+                    SliverToBoxAdapter(child: _noMatch(cubit))
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        OrbitSpacing.sm,
+                        0,
+                        OrbitSpacing.sm,
+                        OrbitSpacing.fabClearance,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: people.length,
+                        itemBuilder: (context, index) {
+                          final person = people[index];
+                          return PersonRow(
+                            key: ValueKey(person.id),
+                            person: person,
+                            lastContact: state.lastContacts[person.id],
+                            lately: state.latelyFor(person.id),
+                            today: state.today,
+                            onTap: () => widget.onOpenPerson(person),
+                            isSelected: person.id == widget.selectedId,
+                          );
+                        },
                       ),
                     ),
-                  ),
-                if (people.isEmpty)
-                  SliverToBoxAdapter(child: _noMatch(cubit))
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      OrbitSpacing.sm,
-                      0,
-                      OrbitSpacing.sm,
-                      OrbitSpacing.fabClearance,
-                    ),
-                    sliver: SliverList.builder(
-                      itemCount: people.length,
-                      itemBuilder: (context, index) {
-                        final person = people[index];
-                        return PersonRow(
-                          key: ValueKey(person.id),
-                          person: person,
-                          lastContact: state.lastContacts[person.id],
-                          lately: state.latelyFor(person.id),
-                          today: state.today,
-                          onTap: () => widget.onOpenPerson(person),
-                          isSelected: person.id == widget.selectedId,
-                        );
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          // Rows passing under the status bar are frosted, not cut hard.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: topInset,
-            child: const FrostedBackground(),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: ValueListenableBuilder(
-              valueListenable: _collapsed,
-              builder: (_, collapsed, _) => AnimatedSwitcher(
-                duration: _fade,
-                child: collapsed
-                    ? PeopleCollapsedBar(
-                        sort: state.sort,
-                        activeFilters: filter.activeCount,
-                        onSearch: _goToSearch,
-                        onSortChanged: cubit.setSort,
-                        onOpenFilters: widget.onOpenFilters,
-                      )
-                    : const SizedBox.shrink(),
+                ],
               ),
             ),
-          ),
-        ],
+            // Rows passing under the status bar are frosted, not cut hard.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: topInset,
+              child: const FrostedBackground(),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ValueListenableBuilder(
+                valueListenable: _collapsed,
+                builder: (_, collapsed, _) => AnimatedSwitcher(
+                  duration: _fade,
+                  child: collapsed
+                      ? PeopleCollapsedBar(
+                          sort: state.sort,
+                          activeFilters: filter.activeCount,
+                          onSearch: _goToSearch,
+                          onSortChanged: cubit.setSort,
+                          onOpenFilters: widget.onOpenFilters,
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

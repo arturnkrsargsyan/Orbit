@@ -1,16 +1,20 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
 import 'package:orbit/presentation/map/widgets/map_filter_sheet.dart';
 import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
+import 'package:orbit/presentation/map/widgets/map_hover_name.dart';
 import 'package:orbit/presentation/map/widgets/map_labels.dart';
 import 'package:orbit/presentation/map/widgets/map_link_card.dart';
 import 'package:orbit/presentation/map/widgets/map_minimap.dart';
@@ -301,6 +305,42 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     _matching = filter.matchingIn(widget.map);
   });
 
+  /// The person under the mouse, named beside the pointer (D039).
+  String? _hoverId;
+  Offset _hoverAt = Offset.zero;
+
+  /// Clear of the pointer, so the name doesn't sit under it.
+  static const Offset _hoverLabelOffset = Offset(14, -30);
+
+  void _setHover(String? id, [Offset at = Offset.zero]) {
+    if (id == _hoverId && (id == null || at == _hoverAt)) return;
+    setState(() {
+      _hoverId = id;
+      _hoverAt = at;
+    });
+  }
+
+  void _onHover(PointerHoverEvent event) {
+    final hit = MapHitTest.at(
+      event.localPosition,
+      map: widget.map,
+      spotOf: (id) => _spotIn(widget.layout, id),
+      camera: _camera,
+    );
+    _setHover(hit is MapHitPerson ? hit.personId : null, event.localPosition);
+  }
+
+  Widget? _hoverLabel() {
+    final person = _people[_hoverId]?.person;
+    if (person == null) return null;
+    final at = _hoverAt + _hoverLabelOffset;
+    return Positioned(
+      left: at.dx,
+      top: at.dy,
+      child: IgnorePointer(child: MapHoverName(name: person.name)),
+    );
+  }
+
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     _camera
@@ -349,133 +389,157 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final count = widget.map.people.length;
     final background = context.colors.background;
-    return ClipRect(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          _camera.viewSize = constraints.biggest;
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: Listener(
-                  onPointerSignal: _onPointerSignal,
-                  child: GestureDetector(
-                    onTapUp: _onTapUp,
-                    onScaleStart: _onScaleStart,
-                    onScaleUpdate: _onScaleUpdate,
-                    onScaleEnd: _onScaleEnd,
-                    child: Semantics(
-                      label:
-                          'Map of $count ${count == 1 ? 'person' : 'people'} '
-                          'around you',
-                      child: CustomPaint(
-                        size: Size.infinite,
-                        painter: MapPainter(
-                          map: widget.map,
-                          layout: widget.layout,
-                          spotOf: (id) => _spotIn(widget.layout, id),
-                          camera: _camera,
-                          style: _style!,
-                          texts: _texts!,
-                          areas: _areas,
-                          stars: _stars,
-                          selection: _selection,
-                          matching: _matching,
-                          repaint: _repaint,
+    return PageShortcuts(
+      // Ctrl+F finds someone; Esc closes the card (D039).
+      shortcuts: {
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
+            unawaited(_search()),
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (_selection != MapSelection.none) {
+            setState(() => _selection = MapSelection.none);
+          }
+        },
+      },
+      child: ClipRect(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            _camera.viewSize = constraints.biggest;
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: Listener(
+                    onPointerSignal: _onPointerSignal,
+                    onPointerHover: _onHover,
+                    child: MouseRegion(
+                      cursor: _hoverId == null
+                          ? MouseCursor.defer
+                          : SystemMouseCursors.click,
+                      onExit: (_) => _setHover(null),
+                      child: GestureDetector(
+                        onTapUp: _onTapUp,
+                        onScaleStart: _onScaleStart,
+                        onScaleUpdate: _onScaleUpdate,
+                        onScaleEnd: _onScaleEnd,
+                        child: Semantics(
+                          label:
+                              'Map of $count ${count == 1 ? 'person' : 'people'} '
+                              'around you',
+                          child: CustomPaint(
+                            size: Size.infinite,
+                            painter: MapPainter(
+                              map: widget.map,
+                              layout: widget.layout,
+                              spotOf: (id) => _spotIn(widget.layout, id),
+                              camera: _camera,
+                              style: _style!,
+                              texts: _texts!,
+                              areas: _areas,
+                              stars: _stars,
+                              selection: _selection,
+                              matching: _matching,
+                              repaint: _repaint,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                // Only words: drags over it still move the map.
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          background.withValues(alpha: _headerScrim),
-                          background.withValues(alpha: 0),
-                        ],
+                ?_hoverLabel(),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  // Only words: drags over it still move the map.
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            background.withValues(alpha: _headerScrim),
+                            background.withValues(alpha: 0),
+                          ],
+                        ),
                       ),
+                      child: widget.header,
                     ),
-                    child: widget.header,
                   ),
                 ),
-              ),
-              Positioned(
-                left: OrbitSpacing.lg,
-                // Clear of the minimap on the right.
-                right: OrbitSpacing.lg * 2 + MapMinimap.size,
-                top: _headerBottom + OrbitSpacing.sm,
-                child: Wrap(
-                  spacing: OrbitSpacing.sm,
-                  runSpacing: OrbitSpacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    IconButton.filledTonal(
-                      tooltip: 'Find someone',
-                      icon: const Icon(Icons.search),
-                      onPressed: _search,
-                    ),
-                    IconButton.filledTonal(
-                      tooltip: 'Filter',
-                      onPressed: _openFilters,
-                      icon: Badge(
-                        isLabelVisible: !_filter.isEmpty,
-                        label: Text('${_filter.activeCount}'),
-                        child: const Icon(Icons.tune),
+                Positioned(
+                  left: OrbitSpacing.lg,
+                  // Clear of the minimap on the right.
+                  right: OrbitSpacing.lg * 2 + MapMinimap.size,
+                  top: _headerBottom + OrbitSpacing.sm,
+                  child: Wrap(
+                    spacing: OrbitSpacing.sm,
+                    runSpacing: OrbitSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton.filledTonal(
+                        tooltip: 'Find someone',
+                        icon: const Icon(Icons.search),
+                        onPressed: _search,
                       ),
-                    ),
-                    if (_matching case final matching?)
-                      InputChip(
-                        label: Text(MapLabels.filtered(matching.length, count)),
+                      IconButton.filledTonal(
+                        tooltip: 'Filter',
                         onPressed: _openFilters,
-                        onDeleted: () => _setFilter(const MapFilter()),
-                        deleteButtonTooltipMessage: 'Clear filter',
+                        icon: Badge(
+                          isLabelVisible: !_filter.isEmpty,
+                          label: Text('${_filter.activeCount}'),
+                          child: const Icon(Icons.tune),
+                        ),
                       ),
-                  ],
-                ),
-              ),
-              Positioned(
-                right: OrbitSpacing.lg,
-                top: _minimapTop,
-                child: MapMinimap(
-                  map: widget.map,
-                  layout: widget.layout,
-                  camera: _camera,
-                  style: _style!,
-                  matching: _matching,
-                ),
-              ),
-              Positioned(
-                left: OrbitSpacing.lg,
-                right: OrbitSpacing.lg,
-                bottom: OrbitSpacing.lg,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    IconButton.filledTonal(
-                      tooltip: 'Back to me',
-                      icon: const Icon(Icons.my_location),
-                      onPressed: () =>
-                          _camera.flyTo(Offset.zero, zoom: MapCamera.homeZoom),
-                    ),
-                    if (_card() case final card?) ...[
-                      const SizedBox(height: OrbitSpacing.sm),
-                      card,
+                      if (_matching case final matching?)
+                        InputChip(
+                          label: Text(
+                            MapLabels.filtered(matching.length, count),
+                          ),
+                          onPressed: _openFilters,
+                          onDeleted: () => _setFilter(const MapFilter()),
+                          deleteButtonTooltipMessage: 'Clear filter',
+                        ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                Positioned(
+                  right: OrbitSpacing.lg,
+                  top: _minimapTop,
+                  child: MapMinimap(
+                    map: widget.map,
+                    layout: widget.layout,
+                    camera: _camera,
+                    style: _style!,
+                    matching: _matching,
+                  ),
+                ),
+                Positioned(
+                  left: OrbitSpacing.lg,
+                  right: OrbitSpacing.lg,
+                  bottom: OrbitSpacing.lg,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      IconButton.filledTonal(
+                        tooltip: 'Back to me',
+                        icon: const Icon(Icons.my_location),
+                        onPressed: () => _camera.flyTo(
+                          Offset.zero,
+                          zoom: MapCamera.homeZoom,
+                        ),
+                      ),
+                      if (_card() case final card?) ...[
+                        const SizedBox(height: OrbitSpacing.sm),
+                        card,
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

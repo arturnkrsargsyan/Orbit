@@ -1,9 +1,11 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
+import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/interactions/interaction_form_result.dart';
 import 'package:orbit/presentation/moods/mood_sheet.dart';
 import 'package:orbit/presentation/today/widgets/day_page.dart';
@@ -184,63 +186,72 @@ class _TodayViewState extends State<_TodayView> {
           _scrollToHighlight();
         }
       },
-      builder: (context, state) => Scaffold(
-        appBar: TodayHeader(
-          day: state.day,
-          today: state.today,
-          onPickDay: () => _pickDay(state),
-          onPreviousDay: () => _go(-1),
-          onNextDay: () => _go(1),
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          // No flight between pages: the tabs stay alive side by side, and
-          // several buttons sharing the default hero tag would clash.
-          heroTag: null,
-          onPressed: () => _logInteraction(state.day),
-          icon: const Icon(Icons.forum_outlined),
-          label: const Text('Log interaction'),
-        ),
-        body: GestureDetector(
-          // A sideways swipe moves between days.
-          onHorizontalDragEnd: (details) {
-            final velocity = details.primaryVelocity ?? 0;
-            if (velocity > _swipeVelocity) {
-              _go(-1);
-            } else if (velocity < -_swipeVelocity && !state.isToday) {
-              _go(1);
-            }
+      builder: (context, state) => PageShortcuts(
+        // ← / → step through days, like the arrows in the header (D039).
+        shortcuts: {
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-1),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () {
+            if (!state.isToday) _go(1);
           },
-          child: AnimatedSwitcher(
-            duration: _dayChangeDuration,
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            // Going back in time, the new day comes in from the left and the
-            // old one leaves to the right; forward is the mirror image.
-            transitionBuilder: (child, animation) {
-              final isIncoming = child.key == ValueKey(state.day);
-              final share = isIncoming ? _slideShare : -_slideShare;
-              final from = Offset(share * _direction, 0);
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween(
-                    begin: from,
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              );
+        },
+        child: Scaffold(
+          appBar: TodayHeader(
+            day: state.day,
+            today: state.today,
+            onPickDay: () => _pickDay(state),
+            onPreviousDay: () => _go(-1),
+            onNextDay: () => _go(1),
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            // No flight between pages: the tabs stay alive side by side, and
+            // several buttons sharing the default hero tag would clash.
+            heroTag: null,
+            onPressed: () => _logInteraction(state.day),
+            icon: const Icon(Icons.forum_outlined),
+            label: const Text('Log interaction'),
+          ),
+          body: GestureDetector(
+            // A sideways swipe moves between days.
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              if (velocity > _swipeVelocity) {
+                _go(-1);
+              } else if (velocity < -_swipeVelocity && !state.isToday) {
+                _go(1);
+              }
             },
-            child: DayPage(
-              key: ValueKey(state.day),
-              state: state,
-              rowKeys: _rowKeys,
-              highlightedId: _highlightId,
-              onPicked: (score) => _openNew(score, state.day),
-              onTapMood: _openEdit,
-              onTapInteraction: _openInteraction,
-              onBackToToday: () => _showDay(state.today),
-              onRetry: _cubit.retry,
+            child: AnimatedSwitcher(
+              duration: _dayChangeDuration,
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              // Going back in time, the new day comes in from the left and the
+              // old one leaves to the right; forward is the mirror image.
+              transitionBuilder: (child, animation) {
+                final isIncoming = child.key == ValueKey(state.day);
+                final share = isIncoming ? _slideShare : -_slideShare;
+                final from = Offset(share * _direction, 0);
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: from,
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: DayPage(
+                key: ValueKey(state.day),
+                state: state,
+                rowKeys: _rowKeys,
+                highlightedId: _highlightId,
+                onPicked: (score) => _openNew(score, state.day),
+                onTapMood: _openEdit,
+                onTapInteraction: _openInteraction,
+                onBackToToday: () => _showDay(state.today),
+                onRetry: _cubit.retry,
+              ),
             ),
           ),
         ),
