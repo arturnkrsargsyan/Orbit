@@ -1,6 +1,7 @@
 /// Test helpers for code that depends on `orbit_core`.
 library;
 
+export 'src/testing/fake_backup_repository.dart';
 export 'src/testing/fake_clock.dart';
 export 'src/testing/fake_data_reset_repository.dart';
 export 'src/testing/fake_interaction_repository.dart';
