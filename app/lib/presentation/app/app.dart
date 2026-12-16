@@ -7,6 +7,7 @@ import 'package:orbit/presentation/app/app_global_providers.dart';
 import 'package:orbit/presentation/core/extensions/theme_preference_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/unfocus_on_tap_outside.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -47,9 +48,11 @@ class _OrbitAppState extends State<OrbitApp> {
               darkTheme: OrbitTheme.dark(),
               themeMode: theme.themeMode,
               routerConfig: _routerConfig,
-              // Above every route, sheets and dialogs included.
-              builder: (context, child) =>
-                  UnfocusOnTapOutside(child: child ?? const SizedBox.shrink()),
+              // Above every route, sheets and dialogs included. Pages above
+              // the tabs read at the width of the window.
+              builder: (context, child) => UnfocusOnTapOutside(
+                child: ReadableWidth(child: child ?? const SizedBox.shrink()),
+              ),
             ),
           ),
     );

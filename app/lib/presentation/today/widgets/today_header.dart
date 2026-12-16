@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
+import 'package:orbit/presentation/core/ui/layout/breakpoints.dart';
 import 'package:orbit/presentation/core/ui/widgets/orbit_page_header.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -56,11 +57,13 @@ class TodayHeader extends StatelessWidget implements PreferredSizeWidget {
           icon: const Icon(Icons.chevron_right),
           onPressed: day == today ? null : onNextDay,
         ),
-        IconButton(
-          tooltip: 'Settings',
-          icon: const Icon(Icons.settings_outlined),
-          onPressed: () => context.router.push(const SettingsRoute()),
-        ),
+        // On wide screens Settings sits at the bottom of the rail (D039).
+        if (MediaQuery.sizeOf(context).width < OrbitBreakpoints.navigationRail)
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.router.push(const SettingsRoute()),
+          ),
       ],
     );
   }

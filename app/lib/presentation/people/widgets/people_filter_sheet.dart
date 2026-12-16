@@ -4,6 +4,7 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/filter_choices.dart';
 import 'package:orbit/presentation/core/ui/widgets/filter_section.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/people/widgets/people_filter_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -15,25 +16,18 @@ Future<PeopleFilter?> showPeopleFilterSheet(
   required PeopleFilter filter,
   required Map<TagKind, List<Tag>> tags,
   required int Function(PeopleFilter) countFor,
-}) => showModalBottomSheet<PeopleFilter>(
+}) => OrbitSheet.showDraggable<PeopleFilter>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
   // The list drives the sheet: pulling down from its top slides the whole
   // sheet down and, past the smallest size, closes it. A plain list inside
   // the sheet would just scroll, leaving almost nothing to drag.
-  builder: (_) => DraggableScrollableSheet(
-    expand: false,
-    initialChildSize: _PeopleFilterSheet.maxSize,
-    maxChildSize: _PeopleFilterSheet.maxSize,
-    minChildSize: _PeopleFilterSheet.closeBelow,
-    builder: (_, scrollController) => _PeopleFilterSheet(
-      initial: filter,
-      tags: tags,
-      countFor: countFor,
-      scrollController: scrollController,
-    ),
+  maxSize: _PeopleFilterSheet.maxSize,
+  closeBelow: _PeopleFilterSheet.closeBelow,
+  builder: (_, scrollController) => _PeopleFilterSheet(
+    initial: filter,
+    tags: tags,
+    countFor: countFor,
+    scrollController: scrollController,
   ),
 );
 
@@ -42,7 +36,7 @@ class _PeopleFilterSheet extends StatefulWidget {
     required this.initial,
     required this.tags,
     required this.countFor,
-    required this.scrollController,
+    this.scrollController,
   });
 
   /// Share of the screen the sheet opens at: the filters need the room, and
@@ -56,7 +50,9 @@ class _PeopleFilterSheet extends StatefulWidget {
   final PeopleFilter initial;
   final Map<TagKind, List<Tag>> tags;
   final int Function(PeopleFilter) countFor;
-  final ScrollController scrollController;
+
+  /// Drags the sheet on phones; null in a dialog.
+  final ScrollController? scrollController;
 
   @override
   State<_PeopleFilterSheet> createState() => _PeopleFilterSheetState();

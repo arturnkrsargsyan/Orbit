@@ -7,6 +7,7 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/discard_changes_dialog.dart';
 import 'package:orbit/presentation/core/ui/widgets/form_section_title.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
@@ -148,7 +149,7 @@ class _PersonFormViewState extends State<_PersonFormView> {
               OrbitSpacing.sm,
               OrbitSpacing.screen,
               OrbitSpacing.xxxl,
-            ),
+            ).readable(context),
             children: [
               if (error != null)
                 Padding(

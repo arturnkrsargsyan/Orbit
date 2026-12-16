@@ -6,6 +6,7 @@ import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dar
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit/presentation/interactions/open_interaction_form.dart';
 import 'package:orbit/presentation/people/widgets/interaction_tile.dart';
@@ -58,7 +59,7 @@ class PersonTimelineScreen extends StatelessWidget implements AutoRouteWrapper {
           OrbitSpacing.sm,
           OrbitSpacing.screen,
           OrbitSpacing.xxxl,
-        ),
+        ).readable(context),
         children: [
           for (final MapEntry(key: (year, month), value: list)
               in months.entries) ...[

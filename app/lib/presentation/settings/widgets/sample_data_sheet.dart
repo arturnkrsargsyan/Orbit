@@ -2,16 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/developer/sample_options.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/core/ui/widgets/sliding_segments.dart';
 
 /// Developer tool (vault: D018): what sample data to make. Completes with the
 /// options, or null when closed without generating.
 Future<SampleOptions?> showSampleDataSheet(BuildContext context) =>
-    showModalBottomSheet<SampleOptions>(
+    OrbitSheet.show<SampleOptions>(
       context: context,
-      showDragHandle: true,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (_) => const _SampleDataSheet(),
     );
 

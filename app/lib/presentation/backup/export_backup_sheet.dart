@@ -9,15 +9,13 @@ import 'package:orbit/presentation/backup/widgets/backup_note.dart';
 import 'package:orbit/presentation/backup/widgets/backup_password_field.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 
 /// Export everything to one `.orbit` file, protected with a password by
 /// default (vault: D007, D038).
 Future<void> showExportBackupSheet(BuildContext context) =>
-    showModalBottomSheet<void>(
+    OrbitSheet.show<void>(
       context: context,
-      showDragHandle: true,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (_) => BlocProvider(
         create: (_) => Locator.backupExportPerformerCubit,
         child: const _ExportBackupSheet(),

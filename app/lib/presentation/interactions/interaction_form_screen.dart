@@ -8,6 +8,7 @@ import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/utils/soft_counter.dart';
 import 'package:orbit/presentation/core/ui/widgets/discard_changes_dialog.dart';
 import 'package:orbit/presentation/core/ui/widgets/form_section_title.dart';
@@ -226,7 +227,7 @@ class _InteractionFormViewState extends State<_InteractionFormView> {
               OrbitSpacing.sm,
               OrbitSpacing.screen,
               OrbitSpacing.xxxl,
-            ),
+            ).readable(context),
             children: [
               if (error != null)
                 Padding(

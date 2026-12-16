@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/plans/widgets/coming_up_section.dart';
 import 'package:orbit/presentation/today/widgets/backup_reminder_card.dart';
 import 'package:orbit/presentation/today/widgets/day_message.dart';
@@ -107,7 +108,7 @@ class DayPage extends StatelessWidget {
         OrbitSpacing.xs,
         OrbitSpacing.screen,
         OrbitSpacing.fabClearance,
-      ),
+      ).readable(context),
       children: [
         if (!state.isToday)
           Align(

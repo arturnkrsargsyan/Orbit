@@ -5,6 +5,7 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/interactions/open_interaction_form.dart';
 import 'package:orbit/presentation/plans/widgets/delete_plan_dialog.dart';
 import 'package:orbit/presentation/plans/widgets/log_plan_dialog.dart';
@@ -35,13 +36,8 @@ Future<void> openPlanActions(
 }) async {
   final isDone = plan.status == PlanStatus.done;
   final hasLink = plan.interactionId != null;
-  final action = await showModalBottomSheet<_PlanAction>(
+  final action = await OrbitSheet.show<_PlanAction>(
     context: context,
-    // As tall as its actions need: a plain sheet stops at 9/16 of the
-    // screen, too short for all of them on a small phone.
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
     builder: (context) {
       Widget item(_PlanAction action, IconData icon, String label) => ListTile(
         leading: Icon(icon),

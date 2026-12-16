@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
@@ -150,11 +151,8 @@ class _Names extends StatelessWidget {
     );
   }
 
-  Future<void> _showAll(BuildContext context) => showModalBottomSheet<void>(
+  Future<void> _showAll(BuildContext context) => OrbitSheet.show<void>(
     context: context,
-    showDragHandle: true,
-    useSafeArea: true,
-    isScrollControlled: true,
     builder: (sheet) => ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(

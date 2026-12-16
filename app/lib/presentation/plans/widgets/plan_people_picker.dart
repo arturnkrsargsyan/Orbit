@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
 import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/core/ui/widgets/person_avatar.dart';
 import 'package:orbit/presentation/people/widgets/people_search_panel.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -17,11 +18,8 @@ class PlanPeoplePicker extends StatelessWidget {
 
   Future<void> _search(BuildContext context) {
     final form = context.read<PlanFormHolderCubit>();
-    return showModalBottomSheet<void>(
+    return OrbitSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (sheetContext) => MultiBlocProvider(
         providers: [
           BlocProvider.value(value: context.read<PeoplePickerWatcherCubit>()),

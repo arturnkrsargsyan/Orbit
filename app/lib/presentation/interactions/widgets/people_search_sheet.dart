@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/interactions/interaction_form_holder/interaction_form_holder_cubit.dart';
 import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/people/widgets/people_search_panel.dart';
 
 /// Everyone, searchable, with several picks at once, for an interaction.
@@ -11,11 +12,8 @@ import 'package:orbit/presentation/people/widgets/people_search_panel.dart';
 ///
 /// Uses the form's own cubits, so picks show on the form straight away.
 Future<void> showPeopleSearchSheet(BuildContext context) =>
-    showModalBottomSheet<void>(
+    OrbitSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (_) => MultiBlocProvider(
         providers: [
           BlocProvider.value(value: context.read<PeoplePickerWatcherCubit>()),

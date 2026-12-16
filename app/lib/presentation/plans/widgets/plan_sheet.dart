@@ -7,6 +7,7 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/utils/soft_counter.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/plans/widgets/plan_people_picker.dart';
 import 'package:orbit/presentation/plans/widgets/plan_when_picker.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -21,11 +22,8 @@ Future<void> showPlanSheet(
   Plan? plan,
   String? personId,
   PlanWhen when = PlanWhen.someday,
-}) => showModalBottomSheet<void>(
+}) => OrbitSheet.show<void>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
   builder: (_) => MultiBlocProvider(
     providers: [
       BlocProvider(

@@ -10,16 +10,14 @@ import 'package:orbit/presentation/backup/widgets/import_password_step.dart';
 import 'package:orbit/presentation/backup/widgets/import_preview_step.dart';
 import 'package:orbit/presentation/backup/widgets/import_result_step.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Brings a backup in: picks the file first, then password if protected →
 /// preview → merge → summary, all in this one sheet (vault: D038).
 Future<void> showImportBackupSheet(BuildContext context) =>
-    showModalBottomSheet<void>(
+    OrbitSheet.show<void>(
       context: context,
-      showDragHandle: true,
-      useSafeArea: true,
-      isScrollControlled: true,
       builder: (_) => BlocProvider(
         create: (_) => Locator.backupImportPerformerCubit..pick(),
         child: const _ImportBackupSheet(),

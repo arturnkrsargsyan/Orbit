@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
+import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/breakpoints.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
+import 'package:orbit/presentation/interactions/open_interaction_form.dart';
 
 /// The four main tabs: bottom navigation on phones, a side rail on wide
 /// screens (vault: D011 Navigation).
@@ -37,6 +42,28 @@ class HomeShellScreen extends StatelessWidget {
                     selectedIndex: tabsRouter.activeIndex,
                     onDestinationSelected: tabsRouter.setActiveIndex,
                     groupAlignment: -0.9,
+                    // The one thing to do from anywhere (D039).
+                    leading: Padding(
+                      padding: const EdgeInsets.only(bottom: OrbitSpacing.lg),
+                      child: FloatingActionButton(
+                        heroTag: null,
+                        elevation: 0,
+                        tooltip: 'Log interaction',
+                        onPressed: () =>
+                            unawaited(openInteractionForm(context)),
+                        child: const Icon(Icons.forum_outlined),
+                      ),
+                    ),
+                    trailingAtBottom: true,
+                    trailing: Padding(
+                      padding: const EdgeInsets.only(bottom: OrbitSpacing.lg),
+                      child: IconButton(
+                        tooltip: 'Settings',
+                        icon: const Icon(Icons.settings_outlined),
+                        onPressed: () =>
+                            context.router.push(const SettingsRoute()),
+                      ),
+                    ),
                     destinations: [
                       for (final tab in _tabs)
                         NavigationRailDestination(
@@ -48,14 +75,15 @@ class HomeShellScreen extends StatelessWidget {
                   ),
                 ),
                 const VerticalDivider(width: 1),
-                Expanded(child: child),
+                // Reading pages centre themselves in what's left.
+                Expanded(child: ReadableWidth(child: child)),
               ],
             ),
           );
         }
 
         return Scaffold(
-          body: child,
+          body: ReadableWidth(child: child),
           bottomNavigationBar: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(

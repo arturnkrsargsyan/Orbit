@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/core/ui/widgets/person_avatar.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -9,11 +10,8 @@ import 'package:orbit_core/orbit_core.dart';
 Future<String?> showMapSearchSheet(
   BuildContext context,
   List<MapPerson> people,
-) => showModalBottomSheet<String>(
+) => OrbitSheet.show<String>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
   builder: (_) => MapSearchSheet(people: people),
 );
 

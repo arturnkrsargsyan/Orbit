@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
 import 'package:orbit/presentation/people/widgets/connections_section.dart';
 import 'package:orbit/presentation/people/widgets/how_its_going.dart';
@@ -111,7 +112,7 @@ class PersonDetails extends StatelessWidget {
         OrbitSpacing.sm,
         OrbitSpacing.screen,
         OrbitSpacing.fabClearance,
-      ),
+      ).readable(context),
       children: [
         if (person.isArchived) ...[
           _ArchivedBanner(onRestore: onRestore),

@@ -1,16 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 
 /// What an insight means, in a sheet: opened from its ⓘ (Stage 09 9e).
 Future<void> showInsightInfo(
   BuildContext context, {
   required String title,
   required String body,
-}) => showModalBottomSheet<void>(
+}) => OrbitSheet.show<void>(
   context: context,
-  showDragHandle: true,
-  useSafeArea: true,
   builder: (context) => Padding(
     padding: const EdgeInsets.fromLTRB(
       OrbitSpacing.screen,

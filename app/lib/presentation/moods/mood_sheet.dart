@@ -10,6 +10,7 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/utils/soft_counter.dart';
 import 'package:orbit/presentation/core/ui/widgets/moment_chips.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/core/ui/widgets/score_picker.dart';
 import 'package:orbit/presentation/moods/widgets/delete_mood_dialog.dart';
 import 'package:orbit/presentation/moods/widgets/mood_tag_chips.dart';
@@ -36,10 +37,9 @@ Future<MoodSheetResult?> showMoodSheet(
   Score? score,
   LocalDate? day,
   MoodEntry? entry,
-}) => showModalBottomSheet<MoodSheetResult>(
+}) => OrbitSheet.show<MoodSheetResult>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
+  showDragHandle: false,
   builder: (_) => MultiBlocProvider(
     providers: [
       BlocProvider(

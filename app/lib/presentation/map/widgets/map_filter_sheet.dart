@@ -3,6 +3,7 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/filter_choices.dart';
 import 'package:orbit/presentation/core/ui/widgets/filter_section.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/map/widgets/map_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -13,23 +14,16 @@ Future<MapFilter?> showMapFilterSheet(
   BuildContext context, {
   required MapFilter filter,
   required PeopleMap map,
-}) => showModalBottomSheet<MapFilter>(
+}) => OrbitSheet.showDraggable<MapFilter>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
   // As on People: the list drives the sheet, so pulling down from its top
   // closes it instead of just scrolling.
-  builder: (_) => DraggableScrollableSheet(
-    expand: false,
-    initialChildSize: MapFilterSheet.maxSize,
-    maxChildSize: MapFilterSheet.maxSize,
-    minChildSize: MapFilterSheet.closeBelow,
-    builder: (_, scrollController) => MapFilterSheet(
-      initial: filter,
-      map: map,
-      scrollController: scrollController,
-    ),
+  maxSize: MapFilterSheet.maxSize,
+  closeBelow: MapFilterSheet.closeBelow,
+  builder: (_, scrollController) => MapFilterSheet(
+    initial: filter,
+    map: map,
+    scrollController: scrollController,
   ),
 );
 
@@ -37,7 +31,7 @@ class MapFilterSheet extends StatefulWidget {
   const MapFilterSheet({
     required this.initial,
     required this.map,
-    required this.scrollController,
+    this.scrollController,
     super.key,
   });
 
@@ -49,7 +43,9 @@ class MapFilterSheet extends StatefulWidget {
 
   final MapFilter initial;
   final PeopleMap map;
-  final ScrollController scrollController;
+
+  /// Drags the sheet on phones; null in a dialog.
+  final ScrollController? scrollController;
 
   @override
   State<MapFilterSheet> createState() => _MapFilterSheetState();

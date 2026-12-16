@@ -9,6 +9,7 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/theme_preference_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/section_label.dart';
 import 'package:orbit/presentation/settings/widgets/backup_tiles.dart';
 import 'package:orbit/presentation/settings/widgets/clear_all_tile.dart';
@@ -32,7 +33,8 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: OrbitSpacing.xl),
+        padding: const EdgeInsets.only(bottom: OrbitSpacing.xl)
+            .readable(context),
         children: [
           const SectionLabel('Appearance'),
           Padding(

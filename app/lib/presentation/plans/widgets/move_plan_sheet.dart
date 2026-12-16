@@ -5,17 +5,15 @@ import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/plans/widgets/plan_when_picker.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// "Move date": just the when of [plan]. Completes with the new time, or
 /// null when closed without moving.
 Future<PlanWhen?> showMovePlanSheet(BuildContext context, Plan plan) =>
-    showModalBottomSheet<PlanWhen>(
+    OrbitSheet.show<PlanWhen>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (_) => MultiBlocProvider(
         providers: [
           BlocProvider(

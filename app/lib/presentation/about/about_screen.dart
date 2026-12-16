@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/about/widgets/privacy_point.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/section_label.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -33,7 +34,8 @@ class AboutScreen extends StatelessWidget {
           final info = snapshot.data;
           final version = info == null ? null : _version(info);
           return ListView(
-            padding: const EdgeInsets.only(bottom: OrbitSpacing.xl),
+            padding: const EdgeInsets.only(bottom: OrbitSpacing.xl)
+                .readable(context),
             children: [
               const SizedBox(height: OrbitSpacing.xl),
               Icon(

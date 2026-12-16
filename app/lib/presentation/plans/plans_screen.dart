@@ -6,6 +6,7 @@ import 'package:orbit/application/plans/open_plans_watcher/open_plans_watcher_cu
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/people/widgets/people_list_message.dart';
 import 'package:orbit/presentation/plans/widgets/coming_up_item_tile.dart';
 import 'package:orbit/presentation/plans/widgets/plan_actions.dart';
@@ -97,7 +98,7 @@ class _PlansList extends StatelessWidget {
         0,
         OrbitSpacing.screen,
         OrbitSpacing.xxxl,
-      ),
+      ).readable(context),
       children: [
         if (comingUp.stillOpen.isNotEmpty) ...[
           const _Heading('Still open'),
