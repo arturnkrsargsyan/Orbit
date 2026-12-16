@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
 import 'package:orbit/di/locator.dart';
+import 'package:orbit/presentation/backup/export_backup_sheet.dart';
+import 'package:orbit/presentation/backup/import_backup_sheet.dart';
 import 'package:orbit/presentation/core/extensions/theme_preference_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
@@ -51,6 +53,19 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+          ),
+          const SectionLabel('Backup'),
+          ListTile(
+            leading: const Icon(Icons.upload_file_outlined),
+            title: const Text('Export a backup'),
+            subtitle: const Text('Everything in one file, for safekeeping'),
+            onTap: () => unawaited(showExportBackupSheet(context)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.download_outlined),
+            title: const Text('Import a backup'),
+            subtitle: const Text('Merge a .orbit file into this app'),
+            onTap: () => unawaited(showImportBackupSheet(context)),
           ),
           const SectionLabel('Developer'),
           if (kDebugMode)

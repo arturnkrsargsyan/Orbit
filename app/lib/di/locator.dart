@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
+import 'package:orbit/application/backup/backup_export_performer/backup_export_performer_cubit.dart';
+import 'package:orbit/application/backup/backup_files.dart';
+import 'package:orbit/application/backup/backup_import_performer/backup_import_performer_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
 import 'package:orbit/application/insights/insights_watcher/insights_watcher_cubit.dart';
 import 'package:orbit/application/insights/person_insights_watcher/person_insights_watcher_cubit.dart';
@@ -34,6 +37,7 @@ abstract final class Locator {
 
   // Core services
   static Clock get clock => _getIt<Clock>();
+  static BackupFiles get backupFiles => _getIt<BackupFiles>();
 
   // Navigation
   static AppRouter get appRouter => _getIt<AppRouter>();
@@ -89,6 +93,10 @@ abstract final class Locator {
   static PersonPerformerCubit get personPerformerCubit =>
       _getIt<PersonPerformerCubit>();
   static TagsWatcherCubit get tagsWatcherCubit => _getIt<TagsWatcherCubit>();
+  static BackupExportPerformerCubit get backupExportPerformerCubit =>
+      _getIt<BackupExportPerformerCubit>();
+  static BackupImportPerformerCubit get backupImportPerformerCubit =>
+      _getIt<BackupImportPerformerCubit>();
   static SampleDataPerformerCubit get sampleDataPerformerCubit =>
       _getIt<SampleDataPerformerCubit>();
 }

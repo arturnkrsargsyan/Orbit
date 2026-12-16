@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
+import 'package:orbit/application/backup/backup_export_performer/backup_export_performer_cubit.dart';
+import 'package:orbit/application/backup/backup_files.dart';
+import 'package:orbit/application/backup/backup_import_performer/backup_import_performer_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
 import 'package:orbit/application/insights/insights_watcher/insights_watcher_cubit.dart';
 import 'package:orbit/application/insights/person_insights_watcher/person_insights_watcher_cubit.dart';
@@ -34,6 +37,8 @@ import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/src/infrastructure/insights/insight_data_repository_impl.dart';
 import 'package:orbit_core/testing.dart';
 
+import 'fake_backup_files.dart';
+
 /// Registers test doubles in GetIt and pumps the whole app.
 Future<void> pumpOrbitApp(
   WidgetTester tester, {
@@ -46,6 +51,8 @@ Future<void> pumpOrbitApp(
   FakeRelationRepository? relations,
   FakePlanRepository? plans,
   FakeDataResetRepository? dataReset,
+  FakeBackupRepository? backup,
+  FakeBackupFiles? backupFiles,
   Size size = const Size(400, 800),
 }) async {
   final getIt = GetIt.instance;
@@ -76,6 +83,23 @@ Future<void> pumpOrbitApp(
     )
     ..registerSingleton<IDataResetRepository>(
       dataReset ?? FakeDataResetRepository(),
+    )
+    ..registerSingleton<IBackupRepository>(
+      backup ?? FakeBackupRepository(clock: testClock),
+    )
+    ..registerSingleton<BackupFiles>(backupFiles ?? FakeBackupFiles())
+    ..registerFactory<BackupExportPerformerCubit>(
+      () => BackupExportPerformerCubit(
+        getIt<IBackupRepository>(),
+        getIt<BackupFiles>(),
+        getIt<Clock>(),
+      ),
+    )
+    ..registerFactory<BackupImportPerformerCubit>(
+      () => BackupImportPerformerCubit(
+        getIt<IBackupRepository>(),
+        getIt<BackupFiles>(),
+      ),
     )
     // The real loader: it only joins the (fake) repositories above.
     ..registerLazySingleton<IInsightDataRepository>(
