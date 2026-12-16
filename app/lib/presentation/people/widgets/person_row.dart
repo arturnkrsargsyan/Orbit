@@ -17,8 +17,12 @@ class PersonRow extends StatelessWidget {
     required this.today,
     this.lately,
     required this.onTap,
+    this.isSelected = false,
     super.key,
   });
+
+  /// Open beside the list (wide screens, D039).
+  final bool isSelected;
 
   final Person person;
   final LocalMoment? lastContact;
@@ -47,72 +51,77 @@ class PersonRow extends StatelessWidget {
         if (lately case final score?) 'lately ${score.value} of ${Score.max}',
       ].join(', '),
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
+      selected: isSelected,
+      child: Material(
+        color: isSelected ? colors.accentSoft : Colors.transparent,
         borderRadius: OrbitRadii.mdAll,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: OrbitSpacing.sm,
-            vertical: OrbitSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              Opacity(
-                // Archived people stay readable but step back.
-                opacity: person.isArchived ? 0.5 : 1,
-                child: PersonAvatar(
-                  name: person.name,
-                  closeness: person.closeness,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: OrbitRadii.mdAll,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: OrbitSpacing.sm,
+              vertical: OrbitSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Opacity(
+                  // Archived people stay readable but step back.
+                  opacity: person.isArchived ? 0.5 : 1,
+                  child: PersonAvatar(
+                    name: person.name,
+                    closeness: person.closeness,
+                  ),
                 ),
-              ),
-              const SizedBox(width: OrbitSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            person.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.text.titleMedium,
-                          ),
-                        ),
-                        if (birthdayIn != null) ...[
-                          const SizedBox(width: OrbitSpacing.xs),
-                          Tooltip(
-                            message: PersonLabels.birthdaySoon(birthdayIn),
-                            child: Icon(
-                              Icons.cake_outlined,
-                              size: 16,
-                              color: colors.accent,
+                const SizedBox(width: OrbitSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              person.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.text.titleMedium,
                             ),
                           ),
+                          if (birthdayIn != null) ...[
+                            const SizedBox(width: OrbitSpacing.xs),
+                            Tooltip(
+                              message: PersonLabels.birthdaySoon(birthdayIn),
+                              child: Icon(
+                                Icons.cake_outlined,
+                                size: 16,
+                                color: colors.accent,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: OrbitSpacing.xxs),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.bodySmall?.copyWith(
-                        color: colors.textSecondary,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: OrbitSpacing.xxs),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (lately case final score?) ...[
-                const SizedBox(width: OrbitSpacing.sm),
-                Tooltip(
-                  message: 'Lately: ${score.value} of ${Score.max}',
-                  child: ScoreDot(score: score),
-                ),
+                if (lately case final score?) ...[
+                  const SizedBox(width: OrbitSpacing.sm),
+                  Tooltip(
+                    message: 'Lately: ${score.value} of ${Score.max}',
+                    child: ScoreDot(score: score),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

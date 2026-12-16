@@ -9,6 +9,7 @@ import 'package:orbit/presentation/core/ui/widgets/empty_state.dart';
 import 'package:orbit/presentation/core/ui/widgets/orbit_page_header.dart';
 import 'package:orbit/presentation/people/widgets/people_filter_sheet.dart';
 import 'package:orbit/presentation/people/widgets/people_list.dart';
+import 'package:orbit/presentation/people/widgets/people_list_detail.dart';
 import 'package:orbit/presentation/people/widgets/people_list_message.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -59,52 +60,61 @@ class PeopleScreen extends StatelessWidget implements AutoRouteWrapper {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<PeopleWatcherCubit, PeopleWatcherState>(
-      builder: (context, state) {
-        final showList =
-            state.status == PeopleStatus.success && state.hasAnyone;
-        return Scaffold(
-          // With people, the list draws its own header, which scrolls
-          // away (see PeopleList).
-          appBar: showList ? null : const OrbitPageHeader(title: 'People'),
-          floatingActionButton: showList
-              ? FloatingActionButton.extended(
-                  // No flight between pages: the tabs stay alive side by side, and
-                  // several buttons sharing the default hero tag would clash.
-                  heroTag: null,
+      builder: (context, state) => LayoutBuilder(
+        builder: (context, constraints) {
+          final showList =
+              state.status == PeopleStatus.success && state.hasAnyone;
+          final split = showList && PeopleListDetail.fits(constraints.maxWidth);
+          return Scaffold(
+            // With people, the list draws its own header, which scrolls
+            // away (see PeopleList).
+            appBar: showList ? null : const OrbitPageHeader(title: 'People'),
+            // Side by side, the list has its own button (PeopleListDetail).
+            floatingActionButton: showList && !split
+                ? FloatingActionButton.extended(
+                    // No flight between pages: the tabs stay alive side by side, and
+                    // several buttons sharing the default hero tag would clash.
+                    heroTag: null,
+                    onPressed: () => _addPerson(context),
+                    icon: const Icon(Icons.person_add_alt_1_outlined),
+                    label: const Text('Add person'),
+                  )
+                : null,
+            body: switch (state.status) {
+              PeopleStatus.inProgress => const SizedBox.shrink(),
+              PeopleStatus.failure => PeopleListMessage(
+                icon: Icons.error_outline,
+                title: 'Couldn’t load people',
+                message: 'Something went wrong while reading your data.',
+                actionLabel: 'Try again',
+                onAction: context.read<PeopleWatcherCubit>().retry,
+              ),
+              PeopleStatus.success when !state.hasAnyone => EmptyState(
+                icon: Icons.people_outline,
+                title: 'No one here yet',
+                message:
+                    'Add the people who matter to you: their character, your '
+                    'history together, and how often you’d like to talk.',
+                action: FilledButton.icon(
                   onPressed: () => _addPerson(context),
                   icon: const Icon(Icons.person_add_alt_1_outlined),
                   label: const Text('Add person'),
-                )
-              : null,
-          body: switch (state.status) {
-            PeopleStatus.inProgress => const SizedBox.shrink(),
-            PeopleStatus.failure => PeopleListMessage(
-              icon: Icons.error_outline,
-              title: 'Couldn’t load people',
-              message: 'Something went wrong while reading your data.',
-              actionLabel: 'Try again',
-              onAction: context.read<PeopleWatcherCubit>().retry,
-            ),
-            PeopleStatus.success when !state.hasAnyone => EmptyState(
-              icon: Icons.people_outline,
-              title: 'No one here yet',
-              message:
-                  'Add the people who matter to you: their character, your '
-                  'history together, and how often you’d like to talk.',
-              action: FilledButton.icon(
-                onPressed: () => _addPerson(context),
-                icon: const Icon(Icons.person_add_alt_1_outlined),
-                label: const Text('Add person'),
+                ),
               ),
-            ),
-            PeopleStatus.success => PeopleList(
-              state: state,
-              onOpenFilters: () => _openFilters(context, state),
-              onOpenPerson: (person) => _openPerson(context, person),
-            ),
-          },
-        );
-      },
+              PeopleStatus.success when split => PeopleListDetail(
+                state: state,
+                onOpenFilters: () => _openFilters(context, state),
+                onAddPerson: () => _addPerson(context),
+              ),
+              PeopleStatus.success => PeopleList(
+                state: state,
+                onOpenFilters: () => _openFilters(context, state),
+                onOpenPerson: (person) => _openPerson(context, person),
+              ),
+            },
+          );
+        },
+      ),
     );
   }
 }

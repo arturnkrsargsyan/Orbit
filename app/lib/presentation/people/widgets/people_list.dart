@@ -25,7 +25,11 @@ class PeopleList extends StatefulWidget {
     required this.state,
     required this.onOpenFilters,
     required this.onOpenPerson,
+    this.selectedId,
   });
+
+  /// The person open beside the list, on wide screens.
+  final String? selectedId;
 
   final PeopleWatcherState state;
   final VoidCallback onOpenFilters;
@@ -191,6 +195,7 @@ class _PeopleListState extends State<PeopleList> {
                           lately: state.latelyFor(person.id),
                           today: state.today,
                           onTap: () => widget.onOpenPerson(person),
+                          isSelected: person.id == widget.selectedId,
                         );
                       },
                     ),
