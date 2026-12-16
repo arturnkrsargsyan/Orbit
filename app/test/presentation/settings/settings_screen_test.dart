@@ -8,11 +8,12 @@ import '../../helpers/pump_orbit_app.dart';
 
 void main() {
   testWidgets('sections in order, at phone width', (tester) async {
-    await pumpOrbitApp(tester, size: const Size(320, 640));
+    // A tall phone: every section on screen at once.
+    await pumpOrbitApp(tester, size: const Size(320, 1100));
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
-    final labels = ['APPEARANCE', 'BACKUP', 'YOUR DATA', 'ABOUT'];
+    final labels = ['APPEARANCE', 'SYNC', 'BACKUP', 'YOUR DATA', 'ABOUT'];
     double top(String label) => tester.getTopLeft(find.text(label)).dy;
     for (var i = 1; i < labels.length; i++) {
       expect(top(labels[i - 1]), lessThan(top(labels[i])));

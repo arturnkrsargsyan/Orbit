@@ -31,6 +31,10 @@ import 'package:orbit/application/plans/open_plans_watcher/open_plans_watcher_cu
 import 'package:orbit/application/plans/person_plans_watcher/person_plans_watcher_cubit.dart';
 import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.dart';
 import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
+import 'package:orbit/application/sync/pairing_holder/pairing_holder_cubit.dart';
+import 'package:orbit/application/sync/sync_device.dart';
+import 'package:orbit/application/sync/sync_peers_watcher/sync_peers_watcher_cubit.dart';
+import 'package:orbit/application/sync/sync_performer/sync_performer_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
@@ -41,6 +45,7 @@ import 'package:orbit_core/src/infrastructure/insights/insight_data_repository_i
 import 'package:orbit_core/testing.dart';
 
 import 'fake_backup_files.dart';
+import 'fake_sync_device.dart';
 
 /// Registers test doubles in GetIt and pumps the whole app.
 Future<void> pumpOrbitApp(
@@ -56,6 +61,12 @@ Future<void> pumpOrbitApp(
   FakeDataResetRepository? dataReset,
   FakeBackupRepository? backup,
   FakeBackupFiles? backupFiles,
+  FakeSyncRepository? sync,
+  FakeSyncHost? syncHost,
+  FakeSyncClient? syncClient,
+
+  /// Which side of sync this device plays; a phone unless said.
+  SyncRole syncRole = SyncRole.client,
   Size size = const Size(400, 800),
 
   /// Starts with the welcome on top, as on first launch.
@@ -94,6 +105,28 @@ Future<void> pumpOrbitApp(
       backup ?? FakeBackupRepository(clock: testClock),
     )
     ..registerSingleton<BackupFiles>(backupFiles ?? FakeBackupFiles())
+    ..registerSingleton<ISyncRepository>(sync ?? FakeSyncRepository())
+    ..registerSingleton<ISyncHost>(syncHost ?? FakeSyncHost())
+    ..registerSingleton<ISyncClient>(syncClient ?? FakeSyncClient())
+    ..registerSingleton<SyncDevice>(FakeSyncDevice(syncRole))
+    ..registerFactory<SyncPeersWatcherCubit>(
+      () =>
+          SyncPeersWatcherCubit(getIt<ISyncRepository>(), getIt<SyncDevice>()),
+    )
+    ..registerFactory<SyncPerformerCubit>(
+      () => SyncPerformerCubit(
+        getIt<ISyncClient>(),
+        getIt<ISyncRepository>(),
+        getIt<SyncDevice>(),
+      ),
+    )
+    ..registerFactory<PairingHolderCubit>(
+      () => PairingHolderCubit(
+        getIt<ISyncHost>(),
+        getIt<SyncDevice>(),
+        getIt<Clock>(),
+      ),
+    )
     ..registerFactory<BackupExportPerformerCubit>(
       () => BackupExportPerformerCubit(
         getIt<IBackupRepository>(),

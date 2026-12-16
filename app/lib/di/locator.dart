@@ -28,6 +28,10 @@ import 'package:orbit/application/plans/open_plans_watcher/open_plans_watcher_cu
 import 'package:orbit/application/plans/person_plans_watcher/person_plans_watcher_cubit.dart';
 import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.dart';
 import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
+import 'package:orbit/application/sync/pairing_holder/pairing_holder_cubit.dart';
+import 'package:orbit/application/sync/sync_device.dart';
+import 'package:orbit/application/sync/sync_peers_watcher/sync_peers_watcher_cubit.dart';
+import 'package:orbit/application/sync/sync_performer/sync_performer_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
@@ -107,6 +111,14 @@ abstract final class Locator {
       _getIt<DataResetPerformerCubit>();
   static WelcomePerformerCubit get welcomePerformerCubit =>
       _getIt<WelcomePerformerCubit>();
+  static SyncDevice get syncDevice => _getIt<SyncDevice>();
+  static ISyncHost get syncHost => _getIt<ISyncHost>();
+  static SyncPeersWatcherCubit get syncPeersWatcherCubit =>
+      _getIt<SyncPeersWatcherCubit>();
+  static SyncPerformerCubit get syncPerformerCubit =>
+      _getIt<SyncPerformerCubit>();
+  static PairingHolderCubit get pairingHolderCubit =>
+      _getIt<PairingHolderCubit>();
   static SampleDataPerformerCubit get sampleDataPerformerCubit =>
       _getIt<SampleDataPerformerCubit>();
 }
