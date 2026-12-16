@@ -22,7 +22,7 @@ const BackupKdf testKdf = BackupKdf(memory: 64, iterations: 1, parallelism: 1);
 /// An in-memory database with every repository, on a [FakeClock]. Two
 /// harnesses with different [deviceId]s act as two devices.
 class Harness {
-  Harness({String deviceId = 'test-device'}) {
+  Harness({this.deviceId = 'test-device'}) {
     clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 11, 12));
     db = OrbitDatabase.inMemory();
     final device = DeviceIdentity(deviceId);
@@ -47,6 +47,7 @@ class Harness {
     );
   }
 
+  final String deviceId;
   late final FakeClock clock;
   late final OrbitDatabase db;
   late final HlcClock hlc;
