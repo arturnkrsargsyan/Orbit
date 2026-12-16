@@ -79,6 +79,9 @@ class FakeSyncHost implements ISyncHost {
   @override
   bool isListening = false;
 
+  @override
+  int? get port => isListening ? 47820 : null;
+
   /// The code last handed out; null once closed.
   PairingCode? openCode;
 

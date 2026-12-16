@@ -55,7 +55,7 @@ class SyncHostImpl implements ISyncHost {
   @override
   bool get isListening => _server != null;
 
-  /// The port listened on, once listening.
+  @override
   int? get port => _server?.port;
 
   @override

@@ -8,6 +8,9 @@ import 'package:orbit_core/src/domain/sync/pairing_code.dart';
 abstract interface class ISyncHost {
   bool get isListening;
 
+  /// The port listened on, once listening.
+  int? get port;
+
   /// Starts listening; does nothing when already listening.
   FutureResult<void> start({required String deviceName});
 
