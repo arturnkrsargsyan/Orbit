@@ -9,8 +9,5 @@ sealed class SampleDataPerformerState with _$SampleDataPerformerState {
   const factory SampleDataPerformerState.generated({required String summary}) =
       _Generated;
 
-  /// Everything logged was deleted.
-  const factory SampleDataPerformerState.cleared() = _Cleared;
-
   const factory SampleDataPerformerState.failure() = _Failure;
 }

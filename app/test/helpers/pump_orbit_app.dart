@@ -5,6 +5,8 @@ import 'package:orbit/application/appearance/appearance_holder_cubit.dart';
 import 'package:orbit/application/backup/backup_export_performer/backup_export_performer_cubit.dart';
 import 'package:orbit/application/backup/backup_files.dart';
 import 'package:orbit/application/backup/backup_import_performer/backup_import_performer_cubit.dart';
+import 'package:orbit/application/backup/backup_status_watcher/backup_status_watcher_cubit.dart';
+import 'package:orbit/application/data/data_reset_performer/data_reset_performer_cubit.dart';
 import 'package:orbit/application/developer/sample_data_performer_cubit.dart';
 import 'package:orbit/application/insights/insights_watcher/insights_watcher_cubit.dart';
 import 'package:orbit/application/insights/person_insights_watcher/person_insights_watcher_cubit.dart';
@@ -94,6 +96,13 @@ Future<void> pumpOrbitApp(
         getIt<BackupFiles>(),
         getIt<Clock>(),
       ),
+    )
+    ..registerFactory<BackupStatusWatcherCubit>(
+      () =>
+          BackupStatusWatcherCubit(getIt<IBackupRepository>(), getIt<Clock>()),
+    )
+    ..registerFactory<DataResetPerformerCubit>(
+      () => DataResetPerformerCubit(getIt<IDataResetRepository>()),
     )
     ..registerFactory<BackupImportPerformerCubit>(
       () => BackupImportPerformerCubit(

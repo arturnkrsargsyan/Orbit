@@ -22,6 +22,7 @@ class TodayScreen extends StatelessWidget implements AutoRouteWrapper {
     providers: [
       BlocProvider(create: (_) => Locator.dayWatcherCubit..start()),
       BlocProvider(create: (_) => Locator.openPlansWatcherCubit..start()),
+      BlocProvider(create: (_) => Locator.backupStatusWatcherCubit..start()),
     ],
     child: this,
   );

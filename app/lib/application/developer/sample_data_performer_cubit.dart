@@ -10,9 +10,9 @@ import 'package:orbit_core/orbit_core.dart';
 part 'sample_data_performer_cubit.freezed.dart';
 part 'sample_data_performer_state.dart';
 
-/// Debug only: replaces everything with realistic-looking data for trying
-/// screens (vault: D018 Sample data without flavors). Settings shows it
-/// only in debug builds.
+/// Developer tool: replaces everything with realistic-looking data for
+/// trying screens (vault: D018 Sample data without flavors). Settings shows
+/// it in every build, for trying a real build with data.
 ///
 /// The data has patterns for Insights to find: mornings a little better
 /// than evenings, each person a steady lift or drain on your mood, one
@@ -82,19 +82,6 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
             'interactions, $connections connections, $plans plans',
       ),
     );
-  }
-
-  /// Deletes everything you logged, for a fresh start. Appearance settings
-  /// stay.
-  Future<void> clearAll() async {
-    if (state is _InProgress) return;
-    emit(const SampleDataPerformerState.inProgress());
-    final result = await _dataReset.clearAll();
-    if (isClosed) return;
-    result.match((failure) {
-      log('SampleData clear: ${failure.message}');
-      emit(const SampleDataPerformerState.failure());
-    }, (_) => emit(const SampleDataPerformerState.cleared()));
   }
 
   Future<List<String>> _tagIds(TagKind kind, List<String> labels) async => [

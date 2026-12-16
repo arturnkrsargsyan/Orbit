@@ -114,7 +114,7 @@ void main() {
     expect(days.length, greaterThan(SampleSpan.threeMonths.days ~/ 2));
   });
 
-  test('a failed clear adds nothing; clear all clears', () async {
+  test('a failed clear adds nothing', () async {
     final world = _World();
     addTearDown(world.cubit.close);
 
@@ -123,10 +123,6 @@ void main() {
     expect(world.cubit.state, const SampleDataPerformerState.failure());
     expect(world.people.people, isEmpty);
     expect(world.moods.entries, isEmpty);
-
-    await world.cubit.clearAll();
-    expect(world.cubit.state, const SampleDataPerformerState.cleared());
-    expect(world.reset.clears, 1);
   });
 
   test(

@@ -1,33 +1,88 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/core/theme/theme.dart';
 
-/// Asks before deleting everything. Completes with true to clear.
-Future<bool> showClearAllDialog(BuildContext context) async {
+/// Asks before deleting everything, firmly: the word must be typed, so it
+/// can't happen by a stray tap (vault: D038). [backupLine] says how recent
+/// the last backup is. Completes with true to clear.
+Future<bool> showClearAllDialog(
+  BuildContext context, {
+  required String backupLine,
+}) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) {
-      final error = Theme.of(context).colorScheme.error;
-      return AlertDialog(
-        title: const Text('Clear all data?'),
-        content: const Text(
-          'Every mood, person, interaction, connection and plan will be '
-          'deleted. This can’t be undone. Your appearance settings stay.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Clear all'),
-          ),
-        ],
-      );
-    },
+    builder: (_) => _ClearAllDialog(backupLine: backupLine),
   );
   return confirmed ?? false;
+}
+
+/// Stateful for the typed word.
+class _ClearAllDialog extends StatefulWidget {
+  const _ClearAllDialog({required this.backupLine});
+
+  final String backupLine;
+
+  @override
+  State<_ClearAllDialog> createState() => _ClearAllDialogState();
+}
+
+class _ClearAllDialogState extends State<_ClearAllDialog> {
+  /// What has to be typed to clear.
+  static const String _word = 'delete';
+
+  final _typed = TextEditingController();
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    super.dispose();
+  }
+
+  bool get _confirmed => _typed.text.trim().toLowerCase() == _word;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: const Text('Clear all data?'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Every mood, person, interaction, connection and plan on this '
+              'device will be deleted. This can’t be undone. Your '
+              'appearance settings stay.',
+            ),
+            const SizedBox(height: OrbitSpacing.md),
+            Text('${widget.backupLine}.'),
+            const SizedBox(height: OrbitSpacing.lg),
+            TextField(
+              controller: _typed,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(
+                labelText: 'Type “$_word” to confirm',
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: scheme.error,
+            foregroundColor: scheme.onError,
+          ),
+          onPressed: _confirmed ? () => Navigator.of(context).pop(true) : null,
+          child: const Text('Clear all'),
+        ),
+      ],
+    );
+  }
 }

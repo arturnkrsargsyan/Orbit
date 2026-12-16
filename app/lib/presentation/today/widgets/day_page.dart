@@ -3,6 +3,7 @@ import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/plans/widgets/coming_up_section.dart';
+import 'package:orbit/presentation/today/widgets/backup_reminder_card.dart';
 import 'package:orbit/presentation/today/widgets/day_message.dart';
 import 'package:orbit/presentation/today/widgets/day_strip.dart';
 import 'package:orbit/presentation/today/widgets/quick_mood_logger.dart';
@@ -122,6 +123,8 @@ class DayPage extends StatelessWidget {
           ),
         QuickMoodLogger(isToday: state.isToday, onPicked: onPicked),
         const SizedBox(height: OrbitSpacing.lg),
+        // Nothing to lose yet without a single mood.
+        if (state.isToday && state.hasAnyMood) const BackupReminderCard(),
         // What's ahead belongs to today; past days are about that day.
         if (state.isToday) ComingUpSection(today: state.today),
         // Cross-fades loading → moods / message instead of popping in.

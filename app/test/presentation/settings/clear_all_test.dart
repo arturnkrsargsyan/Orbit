@@ -5,7 +5,9 @@ import 'package:orbit_core/testing.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
-  testWidgets('Clear all data asks first, then clears', (tester) async {
+  testWidgets('Clear all data needs the word typed, then clears', (
+    tester,
+  ) async {
     final reset = FakeDataResetRepository();
     await pumpOrbitApp(tester, dataReset: reset);
     await tester.tap(find.byTooltip('Settings'));
@@ -24,13 +26,23 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    FilledButton clearButton() =>
+        tester.widget(find.widgetWithText(FilledButton, 'Clear all'));
+
     await openClearAll();
     expect(find.text('Clear all data?'), findsOneWidget);
+    expect(find.text('No backup yet.'), findsOneWidget);
+    expect(clearButton().onPressed, isNull);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(reset.clears, 0);
 
     await openClearAll();
+    await tester.enterText(find.byType(TextField), 'dele');
+    await tester.pump();
+    expect(clearButton().onPressed, isNull);
+    await tester.enterText(find.byType(TextField), 'Delete ');
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Clear all'));
     await tester.pumpAndSettle();
     expect(reset.clears, 1);

@@ -32,6 +32,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(path: '/interaction-form', page: InteractionFormRoute.page),
     AutoRoute(path: '/plans', page: PlansRoute.page),
     AutoRoute(path: '/settings', page: SettingsRoute.page),
+    AutoRoute(path: '/about', page: AboutRoute.page),
     AutoRoute(path: '/theme-preview', page: ThemePreviewRoute.page),
   ];
 }
