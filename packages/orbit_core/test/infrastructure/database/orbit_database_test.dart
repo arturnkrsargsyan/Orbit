@@ -166,12 +166,13 @@ void main() {
     });
   });
 
-  test('settings is not a synced table', () {
+  test('local tables are not synced', () {
+    const local = {'settings', 'change_counter', 'sync_peers'};
     expect(
       db.syncedTables.map((t) => t.actualTableName),
-      isNot(contains('settings')),
+      isNot(anyOf([for (final name in local) contains(name)])),
     );
-    expect(db.syncedTables, hasLength(db.allTables.length - 1));
+    expect(db.syncedTables, hasLength(db.allTables.length - local.length));
   });
 
   test('interaction offset is limited to real UTC offsets', () async {

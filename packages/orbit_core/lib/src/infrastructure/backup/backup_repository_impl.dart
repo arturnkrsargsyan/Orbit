@@ -7,12 +7,13 @@ import 'package:orbit_core/src/domain/core/clock.dart';
 import 'package:orbit_core/src/domain/core/failure.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/sync/device_identity.dart';
-import 'package:orbit_core/src/domain/sync/hlc.dart';
 import 'package:orbit_core/src/infrastructure/backup/backup_codec.dart';
 import 'package:orbit_core/src/infrastructure/core/guard.dart';
+import 'package:orbit_core/src/infrastructure/database/change_tracking.dart';
 import 'package:orbit_core/src/infrastructure/database/database_watch.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
+import 'package:orbit_core/src/infrastructure/sync/record_merger.dart';
 
 @LazySingleton(as: IBackupRepository)
 class BackupRepositoryImpl implements IBackupRepository {
@@ -20,7 +21,7 @@ class BackupRepositoryImpl implements IBackupRepository {
     this._db,
     this._store,
     this._clock,
-    this._hlc,
+    this._merger,
     this._device, {
     @ignoreParam this._kdf = BackupKdf.standard,
   });
@@ -28,13 +29,12 @@ class BackupRepositoryImpl implements IBackupRepository {
   final OrbitDatabase _db;
   final SettingsStore _store;
   final Clock _clock;
-  final HlcClock _hlc;
+  final RecordMerger _merger;
   final DeviceIdentity _device;
 
   /// Tests stretch passwords lightly; the app uses [BackupKdf.standard].
   final BackupKdf _kdf;
 
-  static const String _hlcColumn = 'hlc';
   static const String _deletedColumn = 'deleted_at';
 
   @override
@@ -47,8 +47,12 @@ class BackupRepositoryImpl implements IBackupRepository {
         // One read transaction: every table as of the same moment.
         await _db.transaction(() async {
           for (final table in _db.syncedTables) {
+            // Without change_seq: it means something only on this device.
+            final columns = ChangeTracking.syncedColumns(table).join(', ');
             final rows = await _db
-                .customSelect('SELECT * FROM "${table.actualTableName}"')
+                .customSelect(
+                  'SELECT $columns FROM "${table.actualTableName}"',
+                )
                 .get();
             records[table.actualTableName] = [for (final row in rows) row.data];
           }
@@ -102,107 +106,18 @@ class BackupRepositoryImpl implements IBackupRepository {
   @override
   FutureResult<MergeSummary> merge(BackupContents contents) =>
       guard('merge a backup', () async {
-        var added = 0;
-        var updated = 0;
-        var alreadyHad = 0;
-        Hlc? newest;
         try {
-          // All or nothing; foreign keys are deferred, so a record may
-          // arrive before what it points at.
-          await _db.transaction(() async {
-            for (final table in _db.syncedTables) {
-              final rows = contents.records[table.actualTableName];
-              if (rows == null || rows.isEmpty) continue;
-              final result = await _mergeTable(table, rows);
-              // Links are counted with what they belong to, not alone.
-              if (_isRecord(table)) {
-                added += result.added;
-                updated += result.updated;
-                alreadyHad += result.alreadyHad;
-              }
-              final tableNewest = result.newest;
-              if (tableNewest != null &&
-                  (newest == null || tableNewest > newest!)) {
-                newest = tableNewest;
-              }
-            }
-          });
-        } on FailureException {
-          rethrow;
-        } on Object catch (error) {
-          // A constraint broke: the records don't fit together.
+          return await _merger.merge(contents.records);
+        } on MergeRejected catch (rejected) {
           throw FailureException(
-            InvalidBackupFailure('The backup doesn’t fit together: $error'),
+            InvalidBackupFailure(
+              rejected.brokenLinks
+                  ? 'The backup doesn’t fit together: ${rejected.reason}'
+                  : rejected.reason,
+            ),
           );
         }
-        // Later changes here must order after everything merged in.
-        if (newest case final hlc?) _hlc.receive(hlc);
-        _db.markTablesUpdated(_db.syncedTables);
-        return MergeSummary(
-          added: added,
-          updated: updated,
-          alreadyHad: alreadyHad,
-        );
       });
-
-  /// Entity tables (an `id` key) are records; link tables (a pair of ids)
-  /// aren't.
-  static bool _isRecord(TableInfo<Table, Object?> table) =>
-      table.$primaryKey.length == 1 && table.$primaryKey.single.name == 'id';
-
-  Future<_TableMerge> _mergeTable(
-    TableInfo<Table, Object?> table,
-    List<Map<String, Object?>> rows,
-  ) async {
-    final name = table.actualTableName;
-    final keys = [for (final column in table.$primaryKey) column.name];
-    final columns = [for (final column in table.$columns) column.name];
-    String keyOf(Map<String, Object?> row) =>
-        [for (final key in keys) row[key]].join('\u0000');
-
-    final local = <String, Hlc>{
-      for (final row
-          in await _db
-              .customSelect(
-                'SELECT ${keys.join(', ')}, $_hlcColumn FROM "$name"',
-              )
-              .get())
-        keyOf(row.data): Hlc.parse(row.read<String>(_hlcColumn)),
-    };
-
-    final insert =
-        'INSERT OR REPLACE INTO "$name" (${columns.join(', ')}) '
-        'VALUES (${List.filled(columns.length, '?').join(', ')})';
-    var added = 0;
-    var updated = 0;
-    var alreadyHad = 0;
-    Hlc? newest;
-    final writes = <List<Object?>>[];
-    for (final row in rows) {
-      final hlc = Hlc.tryParse(row[_hlcColumn] as String?);
-      if (hlc == null || keys.any((key) => row[key] == null)) {
-        throw const FailureException(
-          InvalidBackupFailure('A record without its id or clock'),
-        );
-      }
-      if (newest == null || hlc > newest) newest = hlc;
-      final mine = local[keyOf(row)];
-      if (mine != null && !(hlc > mine)) {
-        alreadyHad++;
-        continue;
-      }
-      mine == null ? added++ : updated++;
-      writes.add([for (final column in columns) row[column]]);
-    }
-    if (writes.isNotEmpty) {
-      await _db.batch((batch) {
-        for (final values in writes) {
-          batch.customStatement(insert, values);
-        }
-      });
-    }
-    return _TableMerge(added, updated, alreadyHad, newest);
-  }
 
   @override
   Stream<Result<BackupStatus>> watchStatus() => _db.watchLoad(
@@ -249,15 +164,4 @@ class BackupRepositoryImpl implements IBackupRepository {
         final value? => DateTime.fromMillisecondsSinceEpoch(value, isUtc: true),
         null => null,
       };
-}
-
-final class _TableMerge {
-  const _TableMerge(this.added, this.updated, this.alreadyHad, this.newest);
-
-  final int added;
-  final int updated;
-  final int alreadyHad;
-
-  /// The newest clock among the backup's rows for this table.
-  final Hlc? newest;
 }

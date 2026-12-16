@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 import 'package:orbit_core/src/domain/interactions/interaction_type.dart';
 import 'package:orbit_core/src/domain/plans/plan_status.dart';
 import 'package:orbit_core/src/domain/tags/tag_kind.dart';
+import 'package:orbit_core/src/infrastructure/database/change_tracking.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/change_counter.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/interactions.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/links.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/mood_entries.dart';
@@ -13,6 +15,7 @@ import 'package:orbit_core/src/infrastructure/database/tables/plans.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/relations.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/settings_entries.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/sync_metadata.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/sync_peers.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/tags.dart';
 
 part 'orbit_database.g.dart';
@@ -32,6 +35,8 @@ part 'orbit_database.g.dart';
     Plans,
     PlanPeople,
     SettingsEntries,
+    ChangeCounter,
+    SyncPeers,
   ],
 )
 class OrbitDatabase extends _$OrbitDatabase {
@@ -50,7 +55,12 @@ class OrbitDatabase extends _$OrbitDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
+    onCreate: (m) async {
+      await m.createAll();
+      for (final statement in ChangeTracking.createStatements(syncedTables)) {
+        await customStatement(statement);
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       // Temporary tables in memory: mobile temp folders are not reliable.

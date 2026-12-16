@@ -49,6 +49,15 @@ class People extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
@@ -160,6 +169,7 @@ class People extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     id,
     name,
     howWeMet,
@@ -247,6 +257,15 @@ class Tags extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
@@ -278,6 +297,7 @@ class Tags extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     id,
     label,
     kind,
@@ -350,6 +370,15 @@ class PersonTags extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> personId = GeneratedColumn<String>(
     'person_id',
     aliasedName,
@@ -375,6 +404,7 @@ class PersonTags extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     personId,
     tagId,
   ];
@@ -448,6 +478,15 @@ class Interactions extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
@@ -513,6 +552,7 @@ class Interactions extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     id,
     occurredAt,
     utcOffsetMinutes,
@@ -589,6 +629,15 @@ class InteractionParticipants extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> interactionId = GeneratedColumn<String>(
     'interaction_id',
     aliasedName,
@@ -614,6 +663,7 @@ class InteractionParticipants extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     interactionId,
     personId,
   ];
@@ -687,6 +737,15 @@ class InteractionTags extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> interactionId = GeneratedColumn<String>(
     'interaction_id',
     aliasedName,
@@ -712,6 +771,7 @@ class InteractionTags extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     interactionId,
     tagId,
   ];
@@ -785,6 +845,15 @@ class MoodEntries extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
@@ -842,6 +911,7 @@ class MoodEntries extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     id,
     occurredAt,
     utcOffsetMinutes,
@@ -917,6 +987,15 @@ class MoodTags extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> moodEntryId = GeneratedColumn<String>(
     'mood_entry_id',
     aliasedName,
@@ -942,6 +1021,7 @@ class MoodTags extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     moodEntryId,
     tagId,
   ];
@@ -1015,6 +1095,15 @@ class Relations extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
@@ -1065,6 +1154,7 @@ class Relations extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     id,
     fromPersonId,
     toPersonId,
@@ -1141,6 +1231,15 @@ class Plans extends Table with TableInfo {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
   );
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
@@ -1223,6 +1322,7 @@ class Plans extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     id,
     title,
     note,
@@ -1306,6 +1406,15 @@ class PlanPeople extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> changeSeq = GeneratedColumn<int>(
+    'change_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   late final GeneratedColumn<String> planId = GeneratedColumn<String>(
     'plan_id',
     aliasedName,
@@ -1331,6 +1440,7 @@ class PlanPeople extends Table with TableInfo {
     hlc,
     deviceId,
     deletedAt,
+    changeSeq,
     planId,
     personId,
   ];
@@ -1405,6 +1515,120 @@ class Settings extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
+class ChangeCounter extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ChangeCounter(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> value = GeneratedColumn<int>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'change_counter';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  ChangeCounter createAlias(String alias) {
+    return ChangeCounter(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class SyncPeers extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  SyncPeers(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  late final GeneratedColumn<int> receivedUpTo = GeneratedColumn<int>(
+    'received_up_to',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  late final GeneratedColumn<int> lastSyncAt = GeneratedColumn<int>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    deviceId,
+    name,
+    receivedUpTo,
+    lastSyncAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_peers';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deviceId};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  SyncPeers createAlias(String alias) {
+    return SyncPeers(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY (device_id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
 class DatabaseAtV1 extends GeneratedDatabase {
   DatabaseAtV1(QueryExecutor e) : super(e);
   late final People people = People(this);
@@ -1420,6 +1644,8 @@ class DatabaseAtV1 extends GeneratedDatabase {
   late final Plans plans = Plans(this);
   late final PlanPeople planPeople = PlanPeople(this);
   late final Settings settings = Settings(this);
+  late final ChangeCounter changeCounter = ChangeCounter(this);
+  late final SyncPeers syncPeers = SyncPeers(this);
   late final Index peopleName = Index(
     'people_name',
     'CREATE INDEX people_name ON people (name)',
@@ -1485,6 +1711,8 @@ class DatabaseAtV1 extends GeneratedDatabase {
     plans,
     planPeople,
     settings,
+    changeCounter,
+    syncPeers,
     peopleName,
     tagsKindLabel,
     personTagsTag,

@@ -11,6 +11,7 @@ import 'package:orbit_core/src/infrastructure/people/person_repository_impl.dart
 import 'package:orbit_core/src/infrastructure/plans/plan_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/relations/relation_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
+import 'package:orbit_core/src/infrastructure/sync/record_merger.dart';
 import 'package:orbit_core/src/infrastructure/tags/tag_repository_impl.dart';
 import 'package:orbit_core/testing.dart';
 
@@ -33,11 +34,12 @@ class Harness {
     relations = RelationRepositoryImpl(db, stamper);
     plans = PlanRepositoryImpl(db, stamper);
     reset = DataResetRepositoryImpl(db);
+    merger = RecordMerger(db, hlc);
     backup = BackupRepositoryImpl(
       db,
       SettingsStore(db),
       clock,
-      hlc,
+      merger,
       device,
       kdf: testKdf,
     );
@@ -53,6 +55,7 @@ class Harness {
   late final RelationRepositoryImpl relations;
   late final PlanRepositoryImpl plans;
   late final DataResetRepositoryImpl reset;
+  late final RecordMerger merger;
   late final BackupRepositoryImpl backup;
 
   Future<void> close() => db.close();

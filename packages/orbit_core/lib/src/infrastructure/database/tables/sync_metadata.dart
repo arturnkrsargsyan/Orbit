@@ -20,4 +20,10 @@ mixin SyncMetadata on Table {
 
   /// Set instead of deleting the row, so the delete can sync.
   IntColumn get deletedAt => integer().nullable()();
+
+  /// This device's order of writes: the change counter's value when the row
+  /// was last written or merged in here. Local only, never synced or backed
+  /// up; it tells sync what's new for each peer (vault: D040). Set by a
+  /// trigger (`ChangeTracking`), so no write can forget it.
+  IntColumn get changeSeq => integer().withDefault(const Constant(0))();
 }
