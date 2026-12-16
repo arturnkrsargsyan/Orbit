@@ -79,9 +79,7 @@ abstract final class SyncHashes {
 
   /// The DER bytes inside a PEM certificate.
   static Uint8List derOf(String pem) => base64.decode(
-    pem
-        .replaceAll(RegExp('-----[^-]+-----'), '')
-        .replaceAll(RegExp(r'\s'), ''),
+    pem.replaceAll(RegExp('-----[^-]+-----'), '').replaceAll(RegExp(r'\s'), ''),
   );
 
   /// A new random secret or token: [bytes] random bytes, URL-safe text.
