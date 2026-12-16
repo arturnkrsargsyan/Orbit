@@ -18,6 +18,11 @@ abstract final class SettingKeys {
 
   /// UTC milliseconds of the last "Not now" on the backup reminder.
   static const backupReminderSnoozedAt = 'backup_reminder_snoozed_at';
+
+  /// The PC's sync certificate and its private key, PEM (vault: D041).
+  /// Made at first pairing; never exported, synced or backed up.
+  static const syncCertificate = 'sync_certificate';
+  static const syncPrivateKey = 'sync_private_key';
 }
 
 /// Plain key/value access to the local `settings` table.

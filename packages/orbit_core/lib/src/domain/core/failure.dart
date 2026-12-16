@@ -80,3 +80,48 @@ final class SyncRefusedFailure extends Failure {
 final class SyncDataFailure extends Failure {
   const SyncDataFailure(super.message);
 }
+
+/// What went wrong reaching a paired device (vault: D041).
+enum SyncConnectionProblem {
+  /// This phone isn't paired with a PC yet.
+  notPaired,
+
+  /// Nothing answered: Orbit closed on the PC, or another network.
+  unreachable,
+
+  /// The connection dropped part way; nothing half-done was saved.
+  lost,
+
+  /// Something answered but isn't the paired device (its certificate or
+  /// ID doesn't match).
+  wrongDevice,
+
+  /// The PC no longer knows this phone (it was forgotten there).
+  forgotten,
+
+  /// The pairing code was wrong, used, or older than its few minutes.
+  codeExpired,
+}
+
+/// Syncing over the network didn't happen; [problem] says why.
+final class SyncConnectionFailure extends Failure {
+  SyncConnectionFailure(this.problem, {this.peerName})
+    : super(switch (problem) {
+        SyncConnectionProblem.notPaired => 'Pair with your PC first',
+        SyncConnectionProblem.unreachable =>
+          'Can’t find ${peerName ?? 'your PC'}. Is Orbit open on it, '
+              'on the same Wi-Fi?',
+        SyncConnectionProblem.lost =>
+          'The connection to ${peerName ?? 'the other device'} dropped. '
+              'Try again.',
+        SyncConnectionProblem.wrongDevice =>
+          'That isn’t ${peerName ?? 'the paired device'}. Pair again.',
+        SyncConnectionProblem.forgotten =>
+          '${peerName ?? 'Your PC'} has forgotten this phone. Pair again.',
+        SyncConnectionProblem.codeExpired =>
+          'That code has expired. Show a new one on the PC.',
+      });
+
+  final SyncConnectionProblem problem;
+  final String? peerName;
+}

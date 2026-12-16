@@ -6,9 +6,11 @@ import 'package:orbit_core/src/domain/core/failure.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/sync/device_identity.dart';
 import 'package:orbit_core/src/domain/sync/i_sync_repository.dart';
+import 'package:orbit_core/src/domain/sync/paired_device.dart';
 import 'package:orbit_core/src/domain/sync/sync_message.dart';
 import 'package:orbit_core/src/infrastructure/core/guard.dart';
 import 'package:orbit_core/src/infrastructure/database/change_tracking.dart';
+import 'package:orbit_core/src/infrastructure/database/database_watch.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:orbit_core/src/infrastructure/sync/record_merger.dart';
 
@@ -111,6 +113,40 @@ class SyncRepositoryImpl implements ISyncRepository {
   @override
   FutureResult<void> acknowledged(SyncHello peer, SyncAck ack) =>
       guard('finish the sync', () => _heardFrom(peer));
+
+  @override
+  Stream<Result<List<PairedDevice>>> watchPaired() => _db.watchLoad(
+    {_db.syncPeers},
+    'watch paired devices',
+    () async => [
+      for (final row
+          in await (_db.select(_db.syncPeers)
+                ..where(
+                  (p) => p.fingerprint.isNotNull() | p.tokenHash.isNotNull(),
+                )
+                ..orderBy([(p) => OrderingTerm.asc(p.name)]))
+              .get())
+        PairedDevice(
+          deviceId: row.deviceId,
+          name: row.name ?? row.deviceId,
+          lastSyncAt: switch (row.lastSyncAt) {
+            final millis? => DateTime.fromMillisecondsSinceEpoch(
+              millis,
+              isUtc: true,
+            ),
+            null => null,
+          },
+        ),
+    ],
+  );
+
+  @override
+  FutureResult<void> forget(String deviceId) => guard(
+    'forget the device',
+    () => (_db.delete(
+      _db.syncPeers,
+    )..where((p) => p.deviceId.equals(deviceId))).go(),
+  );
 
   /// Notes the sync with [peer], and with [upTo] how far its changes are
   /// here. Never moves back: an old message can't undo a newer sync.

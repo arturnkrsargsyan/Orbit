@@ -17,6 +17,22 @@ class SyncPeers extends Table {
   /// UTC milliseconds of the last sync that finished.
   IntColumn get lastSyncAt => integer().nullable()();
 
+  // Pairing (vault: D041). A paired PC, on the phone, has [fingerprint],
+  // [token] and [address]; a paired phone, on the PC, has [tokenHash].
+
+  /// SHA-256 of the PC's certificate, hex: the only one accepted.
+  TextColumn get fingerprint => text().nullable()();
+
+  /// What the PC gave this phone at pairing, shown on every sync.
+  TextColumn get token => text().nullable()();
+
+  /// SHA-256 of the token given to the phone, hex; the token itself isn't
+  /// kept here.
+  TextColumn get tokenHash => text().nullable()();
+
+  /// Where the PC answered last, `host:port`, tried first next time.
+  TextColumn get address => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {deviceId};
 }

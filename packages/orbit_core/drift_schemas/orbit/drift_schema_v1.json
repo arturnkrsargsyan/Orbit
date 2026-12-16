@@ -2208,6 +2208,46 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "fingerprint",
+            "getter_name": "fingerprint",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "token",
+            "getter_name": "token",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "token_hash",
+            "getter_name": "tokenHash",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "address",
+            "getter_name": "address",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -2574,7 +2614,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"sync_peers\" (\"device_id\" TEXT NOT NULL, \"name\" TEXT NULL, \"received_up_to\" INTEGER NOT NULL DEFAULT 0, \"last_sync_at\" INTEGER NULL, PRIMARY KEY (\"device_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"sync_peers\" (\"device_id\" TEXT NOT NULL, \"name\" TEXT NULL, \"received_up_to\" INTEGER NOT NULL DEFAULT 0, \"last_sync_at\" INTEGER NULL, \"fingerprint\" TEXT NULL, \"token\" TEXT NULL, \"token_hash\" TEXT NULL, \"address\" TEXT NULL, PRIMARY KEY (\"device_id\"));"
         }
       ]
     },

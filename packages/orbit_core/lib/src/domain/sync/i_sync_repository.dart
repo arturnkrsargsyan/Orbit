@@ -1,5 +1,6 @@
 import 'package:orbit_core/src/domain/backup/backup.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
+import 'package:orbit_core/src/domain/sync/paired_device.dart';
 import 'package:orbit_core/src/domain/sync/sync_message.dart';
 
 /// Two-way sync with a paired device, without the connection (vault: Sync,
@@ -28,4 +29,10 @@ abstract interface class ISyncRepository {
 
   /// [peer] confirmed it saved this device's changes.
   FutureResult<void> acknowledged(SyncHello peer, SyncAck ack);
+
+  /// The devices this one is paired with (vault: D041).
+  Stream<Result<List<PairedDevice>>> watchPaired();
+
+  /// Unpairs [deviceId]: it can't sync here until paired again.
+  FutureResult<void> forget(String deviceId);
 }
