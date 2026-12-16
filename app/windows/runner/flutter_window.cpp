@@ -65,6 +65,17 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+    case WM_GETMINMAXINFO: {
+      // Smallest window, in logical pixels: about a phone, which every
+      // screen is built to fit (vault: D039).
+      constexpr int kMinWidth = 400;
+      constexpr int kMinHeight = 600;
+      const double scale = FlutterDesktopGetDpiForHWND(hwnd) / 96.0;
+      auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
+      info->ptMinTrackSize.x = static_cast<LONG>(kMinWidth * scale);
+      info->ptMinTrackSize.y = static_cast<LONG>(kMinHeight * scale);
+      return 0;
+    }
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
