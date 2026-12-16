@@ -34,11 +34,9 @@ class SyncTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => Locator.syncPeersWatcherCubit..start()),
-        BlocProvider(create: (_) => Locator.syncPerformerCubit),
-      ],
+    // The paired devices come from Settings (SyncPeersWatcherCubit).
+    return BlocProvider(
+      create: (_) => Locator.syncPerformerCubit,
       child: BlocListener<SyncPerformerCubit, SyncPerformerState>(
         listener: (context, state) {
           final message = state.whenOrNull(

@@ -24,8 +24,12 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
   const SettingsScreen({super.key});
 
   @override
-  Widget wrappedRoute(BuildContext context) => BlocProvider(
-    create: (_) => Locator.backupStatusWatcherCubit..start(),
+  Widget wrappedRoute(BuildContext context) => MultiBlocProvider(
+    providers: [
+      BlocProvider(create: (_) => Locator.backupStatusWatcherCubit..start()),
+      // Sync's tiles and Clear all data both need the paired devices.
+      BlocProvider(create: (_) => Locator.syncPeersWatcherCubit..start()),
+    ],
     child: this,
   );
 

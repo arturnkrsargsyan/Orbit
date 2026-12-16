@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/backup/backup_status_watcher/backup_status_watcher_cubit.dart';
 import 'package:orbit/application/data/data_reset_performer/data_reset_performer_cubit.dart';
+import 'package:orbit/application/sync/sync_peers_watcher/sync_peers_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/backup/widgets/backup_labels.dart';
 import 'package:orbit/presentation/settings/widgets/clear_all_dialog.dart';
@@ -22,8 +23,13 @@ class ClearAllTile extends StatelessWidget {
       LocalMoment.now(clock).date,
       clock.currentUtcOffset(),
     );
+    final paired = context.read<SyncPeersWatcherCubit>().state.devices;
     final cubit = context.read<DataResetPerformerCubit>();
-    if (await showClearAllDialog(context, backupLine: backupLine)) {
+    if (await showClearAllDialog(
+      context,
+      backupLine: backupLine,
+      hasPairedDevices: paired.isNotEmpty,
+    )) {
       await cubit.clearAll();
     }
   }

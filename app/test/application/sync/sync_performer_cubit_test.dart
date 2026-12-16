@@ -5,19 +5,23 @@ import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
 import '../../helpers/fake_sync_device.dart';
+import '../../helpers/fake_sync_discovery.dart';
 
 void main() {
   late FakeSyncRepository repository;
   late FakeSyncClient client;
+  late FakeSyncDiscovery discovery;
   late SyncPerformerCubit cubit;
 
   setUp(() {
     repository = FakeSyncRepository();
     client = FakeSyncClient(repository: repository);
+    discovery = FakeSyncDiscovery();
     cubit = SyncPerformerCubit(
       client,
       repository,
       const FakeSyncDevice(SyncRole.client),
+      discovery,
     );
   });
   tearDown(() => cubit.close());
@@ -72,6 +76,30 @@ void main() {
         'Can’t find Desk PC. Is Orbit open on it, on the same Wi-Fi?',
       ),
     );
+  });
+
+  test('when the last address is quiet, it looks on the network', () async {
+    repository.put(const PairedDevice(deviceId: 'pc', name: 'Desk PC'));
+    const there = SyncAddress('192.168.1.30', 47820);
+    discovery.found = [there];
+    client.failNext = SyncConnectionFailure(
+      SyncConnectionProblem.unreachable,
+      peerName: 'Desk PC',
+    );
+    await cubit.syncNow();
+    expect(discovery.searches, 1);
+    expect(client.lastFound, [there]);
+    expect(cubit.state, isA<SyncPerformerState>());
+    expect(client.syncs, 1);
+  });
+
+  test('other failures don’t start a search', () async {
+    client.failNext = SyncConnectionFailure(
+      SyncConnectionProblem.forgotten,
+      peerName: 'Desk PC',
+    );
+    await cubit.syncNow();
+    expect(discovery.searches, 0);
   });
 
   test('anything unexpected gets a general line', () async {

@@ -3,23 +3,32 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 
 /// Asks before deleting everything, firmly: the word must be typed, so it
 /// can't happen by a stray tap (vault: D038). [backupLine] says how recent
-/// the last backup is. Completes with true to clear.
+/// the last backup is; with [hasPairedDevices], that sync brings the data
+/// back (vault: D040). Completes with true to clear.
 Future<bool> showClearAllDialog(
   BuildContext context, {
   required String backupLine,
+  bool hasPairedDevices = false,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (_) => _ClearAllDialog(backupLine: backupLine),
+    builder: (_) => _ClearAllDialog(
+      backupLine: backupLine,
+      hasPairedDevices: hasPairedDevices,
+    ),
   );
   return confirmed ?? false;
 }
 
 /// Stateful for the typed word.
 class _ClearAllDialog extends StatefulWidget {
-  const _ClearAllDialog({required this.backupLine});
+  const _ClearAllDialog({
+    required this.backupLine,
+    required this.hasPairedDevices,
+  });
 
   final String backupLine;
+  final bool hasPairedDevices;
 
   @override
   State<_ClearAllDialog> createState() => _ClearAllDialogState();
@@ -56,6 +65,13 @@ class _ClearAllDialogState extends State<_ClearAllDialog> {
             ),
             const SizedBox(height: OrbitSpacing.md),
             Text('${widget.backupLine}.'),
+            if (widget.hasPairedDevices) ...[
+              const SizedBox(height: OrbitSpacing.md),
+              const Text(
+                'Your paired devices will send their data back on the next '
+                'sync.',
+              ),
+            ],
             const SizedBox(height: OrbitSpacing.lg),
             TextField(
               controller: _typed,

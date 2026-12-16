@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/sync/pairing_holder/pairing_holder_cubit.dart';
@@ -52,6 +53,15 @@ class _PairPhoneSheet extends StatelessWidget {
               textAlign: TextAlign.center,
               style: context.text.bodyMedium,
             ),
+            // Listening for the phone is what makes Windows ask (D041).
+            if (defaultTargetPlatform == TargetPlatform.windows) ...[
+              const SizedBox(height: OrbitSpacing.sm),
+              Text(
+                'If Windows asks, allow Orbit on private networks.',
+                textAlign: TextAlign.center,
+                style: context.text.bodySmall,
+              ),
+            ],
             const SizedBox(height: OrbitSpacing.lg),
             SizedBox.square(
               dimension: _qrSize,

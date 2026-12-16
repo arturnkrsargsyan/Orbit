@@ -9,6 +9,7 @@ import 'package:orbit/presentation/core/ui/layout/breakpoints.dart';
 import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/interactions/open_interaction_form.dart';
+import 'package:orbit/presentation/sync/widgets/sync_in_background.dart';
 
 /// The four main tabs: bottom navigation on phones, a side rail on wide
 /// screens (vault: D011 Navigation).
@@ -25,13 +26,22 @@ class HomeShellScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AutoTabsRouter(
-      routes: const [TodayRoute(), PeopleRoute(), InsightsRoute(), MapRoute()],
-      transitionBuilder: (context, child, animation) =>
-          FadeTransition(opacity: animation, child: child),
-      builder: (context, child) => PageShortcuts(
-        shortcuts: _shortcuts(context, AutoTabsRouter.of(context)),
-        child: _shell(context, child),
+    // Here, not above the app: the shell is under every page and has a
+    // Scaffold, so a sync's news always has somewhere to show.
+    return SyncInBackground(
+      child: AutoTabsRouter(
+        routes: const [
+          TodayRoute(),
+          PeopleRoute(),
+          InsightsRoute(),
+          MapRoute(),
+        ],
+        transitionBuilder: (context, child, animation) =>
+            FadeTransition(opacity: animation, child: child),
+        builder: (context, child) => PageShortcuts(
+          shortcuts: _shortcuts(context, AutoTabsRouter.of(context)),
+          child: _shell(context, child),
+        ),
       ),
     );
   }

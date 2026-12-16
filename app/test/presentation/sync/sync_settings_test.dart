@@ -119,7 +119,12 @@ void main() {
         ],
       );
       final client = FakeSyncClient(repository: sync, now: testClock.nowUtc)
-        ..received = const MergeSummary(added: 3, updated: 2, alreadyHad: 0);
+        ..received = const MergeSummary(added: 3, updated: 2, alreadyHad: 0)
+        // The sync on opening the app finds the PC off.
+        ..failNext = SyncConnectionFailure(
+          SyncConnectionProblem.unreachable,
+          peerName: 'Desk PC',
+        );
       await pumpOrbitApp(
         tester,
         clock: testClock,
@@ -130,6 +135,7 @@ void main() {
       await openSettings(tester);
       expect(find.text('Last synced 5 min ago'), findsOneWidget);
 
+      expect(client.syncs, 0);
       await tester.tap(find.text('Sync now'));
       await tester.pumpAndSettle();
       expect(client.syncs, 1);

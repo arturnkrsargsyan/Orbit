@@ -33,6 +33,8 @@ import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.
 import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
 import 'package:orbit/application/sync/pairing_holder/pairing_holder_cubit.dart';
 import 'package:orbit/application/sync/sync_device.dart';
+import 'package:orbit/application/sync/sync_discovery.dart';
+import 'package:orbit/application/sync/sync_host_runner.dart';
 import 'package:orbit/application/sync/sync_peers_watcher/sync_peers_watcher_cubit.dart';
 import 'package:orbit/application/sync/sync_performer/sync_performer_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
@@ -46,6 +48,7 @@ import 'package:orbit_core/testing.dart';
 
 import 'fake_backup_files.dart';
 import 'fake_sync_device.dart';
+import 'fake_sync_discovery.dart';
 
 /// Registers test doubles in GetIt and pumps the whole app.
 Future<void> pumpOrbitApp(
@@ -64,6 +67,7 @@ Future<void> pumpOrbitApp(
   FakeSyncRepository? sync,
   FakeSyncHost? syncHost,
   FakeSyncClient? syncClient,
+  FakeSyncDiscovery? syncDiscovery,
 
   /// Which side of sync this device plays; a phone unless said.
   SyncRole syncRole = SyncRole.client,
@@ -109,6 +113,19 @@ Future<void> pumpOrbitApp(
     ..registerSingleton<ISyncHost>(syncHost ?? FakeSyncHost())
     ..registerSingleton<ISyncClient>(syncClient ?? FakeSyncClient())
     ..registerSingleton<SyncDevice>(FakeSyncDevice(syncRole))
+    ..registerSingleton<SyncDiscovery>(syncDiscovery ?? FakeSyncDiscovery())
+    ..registerSingleton<DeviceIdentity>(
+      DeviceIdentity(syncRole == SyncRole.host ? 'pc' : 'phone'),
+    )
+    ..registerLazySingleton<SyncHostRunner>(
+      () => SyncHostRunner(
+        getIt<ISyncHost>(),
+        getIt<ISyncRepository>(),
+        getIt<SyncDiscovery>(),
+        getIt<SyncDevice>(),
+        getIt<DeviceIdentity>(),
+      ),
+    )
     ..registerFactory<SyncPeersWatcherCubit>(
       () =>
           SyncPeersWatcherCubit(getIt<ISyncRepository>(), getIt<SyncDevice>()),
@@ -118,6 +135,7 @@ Future<void> pumpOrbitApp(
         getIt<ISyncClient>(),
         getIt<ISyncRepository>(),
         getIt<SyncDevice>(),
+        getIt<SyncDiscovery>(),
       ),
     )
     ..registerFactory<PairingHolderCubit>(
