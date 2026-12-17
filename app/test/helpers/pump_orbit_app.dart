@@ -16,6 +16,7 @@ import 'package:orbit/application/interactions/people_picker_watcher/people_pick
 import 'package:orbit/application/interactions/person_interactions_watcher/person_interactions_watcher_cubit.dart';
 import 'package:orbit/application/map/map_layout_runner.dart';
 import 'package:orbit/application/map/map_watcher/map_watcher_cubit.dart';
+import 'package:orbit/application/mood_widget/mood_widget.dart';
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
@@ -48,6 +49,7 @@ import 'package:orbit_core/src/infrastructure/insights/insight_data_repository_i
 import 'package:orbit_core/testing.dart';
 
 import 'fake_backup_files.dart';
+import 'fake_mood_widget.dart';
 import 'fake_sync_device.dart';
 import 'fake_sync_discovery.dart';
 
@@ -69,6 +71,8 @@ Future<void> pumpOrbitApp(
   FakeSyncHost? syncHost,
   FakeSyncClient? syncClient,
   FakeSyncDiscovery? syncDiscovery,
+  FakeMoodWidget? moodWidget,
+  FakeDataRefresher? dataRefresher,
 
   /// Which side of sync this device plays; a phone unless said.
   SyncRole syncRole = SyncRole.client,
@@ -114,6 +118,8 @@ Future<void> pumpOrbitApp(
     ..registerSingleton<ISyncHost>(syncHost ?? FakeSyncHost())
     ..registerSingleton<ISyncClient>(syncClient ?? FakeSyncClient())
     ..registerSingleton<SyncDevice>(FakeSyncDevice(syncRole))
+    ..registerSingleton<MoodWidget>(moodWidget ?? FakeMoodWidget())
+    ..registerSingleton<IDataRefresher>(dataRefresher ?? FakeDataRefresher())
     ..registerSingleton<SyncDiscovery>(syncDiscovery ?? FakeSyncDiscovery())
     ..registerSingleton<DeviceIdentity>(
       DeviceIdentity(syncRole == SyncRole.host ? 'pc' : 'phone'),

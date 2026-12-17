@@ -13,6 +13,9 @@ import 'package:orbit/application/interactions/interaction_performer/interaction
 import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
 import 'package:orbit/application/interactions/person_interactions_watcher/person_interactions_watcher_cubit.dart';
 import 'package:orbit/application/map/map_watcher/map_watcher_cubit.dart';
+import 'package:orbit/application/mood_widget/mood_widget.dart';
+import 'package:orbit/application/mood_widget/mood_widget_mirror.dart';
+import 'package:orbit/application/mood_widget/widget_mood_saver.dart';
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
@@ -114,6 +117,10 @@ abstract final class Locator {
   static WelcomePerformerCubit get welcomePerformerCubit =>
       _getIt<WelcomePerformerCubit>();
   static SyncDevice get syncDevice => _getIt<SyncDevice>();
+  static MoodWidget get moodWidget => _getIt<MoodWidget>();
+  static MoodWidgetMirror get moodWidgetMirror => _getIt<MoodWidgetMirror>();
+  static WidgetMoodSaver get widgetMoodSaver => _getIt<WidgetMoodSaver>();
+  static IDataRefresher get dataRefresher => _getIt<IDataRefresher>();
   static ISyncRepository get syncRepository => _getIt<ISyncRepository>();
   static SyncPreferenceHolderCubit get syncPreferenceHolderCubit =>
       _getIt<SyncPreferenceHolderCubit>();
