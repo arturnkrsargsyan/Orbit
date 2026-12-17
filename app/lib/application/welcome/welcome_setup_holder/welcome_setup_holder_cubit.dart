@@ -6,6 +6,7 @@ import 'package:orbit/application/mood_widget/widget_nudges.dart';
 import 'package:orbit/application/mood_widget/widget_setup.dart';
 import 'package:orbit/application/reminders/reminder_notifications.dart';
 import 'package:orbit/application/reminders/reminder_nudges.dart';
+import 'package:orbit/application/welcome/welcome_step.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 part 'welcome_setup_holder_cubit.freezed.dart';

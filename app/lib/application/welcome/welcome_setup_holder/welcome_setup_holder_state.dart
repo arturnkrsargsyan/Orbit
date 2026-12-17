@@ -19,4 +19,16 @@ abstract class WelcomeSetupHolderState with _$WelcomeSetupHolderState {
     /// What "Turn on" will turn on; every kind until changed.
     @Default(ReminderNudges.allOn) ReminderSettings reminders,
   }) = _WelcomeSetupHolderState;
+
+  const WelcomeSetupHolderState._();
+
+  /// The pages to show: the widget and reminders pages only where the
+  /// phone has them.
+  List<WelcomeStep> get steps => [
+    WelcomeStep.intro,
+    WelcomeStep.privacy,
+    if (widgetSupported) WelcomeStep.widget,
+    if (remindersSupported) WelcomeStep.reminders,
+    WelcomeStep.start,
+  ];
 }
