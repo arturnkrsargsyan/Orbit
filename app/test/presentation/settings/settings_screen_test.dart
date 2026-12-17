@@ -59,6 +59,9 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // Built just below the edge counts as found: bring it fully in.
+    await tester.ensureVisible(find.text('About Orbit'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('About Orbit'));
     await tester.pumpAndSettle();
 

@@ -16,6 +16,9 @@ import 'package:orbit/application/map/map_watcher/map_watcher_cubit.dart';
 import 'package:orbit/application/mood_widget/mood_widget.dart';
 import 'package:orbit/application/mood_widget/mood_widget_mirror.dart';
 import 'package:orbit/application/mood_widget/widget_mood_saver.dart';
+import 'package:orbit/application/mood_widget/widget_nudges.dart';
+import 'package:orbit/application/mood_widget/widget_setup.dart';
+import 'package:orbit/application/mood_widget/widget_setup_holder/widget_setup_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
@@ -41,6 +44,7 @@ import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
+import 'package:orbit/presentation/core/ui/prompt_queue.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Typed access to registered dependencies.
@@ -118,6 +122,12 @@ abstract final class Locator {
       _getIt<WelcomePerformerCubit>();
   static SyncDevice get syncDevice => _getIt<SyncDevice>();
   static MoodWidget get moodWidget => _getIt<MoodWidget>();
+  static IMoodRepository get moods => _getIt<IMoodRepository>();
+  static WidgetSetup get widgetSetup => _getIt<WidgetSetup>();
+  static WidgetNudges get widgetNudges => _getIt<WidgetNudges>();
+  static WidgetSetupHolderCubit get widgetSetupHolderCubit =>
+      _getIt<WidgetSetupHolderCubit>();
+  static PromptQueue get promptQueue => _getIt<PromptQueue>();
   static MoodWidgetMirror get moodWidgetMirror => _getIt<MoodWidgetMirror>();
   static WidgetMoodSaver get widgetMoodSaver => _getIt<WidgetMoodSaver>();
   static IDataRefresher get dataRefresher => _getIt<IDataRefresher>();

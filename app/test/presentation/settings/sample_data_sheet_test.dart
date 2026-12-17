@@ -22,6 +22,9 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // Built just below the edge counts as found: bring it fully in.
+    await tester.ensureVisible(find.text('Add sample data'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add sample data'));
     await tester.pumpAndSettle();
 

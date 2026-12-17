@@ -11,6 +11,7 @@ import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/section_label.dart';
+import 'package:orbit/presentation/mood_widget/widget_setup_tiles.dart';
 import 'package:orbit/presentation/settings/widgets/backup_tiles.dart';
 import 'package:orbit/presentation/settings/widgets/clear_all_tile.dart';
 import 'package:orbit/presentation/settings/widgets/sample_data_tile.dart';
@@ -70,6 +71,7 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
           ),
           const SectionLabel('Sync'),
           const SyncTiles(),
+          const WidgetSetupTiles(),
           const SectionLabel('Backup'),
           const BackupTiles(),
           const SectionLabel('Your data'),

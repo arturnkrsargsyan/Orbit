@@ -17,6 +17,9 @@ import 'package:orbit/application/interactions/person_interactions_watcher/perso
 import 'package:orbit/application/map/map_layout_runner.dart';
 import 'package:orbit/application/map/map_watcher/map_watcher_cubit.dart';
 import 'package:orbit/application/mood_widget/mood_widget.dart';
+import 'package:orbit/application/mood_widget/widget_nudges.dart';
+import 'package:orbit/application/mood_widget/widget_setup.dart';
+import 'package:orbit/application/mood_widget/widget_setup_holder/widget_setup_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
@@ -44,6 +47,7 @@ import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
 import 'package:orbit/presentation/app/app.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
+import 'package:orbit/presentation/core/ui/prompt_queue.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/src/infrastructure/insights/insight_data_repository_impl.dart';
 import 'package:orbit_core/testing.dart';
@@ -52,6 +56,7 @@ import 'fake_backup_files.dart';
 import 'fake_mood_widget.dart';
 import 'fake_sync_device.dart';
 import 'fake_sync_discovery.dart';
+import 'fake_widget_setup.dart';
 
 /// Registers test doubles in GetIt and pumps the whole app.
 Future<void> pumpOrbitApp(
@@ -72,6 +77,9 @@ Future<void> pumpOrbitApp(
   FakeSyncClient? syncClient,
   FakeSyncDiscovery? syncDiscovery,
   FakeMoodWidget? moodWidget,
+
+  /// Placed already by default, so tests aren't met by the suggestion.
+  FakeWidgetSetup? widgetSetup,
   FakeDataRefresher? dataRefresher,
 
   /// Which side of sync this device plays; a phone unless said.
@@ -119,6 +127,25 @@ Future<void> pumpOrbitApp(
     ..registerSingleton<ISyncClient>(syncClient ?? FakeSyncClient())
     ..registerSingleton<SyncDevice>(FakeSyncDevice(syncRole))
     ..registerSingleton<MoodWidget>(moodWidget ?? FakeMoodWidget())
+    ..registerSingleton<WidgetSetup>(
+      widgetSetup ?? FakeWidgetSetup(onHomeScreen: true),
+    )
+    ..registerLazySingleton<PromptQueue>(PromptQueue.new)
+    ..registerFactory<WidgetNudges>(
+      () => WidgetNudges(
+        getIt<ISettingsRepository>(),
+        getIt<MoodWidget>(),
+        getIt<WidgetSetup>(),
+        getIt<Clock>(),
+      ),
+    )
+    ..registerFactory<WidgetSetupHolderCubit>(
+      () => WidgetSetupHolderCubit(
+        getIt<MoodWidget>(),
+        getIt<WidgetSetup>(),
+        getIt<WidgetNudges>(),
+      ),
+    )
     ..registerSingleton<IDataRefresher>(dataRefresher ?? FakeDataRefresher())
     ..registerSingleton<SyncDiscovery>(syncDiscovery ?? FakeSyncDiscovery())
     ..registerSingleton<DeviceIdentity>(

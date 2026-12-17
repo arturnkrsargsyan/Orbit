@@ -99,6 +99,14 @@ void main() {
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Theme preview'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // Built just below the edge counts as found: bring it fully in.
+    await tester.ensureVisible(find.text('Theme preview'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Theme preview'));
     await tester.pumpAndSettle();
 

@@ -81,7 +81,10 @@ class _SyncInBackgroundState extends State<SyncInBackground> {
     if (choice == SyncOnOpen.ask) {
       if (!mounted) return;
       _asking = true;
-      final answer = await showSyncAskDialog(context, pcName: pc.name);
+      // Waits its turn: the widget's questions may come up on opening too.
+      final answer = await Locator.promptQueue.add(
+        () => showSyncAskDialog(context, pcName: pc.name),
+      );
       _asking = false;
       switch (answer) {
         case SyncAskAnswer.notNow:
