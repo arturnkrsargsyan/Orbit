@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/mood_widget/widget_setup.dart';
 import 'package:orbit/application/mood_widget/widget_setup_holder/widget_setup_holder_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/ui/widgets/section_label.dart';
+import 'package:orbit/presentation/mood_widget/widget_how_to.dart';
 
 /// Settings' home-screen widget section (vault: D043): placing the widget,
 /// and on Xiaomi phones, Autostart. Shown only where the widget exists.
@@ -74,7 +76,7 @@ class _WidgetSetupTilesState extends State<WidgetSetupTiles> {
   static String _placeLine(WidgetSetupHolderState state) {
     if (state.onHomeScreen) return 'It’s on your home screen';
     if (state.canPin) return 'Log your mood in one tap';
-    return 'Long-press your home screen, then Widgets → Orbit';
+    return widgetHowTo(defaultTargetPlatform);
   }
 
   static String _autostartLine(AutostartState state) => switch (state) {

@@ -16,6 +16,8 @@ class PlatformWidgetSetup implements WidgetSetup {
   bool get _android =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  bool get _ios => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   @override
   Future<bool> canPin() async =>
       _android && (await HomeWidget.isRequestPinWidgetSupported() ?? false);
@@ -28,9 +30,11 @@ class PlatformWidgetSetup implements WidgetSetup {
     );
   }
 
+  /// iOS can't place a widget for you, so [canPin] stays false there and
+  /// Orbit explains how to add it; but it can say whether it's placed.
   @override
   Future<bool> isOnHomeScreen() async {
-    if (!_android) return false;
+    if (!_android && !_ios) return false;
     final placed = await HomeWidget.getInstalledWidgets();
     return placed.isNotEmpty;
   }

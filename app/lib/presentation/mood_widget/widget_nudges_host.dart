@@ -65,10 +65,12 @@ class _WidgetNudgesHostState extends State<WidgetNudgesHost> {
 
   Future<void> _suggest() async {
     final needsAutostart = await _nudges.needsAutostart();
+    final canPin = await Locator.widgetSetup.canPin();
     if (!mounted) return;
     final add = await showWidgetSuggestionDialog(
       context,
       needsAutostart: needsAutostart,
+      canPin: canPin,
     );
     await _nudges.markSuggested();
     if (!add) return;

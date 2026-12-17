@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/mood_widget/widget_setup.dart';
@@ -47,6 +48,31 @@ void main() {
     expect(settings.widgetPrompts.suggested, isTrue);
     // Not a Xiaomi phone: nothing more to ask.
     expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('on iOS the suggestion says how to add it by hand', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final settings = FakeSettingsRepository();
+    final setup = FakeWidgetSetup(pinSupported: false);
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      settings: settings,
+      moods: FakeMoodRepository(entries: moods(3)),
+      widgetSetup: setup,
+    );
+    await settle(tester);
+    expect(find.textContaining('Add Widget'), findsOneWidget);
+    // Nothing to place: no Add widget button to promise it.
+    expect(find.text('Add widget'), findsNothing);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(setup.pins, 0);
+    expect(settings.widgetPrompts.suggested, isTrue);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('the third mood brings the suggestion', (tester) async {
@@ -161,6 +187,22 @@ void main() {
       await tester.tap(find.text('Add to home screen'));
       await tester.pumpAndSettle();
       expect(setup.pins, 1);
+    });
+
+    testWidgets('on iOS, says how to add it by hand', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pumpOrbitApp(
+        tester,
+        settings: FakeSettingsRepository(
+          widgetPrompts: const WidgetPrompts(suggested: true),
+        ),
+        widgetSetup: FakeWidgetSetup(pinSupported: false),
+      );
+      await openSettings(tester);
+      expect(find.textContaining('Add Widget'), findsOneWidget);
+      expect(find.text('Allow Autostart'), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('on Xiaomi, opens Autostart and says if it’s off', (
