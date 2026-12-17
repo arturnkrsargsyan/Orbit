@@ -11,6 +11,8 @@ Future<void> runOrbit() async {
   // follows the newest mood from here on.
   await Locator.moodWidget.listenForTaps();
   Locator.moodWidgetMirror.start();
+  // Mood reminders (vault: D047): planned now and whenever a mood changes.
+  Locator.reminderScheduler.start();
   // Load the saved theme before the first frame, so it never flashes.
   await Locator.appearanceHolderCubit.load();
   // If it can't be read, better no welcome than one on every launch.

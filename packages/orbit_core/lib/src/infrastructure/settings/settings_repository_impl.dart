@@ -1,12 +1,16 @@
+import 'dart:convert';
+
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/people_sort.dart';
+import 'package:orbit_core/src/domain/reminders/reminder_settings.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/i_settings_repository.dart';
 import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
 import 'package:orbit_core/src/domain/settings/widget_prompts.dart';
 import 'package:orbit_core/src/infrastructure/core/guard.dart';
+import 'package:orbit_core/src/infrastructure/settings/reminder_settings_json.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
 
 @LazySingleton(as: ISettingsRepository)
@@ -108,6 +112,26 @@ class SettingsRepositoryImpl implements ISettingsRepository {
             '${quiet.toUtc().millisecondsSinceEpoch}',
           );
         }
+        return unit;
+      });
+
+  @override
+  FutureResult<ReminderSettings> getReminderSettings() =>
+      guard('read the reminders', () async {
+        final saved = await _store.read(SettingKeys.reminders);
+        if (saved == null) return const ReminderSettings();
+        return ReminderSettingsJson.fromJson(
+          jsonDecode(saved) as Map<String, Object?>,
+        );
+      });
+
+  @override
+  FutureResult<Unit> setReminderSettings(ReminderSettings settings) =>
+      guard('save the reminders', () async {
+        await _store.write(
+          SettingKeys.reminders,
+          jsonEncode(ReminderSettingsJson.toJson(settings)),
+        );
         return unit;
       });
 

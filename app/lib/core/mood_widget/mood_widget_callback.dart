@@ -20,4 +20,7 @@ Future<void> moodWidgetTapped(Uri? uri) async {
   await (_ready ??= configureDependencies());
   final saved = await Locator.widgetMoodSaver.save(tap);
   saved.match((failure) => log('Widget mood: ${failure.message}'), (_) {});
+  // A logged mood changes the reminders (vault: D047): none in the next
+  // hour, a follow-up after a low one. The app may not be running to see it.
+  await Locator.reminderScheduler.replan();
 }

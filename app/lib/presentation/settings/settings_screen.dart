@@ -12,14 +12,15 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/section_label.dart';
 import 'package:orbit/presentation/mood_widget/widget_setup_tiles.dart';
+import 'package:orbit/presentation/reminders/reminder_tiles.dart';
 import 'package:orbit/presentation/settings/widgets/backup_tiles.dart';
 import 'package:orbit/presentation/settings/widgets/clear_all_tile.dart';
 import 'package:orbit/presentation/settings/widgets/sample_data_tile.dart';
 import 'package:orbit/presentation/sync/widgets/sync_tiles.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Appearance, sync, backup, your data, about, and the developer tools (vault:
-/// Basic screens, D038).
+/// Appearance, sync, the widget, reminders, backup, your data, about, and
+/// the developer tools (vault: Basic screens, D038, D047).
 @RoutePage()
 class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
   const SettingsScreen({super.key});
@@ -72,6 +73,7 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
           const SectionLabel('Sync'),
           const SyncTiles(),
           const WidgetSetupTiles(),
+          const ReminderTiles(),
           const SectionLabel('Backup'),
           const BackupTiles(),
           const SectionLabel('Your data'),

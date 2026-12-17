@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/people_sort.dart';
+import 'package:orbit_core/src/domain/reminders/reminder_settings.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
 import 'package:orbit_core/src/domain/settings/widget_prompts.dart';
@@ -30,4 +31,8 @@ abstract interface class ISettingsRepository {
   /// What was already said about the home-screen widget; nothing at first.
   FutureResult<WidgetPrompts> getWidgetPrompts();
   FutureResult<Unit> setWidgetPrompts(WidgetPrompts prompts);
+
+  /// The mood reminders (vault: D047); all off if none were saved.
+  FutureResult<ReminderSettings> getReminderSettings();
+  FutureResult<Unit> setReminderSettings(ReminderSettings settings);
 }

@@ -13,6 +13,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications (mood reminders, vault: D047) uses
+        // newer Java time APIs on older Android.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -61,4 +64,6 @@ flutter {
 dependencies {
     // The home-screen widget (vault: D043); the version home_widget builds on.
     implementation("androidx.glance:glance-appwidget:1.2.0")
+    // For isCoreLibraryDesugaringEnabled above.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

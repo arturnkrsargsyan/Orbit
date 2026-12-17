@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/people_sort.dart';
+import 'package:orbit_core/src/domain/reminders/reminder_settings.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/i_settings_repository.dart';
 import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
@@ -16,7 +17,11 @@ class FakeSettingsRepository implements ISettingsRepository {
     this.welcomeSeen = true,
     this.syncOnOpen = SyncOnOpen.ask,
     this.widgetPrompts = const WidgetPrompts(),
+    this.reminders = const ReminderSettings(),
   });
+
+  /// The mood reminders.
+  ReminderSettings reminders;
 
   /// What was already said about the home-screen widget.
   WidgetPrompts widgetPrompts;
@@ -100,6 +105,16 @@ class FakeSettingsRepository implements ISettingsRepository {
   @override
   FutureResult<Unit> setWidgetPrompts(WidgetPrompts prompts) async {
     widgetPrompts = prompts;
+    return const Right(unit);
+  }
+
+  @override
+  FutureResult<ReminderSettings> getReminderSettings() async =>
+      Right(reminders);
+
+  @override
+  FutureResult<Unit> setReminderSettings(ReminderSettings settings) async {
+    reminders = settings;
     return const Right(unit);
   }
 }

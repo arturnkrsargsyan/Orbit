@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import home_widget
 
 @main
@@ -8,6 +9,8 @@ import home_widget
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Mood reminders (vault: D047): taps on them reach Dart.
+    UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     if #available(iOS 17, *) {
       // The mood widget's taps (vault: D044): Dart saves them in a background engine, which
       // needs the app's plugins (the database among them) registered like the main one.

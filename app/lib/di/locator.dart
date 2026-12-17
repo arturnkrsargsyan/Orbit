@@ -34,6 +34,10 @@ import 'package:orbit/application/plans/open_plans_watcher/open_plans_watcher_cu
 import 'package:orbit/application/plans/person_plans_watcher/person_plans_watcher_cubit.dart';
 import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.dart';
 import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
+import 'package:orbit/application/reminders/reminder_notifications.dart';
+import 'package:orbit/application/reminders/reminder_nudges.dart';
+import 'package:orbit/application/reminders/reminder_scheduler.dart';
+import 'package:orbit/application/reminders/reminder_settings_holder/reminder_settings_holder_cubit.dart';
 import 'package:orbit/application/sync/pairing_holder/pairing_holder_cubit.dart';
 import 'package:orbit/application/sync/sync_device.dart';
 import 'package:orbit/application/sync/sync_host_runner.dart';
@@ -130,6 +134,12 @@ abstract final class Locator {
   static PromptQueue get promptQueue => _getIt<PromptQueue>();
   static MoodWidgetMirror get moodWidgetMirror => _getIt<MoodWidgetMirror>();
   static WidgetMoodSaver get widgetMoodSaver => _getIt<WidgetMoodSaver>();
+  static ReminderNotifications get reminderNotifications =>
+      _getIt<ReminderNotifications>();
+  static ReminderScheduler get reminderScheduler => _getIt<ReminderScheduler>();
+  static ReminderNudges get reminderNudges => _getIt<ReminderNudges>();
+  static ReminderSettingsHolderCubit get reminderSettingsHolderCubit =>
+      _getIt<ReminderSettingsHolderCubit>();
   static IDataRefresher get dataRefresher => _getIt<IDataRefresher>();
   static ISyncRepository get syncRepository => _getIt<ISyncRepository>();
   static SyncPreferenceHolderCubit get syncPreferenceHolderCubit =>

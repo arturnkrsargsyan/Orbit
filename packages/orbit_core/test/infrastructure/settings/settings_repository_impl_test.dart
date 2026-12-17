@@ -1,4 +1,6 @@
 import 'package:orbit_core/src/domain/people/people_sort.dart';
+import 'package:orbit_core/src/domain/reminders/reminder_settings.dart';
+import 'package:orbit_core/src/domain/reminders/reminder_time.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
 import 'package:orbit_core/src/domain/settings/widget_prompts.dart';
@@ -93,5 +95,48 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     await repository.setThemePreference(ThemePreference.light);
     expect(await emitted, [ThemePreference.system, ThemePreference.light]);
+  });
+
+  group('reminders', () {
+    test('are all off at first', () async {
+      final saved = await repository.getReminderSettings();
+      expect(saved.getRight().toNullable(), const ReminderSettings());
+    });
+
+    test('are read back as saved', () async {
+      const settings = ReminderSettings(
+        dailyOn: true,
+        dailyTimes: [ReminderTime.hm(7, 30)],
+        checkInsOn: true,
+        checkInsPerDay: 3,
+        windowStart: ReminderTime.hm(11, 0),
+        windowEnd: ReminderTime.hm(19, 15),
+        followUpOn: true,
+        suggested: true,
+      );
+      await repository.setReminderSettings(settings);
+
+      final saved = await repository.getReminderSettings();
+      expect(saved.getRight().toNullable(), settings);
+    });
+
+    test('broken values fall back to the defaults', () async {
+      await store.write(
+        SettingKeys.reminders,
+        '{"dailyOn": "yes", "dailyTimes": [540, 99999], '
+        '"checkInsPerDay": 9, "followUpOn": true}',
+      );
+
+      final saved = (await repository.getReminderSettings())
+          .getRight()
+          .toNullable();
+      expect(
+        saved,
+        const ReminderSettings(
+          dailyTimes: [ReminderTime.hm(9, 0)],
+          followUpOn: true,
+        ),
+      );
+    });
   });
 }

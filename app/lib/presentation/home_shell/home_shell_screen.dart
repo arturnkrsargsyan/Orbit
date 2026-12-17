@@ -11,6 +11,7 @@ import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/core/ui/widgets/refresh_on_resume.dart';
 import 'package:orbit/presentation/interactions/open_interaction_form.dart';
 import 'package:orbit/presentation/mood_widget/widget_nudges_host.dart';
+import 'package:orbit/presentation/reminders/reminders_host.dart';
 import 'package:orbit/presentation/sync/widgets/sync_in_background.dart';
 
 /// The four main tabs: bottom navigation on phones, a side rail on wide
@@ -43,9 +44,12 @@ class HomeShellScreen extends StatelessWidget {
             ],
             transitionBuilder: (context, child, animation) =>
                 FadeTransition(opacity: animation, child: child),
-            builder: (context, child) => PageShortcuts(
-              shortcuts: _shortcuts(context, AutoTabsRouter.of(context)),
-              child: _shell(context, child),
+            // Reminders inside the tabs: a tapped one switches to Today.
+            builder: (context, child) => RemindersHost(
+              child: PageShortcuts(
+                shortcuts: _shortcuts(context, AutoTabsRouter.of(context)),
+                child: _shell(context, child),
+              ),
             ),
           ),
         ),

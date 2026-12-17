@@ -35,6 +35,10 @@ import 'package:orbit/application/plans/open_plans_watcher/open_plans_watcher_cu
 import 'package:orbit/application/plans/person_plans_watcher/person_plans_watcher_cubit.dart';
 import 'package:orbit/application/plans/plan_form_holder/plan_form_holder_cubit.dart';
 import 'package:orbit/application/plans/plan_performer/plan_performer_cubit.dart';
+import 'package:orbit/application/reminders/reminder_notifications.dart';
+import 'package:orbit/application/reminders/reminder_nudges.dart';
+import 'package:orbit/application/reminders/reminder_scheduler.dart';
+import 'package:orbit/application/reminders/reminder_settings_holder/reminder_settings_holder_cubit.dart';
 import 'package:orbit/application/sync/pairing_holder/pairing_holder_cubit.dart';
 import 'package:orbit/application/sync/sync_device.dart';
 import 'package:orbit/application/sync/sync_discovery.dart';
@@ -54,6 +58,7 @@ import 'package:orbit_core/testing.dart';
 
 import 'fake_backup_files.dart';
 import 'fake_mood_widget.dart';
+import 'fake_reminder_notifications.dart';
 import 'fake_sync_device.dart';
 import 'fake_sync_discovery.dart';
 import 'fake_widget_setup.dart';
@@ -81,6 +86,10 @@ Future<void> pumpOrbitApp(
   /// Placed already by default, so tests aren't met by the suggestion.
   FakeWidgetSetup? widgetSetup,
   FakeDataRefresher? dataRefresher,
+
+  /// Unsupported by default, as on Windows, so tests with many moods
+  /// aren't met by the reminders suggestion.
+  FakeReminderNotifications? reminderNotifications,
 
   /// Which side of sync this device plays; a phone unless said.
   SyncRole syncRole = SyncRole.client,
@@ -131,6 +140,32 @@ Future<void> pumpOrbitApp(
       widgetSetup ?? FakeWidgetSetup(onHomeScreen: true),
     )
     ..registerLazySingleton<PromptQueue>(PromptQueue.new)
+    ..registerSingleton<ReminderNotifications>(
+      reminderNotifications ?? FakeReminderNotifications(isSupported: false),
+    )
+    ..registerLazySingleton<ReminderScheduler>(
+      () => ReminderScheduler(
+        getIt<ISettingsRepository>(),
+        getIt<IMoodRepository>(),
+        getIt<ReminderNotifications>(),
+        getIt<Clock>(),
+      ),
+    )
+    ..registerFactory<ReminderNudges>(
+      () => ReminderNudges(
+        getIt<ISettingsRepository>(),
+        getIt<ReminderNotifications>(),
+        getIt<ReminderScheduler>(),
+      ),
+    )
+    ..registerFactory<ReminderSettingsHolderCubit>(
+      () => ReminderSettingsHolderCubit(
+        getIt<ISettingsRepository>(),
+        getIt<ReminderNotifications>(),
+        getIt<ReminderScheduler>(),
+        getIt<WidgetSetup>(),
+      ),
+    )
     ..registerFactory<WidgetNudges>(
       () => WidgetNudges(
         getIt<ISettingsRepository>(),

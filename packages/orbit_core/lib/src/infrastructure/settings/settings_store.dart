@@ -19,6 +19,9 @@ abstract final class SettingKeys {
   static const autostartQuietUntil = 'autostart_quiet_until';
   static const autostartConfirmed = 'autostart_confirmed';
 
+  /// The mood reminders as JSON (vault: D047).
+  static const reminders = 'reminders';
+
   /// UTC milliseconds when a backup last left the app (vault: D038).
   static const lastBackupAt = 'last_backup_at';
 
