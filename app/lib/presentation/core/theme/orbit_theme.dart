@@ -8,10 +8,10 @@ import 'package:orbit/presentation/core/theme/orbit_typography.dart';
 
 /// Builds the app's light and dark [ThemeData] from a palette.
 abstract final class OrbitTheme {
-  static ThemeData light([OrbitPalette palette = OrbitPalettes.calmTeal]) =>
+  static ThemeData light([OrbitPalette palette = OrbitPalettes.terracotta]) =>
       build(palette, Brightness.light);
 
-  static ThemeData dark([OrbitPalette palette = OrbitPalettes.calmTeal]) =>
+  static ThemeData dark([OrbitPalette palette = OrbitPalettes.terracotta]) =>
       build(palette, Brightness.dark);
 
   static ThemeData build(OrbitPalette palette, Brightness brightness) {
@@ -166,11 +166,13 @@ abstract final class OrbitTheme {
         indicatorColor: c.accentSoft,
         indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        // The selected icon takes the accent, so the clay shows in the
+        // chrome and not only as its dark tint.
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: 24,
             color: states.contains(WidgetState.selected)
-                ? c.textPrimary
+                ? c.accent
                 : c.textSecondary,
           ),
         ),
@@ -188,7 +190,7 @@ abstract final class OrbitTheme {
         indicatorColor: c.accentSoft,
         indicatorShape: const StadiumBorder(),
         labelType: NavigationRailLabelType.all,
-        selectedIconTheme: IconThemeData(color: c.textPrimary),
+        selectedIconTheme: IconThemeData(color: c.accent),
         unselectedIconTheme: IconThemeData(color: c.textSecondary),
         selectedLabelTextStyle: textTheme.labelMedium?.copyWith(
           color: c.textPrimary,
@@ -198,6 +200,13 @@ abstract final class OrbitTheme {
         ),
       ),
       iconTheme: IconThemeData(color: c.textSecondary, size: 24),
+      // Filled with the accent: the one bold action on a screen. Material's
+      // default (the pale container) turned into brown on brown in dark.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: c.accent,
+        foregroundColor: c.onAccent,
+        extendedTextStyle: textTheme.labelLarge,
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.surface,
         modalBackgroundColor: c.surface,

@@ -7,8 +7,8 @@ import 'package:orbit/presentation/insights/widgets/insight_card.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Who you've seen most in the last 30 days: a bar each against the top,
-/// with a mark at your usual with them; red when it's less than usual.
+/// Who you've seen most in the last 30 days: a bar each against the top, with a
+/// mark at your usual with them; the "worse" colour when it's less than usual.
 class MostSeenCard extends StatelessWidget {
   const MostSeenCard({
     required this.frequencies,

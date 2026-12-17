@@ -7,43 +7,43 @@ import SwiftUI
 enum MoodPalette {
   // GENERATED-PALETTE-START
   static let moodLight: [UInt32] = [
-    0xFFC45037,
-    0xFFD46A43,
-    0xFFDE8A4E,
-    0xFFE4A85E,
-    0xFFE6C27A,
-    0xFFCFC98A,
-    0xFFA9C08A,
-    0xFF84B38C,
-    0xFF5FA28F,
-    0xFF367E7D,
+    0xFF3F5A9C,
+    0xFF5674B0,
+    0xFF7591C4,
+    0xFF9CB2D8,
+    0xFFE3D2A6,
+    0xFFEBC584,
+    0xFFEEB56A,
+    0xFFEBA457,
+    0xFFE59248,
+    0xFFD9803A,
   ]
   static let moodDark: [UInt32] = [
-    0xFFC76C58,
-    0xFFD28163,
-    0xFFDB9C6F,
-    0xFFE2B57F,
-    0xFFE6CC99,
-    0xFFD5D0A3,
-    0xFFB7C8A1,
-    0xFF99BC9F,
-    0xFF76AA9B,
-    0xFF469291,
+    0xFF5370B2,
+    0xFF6F8AC6,
+    0xFF8CA5D4,
+    0xFFAFC3E3,
+    0xFFEADBB2,
+    0xFFF0CD8E,
+    0xFFF3BE74,
+    0xFFF2AD62,
+    0xFFEE9B52,
+    0xFFE88A44,
   ]
   static let textOnLight: [UInt32] = [
     0xFFFFFFFF,
-    0xFF1A1D21,
-    0xFF1A1D21,
-    0xFF1A1D21,
-    0xFF1A1D21,
-    0xFF1A1D21,
-    0xFF1A1D21,
-    0xFF1A1D21,
-    0xFF1A1D21,
     0xFFFFFFFF,
+    0xFF1A1D21,
+    0xFF1A1D21,
+    0xFF1A1D21,
+    0xFF1A1D21,
+    0xFF1A1D21,
+    0xFF1A1D21,
+    0xFF1A1D21,
+    0xFF1A1D21,
   ]
   static let textOnDark: [UInt32] = [
-    0xFF1A1D21,
+    0xFFFFFFFF,
     0xFF1A1D21,
     0xFF1A1D21,
     0xFF1A1D21,
@@ -54,14 +54,14 @@ enum MoodPalette {
     0xFF1A1D21,
     0xFF1A1D21,
   ]
-  static let surfaceLight: UInt32 = 0xFFFFFFFF
-  static let surfaceDark: UInt32 = 0xFF1C2125
-  static let textPrimaryLight: UInt32 = 0xFF1E2A37
-  static let textPrimaryDark: UInt32 = 0xFFECEAE6
-  static let textSecondaryLight: UInt32 = 0xFF66707C
-  static let textSecondaryDark: UInt32 = 0xFF9AA3AB
-  static let accentLight: UInt32 = 0xFF1B7F84
-  static let accentDark: UInt32 = 0xFF5BB8BB
+  static let surfaceLight: UInt32 = 0xFFFFFBF6
+  static let surfaceDark: UInt32 = 0xFF1F1C1A
+  static let textPrimaryLight: UInt32 = 0xFF2E2420
+  static let textPrimaryDark: UInt32 = 0xFFF3ECE6
+  static let textSecondaryLight: UInt32 = 0xFF7A6A5F
+  static let textSecondaryDark: UInt32 = 0xFFADA39B
+  static let accentLight: UInt32 = 0xFFB4532F
+  static let accentDark: UInt32 = 0xFFEC7A5C
   // GENERATED-PALETTE-END
 
   /// [light] or [dark], as the phone's appearance is set.

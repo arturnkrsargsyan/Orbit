@@ -9,9 +9,10 @@ import 'package:orbit/presentation/insights/widgets/insight_info.dart';
 import 'package:orbit/presentation/insights/widgets/locked_insight_row.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Each tag against your usual, as a bar from a centre line: right and
-/// green when the average with that tag is higher, left and red when lower
-/// (9e). Moods by mood tag, or ratings by interaction tag.
+/// Each tag against your usual, as a bar from a centre line: right in the
+/// "better" colour when the average with that tag is higher, left in the
+/// "worse" colour when lower (9e). Moods by mood tag, or ratings by interaction
+/// tag.
 class TagAveragesCard extends StatelessWidget {
   const TagAveragesCard({
     required this.title,

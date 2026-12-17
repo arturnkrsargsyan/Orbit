@@ -1,45 +1,60 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/theme/orbit_palette.dart';
 
-/// Orbit's palette (vault: D023 Palette picked from a preview screen).
+/// Orbit's palette (vault: D045 Terracotta palette).
 abstract final class OrbitPalettes {
-  /// Teal accent from the original spec cover, warm off-white background.
-  static const calmTeal = OrbitPalette(
+  /// Clay accent on warm charcoal (dark, the main look) or cream (light)
+  /// (vault: D045 Terracotta palette). Moods run from blue (low) through
+  /// cream to amber (high): the clay accent is redder than any mood, so it
+  /// never reads as a bad day or a score.
+  static const terracotta = OrbitPalette(
     light: OrbitSchemeColors(
-      background: Color(0xFFF7F5F0),
-      surface: Color(0xFFFFFFFF),
-      surfaceMuted: Color(0xFFEFEBE3),
-      border: Color(0xFFE3DED4),
-      textPrimary: Color(0xFF1E2A37),
-      textSecondary: Color(0xFF66707C),
-      accent: Color(0xFF1B7F84),
+      background: Color(0xFFF8F1E7),
+      surface: Color(0xFFFFFBF6),
+      surfaceMuted: Color(0xFFF0E5D6),
+      border: Color(0xFFE6D8C6),
+      textPrimary: Color(0xFF2E2420),
+      textSecondary: Color(0xFF7A6A5F),
+      accent: Color(0xFFB4532F),
       onAccent: Color(0xFFFFFFFF),
-      accentSoft: Color(0xFFD9ECEB),
+      accentSoft: Color(0xFFF4DCCF),
       error: Color(0xFFB3261E),
     ),
     dark: OrbitSchemeColors(
-      background: Color(0xFF14181B),
-      surface: Color(0xFF1C2125),
-      surfaceMuted: Color(0xFF252B30),
-      border: Color(0xFF2F363C),
-      textPrimary: Color(0xFFECEAE6),
-      textSecondary: Color(0xFF9AA3AB),
-      accent: Color(0xFF5BB8BB),
-      onAccent: Color(0xFF0E2A2B),
-      accentSoft: Color(0xFF1F3A3B),
+      background: Color(0xFF161413),
+      surface: Color(0xFF1F1C1A),
+      surfaceMuted: Color(0xFF292523),
+      border: Color(0xFF36312E),
+      textPrimary: Color(0xFFF3ECE6),
+      textSecondary: Color(0xFFADA39B),
+      accent: Color(0xFFEC7A5C),
+      onAccent: Color(0xFF2A1208),
+      accentSoft: Color(0xFF45271B),
       error: Color(0xFFF2B8B5),
     ),
     moodScale: [
-      Color(0xFFC45037),
-      Color(0xFFD46A43),
-      Color(0xFFDE8A4E),
-      Color(0xFFE4A85E),
-      Color(0xFFE6C27A),
-      Color(0xFFCFC98A),
-      Color(0xFFA9C08A),
-      Color(0xFF84B38C),
-      Color(0xFF5FA28F),
-      Color(0xFF367E7D),
+      Color(0xFF3F5A9C),
+      Color(0xFF5674B0),
+      Color(0xFF7591C4),
+      Color(0xFF9CB2D8),
+      Color(0xFFE3D2A6),
+      Color(0xFFEBC584),
+      Color(0xFFEEB56A),
+      Color(0xFFEBA457),
+      Color(0xFFE59248),
+      Color(0xFFD9803A),
+    ],
+    moodScaleDark: [
+      Color(0xFF5370B2),
+      Color(0xFF6F8AC6),
+      Color(0xFF8CA5D4),
+      Color(0xFFAFC3E3),
+      Color(0xFFEADBB2),
+      Color(0xFFF0CD8E),
+      Color(0xFFF3BE74),
+      Color(0xFFF2AD62),
+      Color(0xFFEE9B52),
+      Color(0xFFE88A44),
     ],
   );
 }

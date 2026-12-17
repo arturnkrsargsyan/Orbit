@@ -6,10 +6,10 @@ import 'package:orbit_core/orbit_core.dart';
 
 /// Which colours the circles use.
 enum ScorePalette {
-  /// Red to green: mood and interaction ratings.
+  /// The mood scale, blue to orange: mood and interaction ratings.
   mood,
 
-  /// One accent colour, light to strong: closeness. Red to green stays
+  /// One accent colour, light to strong: closeness. The mood scale stays
   /// reserved for how things feel, so a low closeness never looks "bad".
   accent,
 }

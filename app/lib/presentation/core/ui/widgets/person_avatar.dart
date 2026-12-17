@@ -8,8 +8,8 @@ import 'package:orbit_core/orbit_core.dart';
 /// A person's initials on a soft tone picked from their name, inside a ring
 /// that fills with closeness: 3 fills about a third, 10 closes it.
 ///
-/// The ring shows "how much", in the accent colour, rather than a red-to-
-/// green colour: low closeness isn't bad, and red-to-green means mood
+/// The ring shows "how much", in the accent colour, rather than a mood
+/// colour: low closeness isn't bad, and the mood scale means mood
 /// (Stage 04 answers). Photos may replace the initials after the MVP; the
 /// ring stays.
 class PersonAvatar extends StatelessWidget {

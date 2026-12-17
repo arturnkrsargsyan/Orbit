@@ -8,8 +8,9 @@ import 'package:orbit/presentation/insights/widgets/insight_card.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Mistakes you noted in the last 90 days, most frequent first. Each has a
-/// count coloured by how often (warmer is more), a square per week for the
-/// last 12, and "again this week" or "recurring" (Stage 08 answers, 9e).
+/// count coloured by how often (further down the mood scale is more), a square
+/// per week for the last 12, and "again this week" or "recurring" (Stage 08
+/// answers, 9e).
 class MistakesCard extends StatelessWidget {
   const MistakesCard({required this.mistakes, required this.today, super.key});
 

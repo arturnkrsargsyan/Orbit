@@ -61,10 +61,10 @@ class MapStyle {
     );
   }
 
-  /// Group hues run from teal through blue and violet to pink: clear of
-  /// the mood scale's reds and greens, so an area never reads as lift or
-  /// drain.
-  static const List<double> _groupHues = [185, 210, 235, 260, 285, 310, 335];
+  /// Group hues are greens, teals, violets and pinks: clear of the mood
+  /// scale's blues and oranges and of the clay accent, so an area never
+  /// reads as lift, drain or you.
+  static const List<double> _groupHues = [80, 115, 150, 175, 270, 295, 320];
 
   /// Strong enough that a faint wash of it still shows; lighter on dark
   /// so it doesn't sink into the background.
@@ -82,7 +82,7 @@ class MapStyle {
   static const double _pillTint = 0.2;
 
   /// Grey for "not enough data yet" and "steady": the text grey pulled
-  /// toward the background, so it reads as quiet next to green and red.
+  /// toward the background, so it reads as quiet next to lift and drain.
   static const double _neutralFade = 0.45;
 
   /// Lines stay behind the dots: visible, never louder than a dot.

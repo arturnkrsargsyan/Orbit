@@ -21,7 +21,7 @@ void main() {
     required String Function(String name, Color color) one,
     required String Function(String name, List<Color> colors) list,
   }) {
-    const palette = OrbitPalettes.calmTeal;
+    const palette = OrbitPalettes.terracotta;
     final light = palette.moodScaleFor(Brightness.light);
     final dark = palette.moodScaleFor(Brightness.dark);
     return [

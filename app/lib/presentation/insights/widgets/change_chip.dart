@@ -3,8 +3,8 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 
-/// "▲ 0.6" in green or "▼ 2" in red: a change at a glance. Grey when there
-/// was no change.
+/// "▲ 0.6" in the "better" colour or "▼ 2" in the "worse" one: a change at a
+/// glance. Grey when there was no change.
 class ChangeChip extends StatelessWidget {
   const ChangeChip({
     required this.change,

@@ -3,7 +3,8 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 
-/// A bar from a centre line: right and green above it, left and red below.
+/// A bar from a centre line: right in the "better" colour above it, left in
+/// the "worse" colour below.
 /// For changes around zero or around your usual.
 class DivergingBar extends StatelessWidget {
   const DivergingBar({required this.value, required this.maxAbs, super.key});

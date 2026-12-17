@@ -35,7 +35,7 @@ class WorthALookCard extends StatelessWidget {
               icon: Icons.trending_down,
               tone: InsightColors.bad(colors),
               tag: 'drifting',
-              // Usual gap in grey, the time past it in red.
+              // Usual gap in grey, the time past it in the "worse" colour.
               bar: SegmentBar(
                 segments: [
                   (

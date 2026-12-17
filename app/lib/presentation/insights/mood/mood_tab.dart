@@ -68,8 +68,8 @@ class MoodTab extends StatelessWidget {
           info:
               'For each mood tag you’ve used at least '
               '${InsightThresholds.tagMin} times: your average mood when you '
-              'used it, against your usual (the centre line). Right and green: '
-              'higher than usual. Left and red: lower. "tired −2.0" means '
+              'used it, against your usual (the centre line). Right and orange: '
+              'higher than usual. Left and blue: lower. "tired −2.0" means '
               'moods tagged tired were 2 points under your usual. It shows '
               'what went together, not what caused what.',
         ),

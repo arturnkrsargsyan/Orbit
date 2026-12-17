@@ -3,15 +3,15 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Colours with a meaning on the Insights tabs, all taken from the mood
-/// scale so green and red always say "better" and "worse" (vault: Design
-/// system).
+/// scale so orange and blue always say "better" and "worse" (vault: D045
+/// Terracotta palette).
 abstract final class InsightColors {
   /// The mood score whose colour says "better" and "worse".
   static const int _good = 8;
   static const int _bad = 3;
 
-  /// "Often" for a mistake starts warm and turns red: 1 time is mood 6's
-  /// colour, each time more a step down the scale.
+  /// "Often" for a mistake starts at mood 6's colour (1 time), each time
+  /// more a step down the scale.
   static const int _firstTimeScore = 6;
 
   static Color good(OrbitColors colors) => colors.mood(_good);
@@ -21,7 +21,7 @@ abstract final class InsightColors {
   static Color score(OrbitColors colors, double value) =>
       colors.mood(value.round().clamp(Score.min, Score.max));
 
-  /// Warmer the more often a mistake was noted.
+  /// Further down the scale the more often a mistake was noted.
   static Color often(OrbitColors colors, int times) => colors.mood(
     (_firstTimeScore + 1 - times).clamp(Score.min, _firstTimeScore),
   );

@@ -10,9 +10,9 @@ import 'package:orbit/presentation/insights/widgets/locked_insight_row.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// How often you usually meet each person and how long it's been, as a
-/// bar: the time since you last met, against a marker at the usual gap.
-/// Green inside it, red when drifting (9e). Drifting people first.
+/// How often you usually meet each person and how long it's been, as a bar: the
+/// time since you last met, against a marker at the usual gap. "Better" colour
+/// inside it, "worse" when drifting (9e). Drifting people first.
 class RhythmsCard extends StatelessWidget {
   const RhythmsCard({required this.rhythms, required this.people, super.key});
 

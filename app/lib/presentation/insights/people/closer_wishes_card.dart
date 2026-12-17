@@ -63,8 +63,8 @@ class CloserWishesCard extends StatelessWidget {
   }
 }
 
-/// "Met 2× · last 60 days": interactions logged with them lately, red when
-/// that's fewer than usual. A tap says so in words.
+/// "Met 2× · last 60 days": interactions logged with them lately, in the
+/// "worse" colour when that's fewer than usual. A tap says so in words.
 class _SeenChip extends StatelessWidget {
   const _SeenChip({required this.frequency});
 

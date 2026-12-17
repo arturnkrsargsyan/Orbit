@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/presentation/core/theme/color_contrast.dart';
 
 /// The colours of one brightness (light or dark) of a palette.
 @immutable
@@ -51,39 +50,24 @@ class OrbitPalette {
     required this.light,
     required this.dark,
     required this.moodScale,
+    required this.moodScaleDark,
   });
 
   final OrbitSchemeColors light;
   final OrbitSchemeColors dark;
 
-  /// Exactly 10 mood colours for light mode (checked by a test); index 0 is score 1 (worst), index 9 is
-  /// score 10 (best). Dark mode derives its own from these.
+  /// Exactly 10 mood colours for light mode (checked by a test); index 0 is
+  /// score 1 (worst), index 9 is score 10 (best).
   final List<Color> moodScale;
+
+  /// The same 10 for dark mode, tuned by hand: worked out from the light
+  /// ones they came out washed out on charcoal.
+  final List<Color> moodScaleDark;
 
   OrbitSchemeColors scheme(Brightness brightness) =>
       brightness == Brightness.light ? light : dark;
 
-  /// The mood scale adjusted for [brightness]: in dark mode each colour is a
-  /// little lighter and softer, so it doesn't glow on charcoal. A colour that
-  /// lands where neither dark nor white text is readable keeps getting
-  /// lighter until dark text is.
-  List<Color> moodScaleFor(Brightness brightness) {
-    if (brightness == Brightness.light) return moodScale;
-    return [for (final color in moodScale) _forDark(color)];
-  }
-
-  static Color _forDark(Color color) {
-    final hsl = HSLColor.fromColor(color);
-    var adjusted = hsl
-        .withLightness((hsl.lightness + 0.06).clamp(0.0, 1.0))
-        .withSaturation((hsl.saturation * 0.88).clamp(0.0, 1.0));
-    while (ColorContrast.bestTextRatio(adjusted.toColor()) <
-            ColorContrast.minimumForText &&
-        adjusted.lightness < 1) {
-      adjusted = adjusted.withLightness(
-        (adjusted.lightness + 0.01).clamp(0.0, 1.0),
-      );
-    }
-    return adjusted.toColor();
-  }
+  /// The mood scale for [brightness].
+  List<Color> moodScaleFor(Brightness brightness) =>
+      brightness == Brightness.light ? moodScale : moodScaleDark;
 }

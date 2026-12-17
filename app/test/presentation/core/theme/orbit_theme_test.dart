@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 
 void main() {
-  const palette = OrbitPalettes.calmTeal;
+  const palette = OrbitPalettes.terracotta;
 
-  group('Calm teal', () {
-    test('has exactly 10 mood colours', () {
+  group('Terracotta', () {
+    test('has exactly 10 mood colours in each brightness', () {
       expect(palette.moodScale, hasLength(10));
+      expect(palette.moodScaleDark, hasLength(10));
     });
 
     for (final brightness in Brightness.values) {
@@ -50,7 +51,7 @@ void main() {
   });
 
   test('mood() rejects scores outside 1–10', () {
-    final colors = OrbitColors.from(OrbitPalettes.calmTeal, Brightness.light);
+    final colors = OrbitColors.from(OrbitPalettes.terracotta, Brightness.light);
 
     expect(() => colors.mood(0), throwsRangeError);
     expect(() => colors.mood(11), throwsRangeError);
