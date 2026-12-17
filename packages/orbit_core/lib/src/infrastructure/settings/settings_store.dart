@@ -13,6 +13,12 @@ abstract final class SettingKeys {
   /// Whether the phone syncs on open by itself or asks first.
   static const syncOnOpen = 'sync_on_open';
 
+  /// The home-screen widget's prompts (vault: D043): answered suggestion,
+  /// Autostart reminder quiet until (UTC milliseconds), "I've allowed it".
+  static const widgetSuggested = 'widget_suggested';
+  static const autostartQuietUntil = 'autostart_quiet_until';
+  static const autostartConfirmed = 'autostart_confirmed';
+
   /// UTC milliseconds when a backup last left the app (vault: D038).
   static const lastBackupAt = 'last_backup_at';
 
@@ -52,4 +58,7 @@ class SettingsStore {
       .insertOnConflictUpdate(
         SettingsEntriesCompanion.insert(key: key, value: value),
       );
+
+  Future<void> delete(String key) =>
+      (_db.delete(_db.settingsEntries)..where((s) => s.key.equals(key))).go();
 }

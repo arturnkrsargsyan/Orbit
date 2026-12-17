@@ -6,6 +6,7 @@ import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/i_settings_repository.dart';
 import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
+import 'package:orbit_core/src/domain/settings/widget_prompts.dart';
 
 /// An in-memory [ISettingsRepository].
 class FakeSettingsRepository implements ISettingsRepository {
@@ -14,7 +15,11 @@ class FakeSettingsRepository implements ISettingsRepository {
     this.peopleSort = PeopleSort.name,
     this.welcomeSeen = true,
     this.syncOnOpen = SyncOnOpen.ask,
+    this.widgetPrompts = const WidgetPrompts(),
   });
+
+  /// What was already said about the home-screen widget.
+  WidgetPrompts widgetPrompts;
 
   /// The phone's choice about syncing on open.
   SyncOnOpen syncOnOpen;
@@ -86,6 +91,15 @@ class FakeSettingsRepository implements ISettingsRepository {
   @override
   FutureResult<Unit> setSyncOnOpen(SyncOnOpen choice) async {
     syncOnOpen = choice;
+    return const Right(unit);
+  }
+
+  @override
+  FutureResult<WidgetPrompts> getWidgetPrompts() async => Right(widgetPrompts);
+
+  @override
+  FutureResult<Unit> setWidgetPrompts(WidgetPrompts prompts) async {
+    widgetPrompts = prompts;
     return const Right(unit);
   }
 }

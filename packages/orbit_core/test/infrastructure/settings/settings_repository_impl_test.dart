@@ -1,6 +1,7 @@
 import 'package:orbit_core/src/domain/people/people_sort.dart';
 import 'package:orbit_core/src/domain/settings/appearance.dart';
 import 'package:orbit_core/src/domain/settings/sync_on_open.dart';
+import 'package:orbit_core/src/domain/settings/widget_prompts.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_repository_impl.dart';
 import 'package:orbit_core/src/infrastructure/settings/settings_store.dart';
@@ -62,6 +63,28 @@ void main() {
     expect(
       (await repository.getSyncOnOpen()).getRight().toNullable(),
       SyncOnOpen.automatically,
+    );
+  });
+
+  test('widget prompts are kept and can be taken back', () async {
+    expect(
+      (await repository.getWidgetPrompts()).getRight().toNullable(),
+      const WidgetPrompts(),
+    );
+    final prompts = WidgetPrompts(
+      suggested: true,
+      autostartQuietUntil: DateTime.utc(2026, 12, 24, 9),
+      autostartConfirmed: true,
+    );
+    await repository.setWidgetPrompts(prompts);
+    expect(
+      (await repository.getWidgetPrompts()).getRight().toNullable(),
+      prompts,
+    );
+    await repository.setWidgetPrompts(const WidgetPrompts());
+    expect(
+      (await repository.getWidgetPrompts()).getRight().toNullable(),
+      const WidgetPrompts(),
     );
   });
 
