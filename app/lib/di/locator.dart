@@ -47,6 +47,7 @@ import 'package:orbit/application/sync/sync_preference_holder/sync_preference_ho
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/application/welcome/welcome_performer/welcome_performer_cubit.dart';
+import 'package:orbit/application/welcome/welcome_setup_holder/welcome_setup_holder_cubit.dart';
 import 'package:orbit/presentation/core/router/app_router.dart';
 import 'package:orbit/presentation/core/ui/prompt_queue.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -124,6 +125,8 @@ abstract final class Locator {
       _getIt<DataResetPerformerCubit>();
   static WelcomePerformerCubit get welcomePerformerCubit =>
       _getIt<WelcomePerformerCubit>();
+  static WelcomeSetupHolderCubit get welcomeSetupHolderCubit =>
+      _getIt<WelcomeSetupHolderCubit>();
   static SyncDevice get syncDevice => _getIt<SyncDevice>();
   static MoodWidget get moodWidget => _getIt<MoodWidget>();
   static IMoodRepository get moods => _getIt<IMoodRepository>();

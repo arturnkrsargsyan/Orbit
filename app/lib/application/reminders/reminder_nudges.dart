@@ -12,6 +12,13 @@ class ReminderNudges {
   final ReminderNotifications _notifications;
   final ReminderScheduler _scheduler;
 
+  /// Every kind on, with the default times.
+  static const ReminderSettings allOn = ReminderSettings(
+    dailyOn: true,
+    checkInsOn: true,
+    followUpOn: true,
+  );
+
   /// After the widget's suggestion (3 moods, D043), so the two don't meet.
   static const int suggestAfterMoods = 5;
 
@@ -29,21 +36,15 @@ class ReminderNudges {
   /// "Not now": never asked again; Settings has the switches.
   Future<void> decline() => _save((s) => s.copyWith(suggested: true));
 
-  /// "Turn on": every kind with its defaults, once the phone allows
-  /// notifications. False if it doesn't.
-  Future<bool> accept() async {
+  /// "Turn on", once the phone allows notifications: the kinds in
+  /// [choice] (the welcome lets you pick), or every kind with its defaults.
+  /// False if the phone doesn't allow them.
+  Future<bool> accept({ReminderSettings? choice}) async {
     if (!await _notifications.requestPermission()) {
       await decline();
       return false;
     }
-    await _save(
-      (s) => s.copyWith(
-        suggested: true,
-        dailyOn: true,
-        checkInsOn: true,
-        followUpOn: true,
-      ),
-    );
+    await _save((s) => (choice ?? allOn).copyWith(suggested: true));
     await _scheduler.replan();
     return true;
   }

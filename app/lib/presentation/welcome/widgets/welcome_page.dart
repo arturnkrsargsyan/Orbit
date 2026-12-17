@@ -11,6 +11,7 @@ class WelcomePage extends StatelessWidget {
     required this.turn,
     required this.title,
     required this.body,
+    this.child,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class WelcomePage extends StatelessWidget {
   final double turn;
   final String title;
   final String body;
+
+  /// Something to choose below the words, such as the reminder kinds.
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,10 @@ class WelcomePage extends StatelessWidget {
                   color: context.colors.textSecondary,
                 ),
               ),
+              if (child case final child?) ...[
+                const SizedBox(height: OrbitSpacing.lg),
+                child,
+              ],
             ],
           ),
         ),
