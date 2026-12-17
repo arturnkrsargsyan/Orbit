@@ -50,6 +50,10 @@ class OrbitDatabase extends _$OrbitDatabase {
   /// A fresh database in memory, for tests.
   factory OrbitDatabase.inMemory() => OrbitDatabase(NativeDatabase.memory());
 
+  /// How long a write waits for another connection's: a mood save takes
+  /// milliseconds, so this only matters if something is badly stuck.
+  static const int busyWaitMillis = 5000;
+
   @override
   int get schemaVersion => 1;
 
@@ -65,6 +69,9 @@ class OrbitDatabase extends _$OrbitDatabase {
       await customStatement('PRAGMA foreign_keys = ON');
       // Temporary tables in memory: mobile temp folders are not reliable.
       await customStatement('PRAGMA temp_store = MEMORY');
+      // The app and the widget's background process can both have the file
+      // open (vault: D043): wait for the other's write instead of failing.
+      await customStatement('PRAGMA busy_timeout = $busyWaitMillis');
     },
   );
 

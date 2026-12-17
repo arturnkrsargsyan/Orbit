@@ -12,6 +12,11 @@ void main() {
   setUp(() => db = OrbitDatabase.inMemory());
   tearDown(() => db.close());
 
+  test('a busy database is waited for, not failed', () async {
+    final row = await db.customSelect('PRAGMA busy_timeout').getSingle();
+    expect(row.data.values.single, OrbitDatabase.busyWaitMillis);
+  });
+
   group('people rules', () {
     test('accepts a minimal person', () async {
       await insertPerson(db);

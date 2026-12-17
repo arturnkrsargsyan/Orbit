@@ -92,6 +92,13 @@ class FakeMoodRepository implements IMoodRepository {
   Stream<Result<bool>> watchHasAny() => _watch(() => _entries.isNotEmpty);
 
   @override
+  Stream<Result<MoodEntry?>> watchLatest() => _watch(
+    () => ([
+      ..._entries,
+    ]..sort((a, b) => a.moment.compareTo(b.moment))).lastOrNull,
+  );
+
+  @override
   FutureResult<MoodEntry> create(MoodInput input) async {
     final failure = _takeFailure();
     if (failure != null) return Left(failure);

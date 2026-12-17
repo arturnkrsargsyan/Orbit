@@ -1,4 +1,5 @@
 import 'package:orbit_core/orbit_core.dart';
+import 'package:orbit_core/src/infrastructure/database/data_refresher_impl.dart';
 import 'package:test/test.dart';
 
 import 'harness.dart';
@@ -63,6 +64,27 @@ void main() {
     expect(await h.moods.watchHasAny().firstValue(), isTrue);
     (await h.moods.delete(created.id)).orThrow();
     expect(await h.moods.watchHasAny().firstValue(), isFalse);
+  });
+
+  test('watchLatest is the newest by when it happened', () async {
+    expect(await h.moods.watchLatest().firstValue(), isNull);
+    final later = (await h.moods.create(mood(7, at(12, 9)))).orThrow();
+    // Logged afterwards, but for an earlier time: not the latest.
+    await h.moods.create(mood(3, at(11, 9)));
+    expect((await h.moods.watchLatest().firstValue())?.id, later.id);
+    (await h.moods.delete(later.id)).orThrow();
+    expect((await h.moods.watchLatest().firstValue())?.score, Score(3));
+  });
+
+  test('a refresh makes open lists read again', () async {
+    final emitted = <Object?>[];
+    final subscription = h.moods.watchLatest().listen(emitted.add);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(emitted, hasLength(1));
+    DataRefresherImpl(h.db).refreshAll();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(emitted, hasLength(2));
+    await subscription.cancel();
   });
 
   test('days are chosen by each entry’s own offset', () async {

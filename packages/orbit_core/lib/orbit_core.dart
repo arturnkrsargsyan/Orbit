@@ -8,6 +8,7 @@ export 'src/domain/backup/backup.dart';
 export 'src/domain/backup/i_backup_repository.dart';
 export 'src/domain/core/clock.dart';
 export 'src/domain/core/failure.dart';
+export 'src/domain/core/i_data_refresher.dart';
 export 'src/domain/core/id_generator.dart';
 export 'src/domain/core/result.dart';
 export 'src/domain/core/value_objects/local_date.dart';

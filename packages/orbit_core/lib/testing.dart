@@ -3,6 +3,7 @@ library;
 
 export 'src/testing/fake_backup_repository.dart';
 export 'src/testing/fake_clock.dart';
+export 'src/testing/fake_data_refresher.dart';
 export 'src/testing/fake_data_reset_repository.dart';
 export 'src/testing/fake_interaction_repository.dart';
 export 'src/testing/fake_mood_repository.dart';

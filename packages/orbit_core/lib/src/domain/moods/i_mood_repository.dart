@@ -18,6 +18,10 @@ abstract interface class IMoodRepository {
   /// greet a first-time user.
   Stream<Result<bool>> watchHasAny();
 
+  /// The most recent entry by when it happened, or `null` with none. The
+  /// home-screen widget shows it (vault: D043).
+  Stream<Result<MoodEntry?>> watchLatest();
+
   FutureResult<MoodEntry> create(MoodInput input);
 
   FutureResult<MoodEntry> update(String id, MoodInput input);
