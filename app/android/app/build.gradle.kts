@@ -7,7 +7,9 @@ plugins {
 
 android {
     namespace = "com.orbitjournal.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and androidx.core 1.19 need 37 to compile
+    // against (vault: D047). Only the build: targetSdk stays Flutter's.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
