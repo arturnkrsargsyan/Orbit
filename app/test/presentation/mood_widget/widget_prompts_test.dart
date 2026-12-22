@@ -7,6 +7,7 @@ import 'package:orbit_core/testing.dart';
 
 import '../../helpers/fake_widget_setup.dart';
 import '../../helpers/pump_orbit_app.dart';
+import '../../helpers/settings_pages.dart';
 
 void main() {
   FakeClock clock() => FakeClock(nowUtc: DateTime.utc(2026, 12, 17, 9));
@@ -159,17 +160,6 @@ void main() {
   });
 
   group('Settings', () {
-    Future<void> openSettings(WidgetTester tester) async {
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Add to home screen'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-    }
-
     testWidgets('places the widget', (tester) async {
       final setup = FakeWidgetSetup(onHomeScreen: false);
       await pumpOrbitApp(
@@ -180,13 +170,17 @@ void main() {
         widgetSetup: setup,
       );
       await settle(tester);
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Widget');
       expect(find.text('Log your mood in one tap'), findsOneWidget);
       // Not a Xiaomi phone: no Autostart tile.
       expect(find.text('Allow Autostart'), findsNothing);
       await tester.tap(find.text('Add to home screen'));
       await tester.pumpAndSettle();
       expect(setup.pins, 1);
+      // Back on Settings the row knows.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Added'), findsOneWidget);
     });
 
     testWidgets('on iOS, says how to add it by hand', (tester) async {
@@ -199,7 +193,7 @@ void main() {
         ),
         widgetSetup: FakeWidgetSetup(pinSupported: false),
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Widget');
       expect(find.textContaining('Add Widget'), findsOneWidget);
       expect(find.text('Allow Autostart'), findsNothing);
       debugDefaultTargetPlatformOverride = null;
@@ -223,7 +217,7 @@ void main() {
         widgetSetup: setup,
       );
       await settle(tester);
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Widget');
       expect(find.text('It’s on your home screen'), findsOneWidget);
       expect(
         find.text('Off: this phone blocks widget taps until it’s on'),

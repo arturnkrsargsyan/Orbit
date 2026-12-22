@@ -7,19 +7,15 @@ import 'package:orbit_core/testing.dart';
 
 import '../../helpers/fake_backup_files.dart';
 import '../../helpers/pump_orbit_app.dart';
+import '../../helpers/settings_pages.dart';
 
 void main() {
-  Future<void> openSettings(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-  }
-
   group('export', () {
     testWidgets('password is on by default and must match', (tester) async {
       final backup = FakeBackupRepository();
       final files = FakeBackupFiles();
       await pumpOrbitApp(tester, backup: backup, backupFiles: files);
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Backup');
       await tester.tap(find.text('Export a backup'));
       await tester.pumpAndSettle();
 
@@ -66,7 +62,7 @@ void main() {
         backupFiles: files,
         size: const Size(320, 640),
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Backup');
       await tester.tap(find.text('Export a backup'));
       await tester.pumpAndSettle();
 
@@ -93,7 +89,7 @@ void main() {
         backupFiles: files,
         size: const Size(320, 640),
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Backup');
       await tester.tap(find.text('Import a backup'));
       await tester.pumpAndSettle();
 
@@ -133,7 +129,7 @@ void main() {
         ..failOpen = const InvalidBackupFailure('junk');
       final files = FakeBackupFiles(picked: Uint8List(1));
       await pumpOrbitApp(tester, backup: backup, backupFiles: files);
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Backup');
       await tester.tap(find.text('Import a backup'));
       await tester.pumpAndSettle();
 
@@ -147,7 +143,7 @@ void main() {
     testWidgets('cancelling the picker closes the sheet', (tester) async {
       final files = FakeBackupFiles();
       await pumpOrbitApp(tester, backupFiles: files);
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Backup');
       await tester.tap(find.text('Import a backup'));
       await tester.pumpAndSettle();
       expect(files.picks, 1);

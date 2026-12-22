@@ -16,7 +16,7 @@ import 'package:orbit/presentation/sync/widgets/paired_device_tile.dart';
 import 'package:orbit/presentation/sync/widgets/sync_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Settings' Sync section (vault: D041): on a PC, pairing phones and the
+/// What Settings → Sync offers (vault: D041): on a PC, pairing phones and the
 /// phones paired; on a phone, pairing with the PC and syncing with it.
 class SyncTiles extends StatelessWidget {
   const SyncTiles({super.key});
@@ -35,7 +35,7 @@ class SyncTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The paired devices come from Settings (SyncPeersWatcherCubit).
+    // The paired devices come from the page (SyncPeersWatcherCubit).
     return BlocProvider(
       create: (_) => Locator.syncPerformerCubit,
       child: BlocListener<SyncPerformerCubit, SyncPerformerState>(

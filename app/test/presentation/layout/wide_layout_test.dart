@@ -44,7 +44,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('APPEARANCE'), findsOneWidget);
+    expect(find.text('Everyday'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('phone: gear on Today, sheets stay sheets', (tester) async {

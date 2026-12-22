@@ -18,7 +18,10 @@ class PrivacyPoint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: OrbitSpacing.lg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: OrbitSpacing.lg,
+        vertical: OrbitSpacing.sm,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

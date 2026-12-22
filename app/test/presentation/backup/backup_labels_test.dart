@@ -72,6 +72,12 @@ void main() {
       BackupLabels.last(DateTime.utc(2026, 12, 4, 5), today, yerevan),
       'Last backup: 1 week ago',
     );
+    // On Settings' row, beside the word Backup.
+    expect(BackupLabels.lastShort(null, today, yerevan), 'Never');
+    expect(
+      BackupLabels.lastShort(DateTime.utc(2026, 12, 4, 5), today, yerevan),
+      '1 week ago',
+    );
   });
 
   test('a merge with nothing new says so', () {

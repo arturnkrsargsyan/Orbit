@@ -8,11 +8,11 @@ import 'package:orbit/application/mood_widget/widget_setup.dart';
 part 'widget_setup_holder_cubit.freezed.dart';
 part 'widget_setup_holder_state.dart';
 
-/// Settings' home-screen widget section (vault: D043).
+/// Settings → Widget (vault: D043).
 @injectable
 class WidgetSetupHolderCubit extends Cubit<WidgetSetupHolderState> {
   WidgetSetupHolderCubit(this._widget, this._setup, this._nudges)
-    : super(const WidgetSetupHolderState());
+    : super(WidgetSetupHolderState(isSupported: _widget.isSupported));
 
   final MoodWidget _widget;
   final WidgetSetup _setup;

@@ -9,7 +9,7 @@ import 'package:orbit_core/orbit_core.dart';
 part 'reminder_settings_holder_cubit.freezed.dart';
 part 'reminder_settings_holder_state.dart';
 
-/// Settings' reminders section (vault: D047): every change is saved and
+/// Settings → Reminders (vault: D047): every change is saved and
 /// planned at once.
 @injectable
 class ReminderSettingsHolderCubit extends Cubit<ReminderSettingsHolderState> {
@@ -18,7 +18,9 @@ class ReminderSettingsHolderCubit extends Cubit<ReminderSettingsHolderState> {
     this._notifications,
     this._scheduler,
     this._setup,
-  ) : super(const ReminderSettingsHolderState());
+  ) : super(
+        ReminderSettingsHolderState(isSupported: _notifications.isSupported),
+      );
 
   final ISettingsRepository _settings;
   final ReminderNotifications _notifications;

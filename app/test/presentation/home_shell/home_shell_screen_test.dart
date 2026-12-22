@@ -8,6 +8,7 @@ import 'package:orbit_core/testing.dart';
 
 import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
+import '../../helpers/settings_pages.dart';
 
 void main() {
   testWidgets('opens on Today with the local date', (tester) async {
@@ -71,13 +72,19 @@ void main() {
     final settings = FakeSettingsRepository();
     await pumpOrbitApp(tester, settings: settings);
 
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     expect(find.text('Settings'), findsOneWidget);
 
+    expect(find.text('System'), findsOneWidget);
+
+    await openRow(tester, 'Appearance');
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
+    // The row says it now.
+    expect(find.text('Dark'), findsOneWidget);
     final context = tester.element(find.text('Settings'));
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(settings.savedTheme, ThemePreference.dark);
@@ -93,23 +100,14 @@ void main() {
     expect(Theme.of(context).brightness, Brightness.dark);
   });
 
-  testWidgets('the Theme preview opens from Settings in debug builds', (
+  testWidgets('the Theme preview opens from About in debug builds', (
     tester,
   ) async {
     await pumpOrbitApp(tester);
 
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Theme preview'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    // Built just below the edge counts as found: bring it fully in.
-    await tester.ensureVisible(find.text('Theme preview'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Theme preview'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
+    await openRow(tester, 'About');
+    await scrollToAndTap(tester, find.text('Theme preview'));
 
     expect(find.text('MOOD SCALE 1–10'), findsOneWidget);
 

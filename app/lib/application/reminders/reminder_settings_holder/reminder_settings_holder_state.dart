@@ -3,7 +3,8 @@ part of 'reminder_settings_holder_cubit.dart';
 @freezed
 abstract class ReminderSettingsHolderState with _$ReminderSettingsHolderState {
   const factory ReminderSettingsHolderState({
-    /// Phones only; elsewhere the section isn't shown.
+    /// Phones only; elsewhere the row isn't shown. Known from the start, so
+    /// Settings doesn't jump when the rest is read.
     @Default(false) bool isSupported,
     @Default(false) bool isLoaded,
     @Default(ReminderSettings()) ReminderSettings settings,

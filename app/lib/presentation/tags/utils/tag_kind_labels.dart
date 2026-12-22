@@ -34,6 +34,22 @@ abstract final class TagKindLabels {
     TagKind.relation => 'Connection labels',
   };
 
+  /// What a tag of [kind] answers.
+  static String question(TagKind kind) => switch (kind) {
+    TagKind.group => 'Where do I know them from?',
+    TagKind.role => 'What are they to me?',
+    TagKind.feeling => 'What do I feel around them?',
+    TagKind.trait => 'What are they like?',
+    TagKind.habit => 'What do they enjoy?',
+    TagKind.mood => 'How did I feel?',
+    TagKind.interaction => 'What was it about?',
+    TagKind.mistake => 'What would I do differently?',
+    // The switch in each row needs its why (vault: D050).
+    TagKind.relation =>
+      'How do two people know each other? Turn on both ways for labels '
+          'like friend: “Sona and Narek are friends”.',
+  };
+
   /// The add button and the add dialog's title.
   static String add(TagKind kind) => switch (kind) {
     TagKind.group => 'Add group',
@@ -72,12 +88,8 @@ abstract final class TagKindLabels {
     TagKind.relation => 'Only labels no connection uses can go.',
   };
 
-  /// "None yet", "1 tag", "4 tags".
-  static String count(int count) => switch (count) {
-    0 => 'None yet',
-    1 => '1 tag',
-    _ => '$count tags',
-  };
+  /// "None", "4".
+  static String count(int count) => count == 0 ? 'None' : '$count';
 
   static String problem(TagListProblem problem) => switch (problem) {
     TagListProblem.couldNotSave => 'Couldn’t save that. Please try again.',

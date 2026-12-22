@@ -5,6 +5,7 @@ import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
 import '../../helpers/pump_orbit_app.dart';
+import '../../helpers/settings_pages.dart';
 
 /// Small enough steps for the list to follow the finger.
 const int _dragSteps = 6;
@@ -24,19 +25,9 @@ void main() {
   }) async {
     final repository = FakeTagRepository(tags: tags);
     await pumpOrbitApp(tester, tags: repository, size: size);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Tags'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Tags'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Tags'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Groups'));
-    await tester.pumpAndSettle();
+    await openSettingsPage(tester, 'Tags');
+    await openRow(tester, 'Groups');
+    expect(find.text('Where do I know them from?'), findsOneWidget);
     return repository;
   }
 
@@ -51,20 +42,16 @@ void main() {
   testWidgets('Settings lists every kind with its count', (tester) async {
     final repository = FakeTagRepository(tags: const [lll, work]);
     await pumpOrbitApp(tester, tags: repository);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Tags'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Tags'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Tags'));
-    await tester.pumpAndSettle();
+    await openSettingsPage(tester, 'Tags');
 
-    expect(find.widgetWithText(ListTile, 'Groups'), findsOneWidget);
-    expect(find.text('2 tags'), findsOneWidget);
+    expect(
+      find.descendant(of: settingsRow('Groups'), matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: settingsRow('Traits'), matching: find.text('None')),
+      findsOneWidget,
+    );
     expect(find.text('Roles'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Connection labels'),
@@ -96,7 +83,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(rows(tester), ['Climbing', 'LLL']);
 
-    await tester.tap(find.byTooltip('Remove LLL'));
+    // Remove sits behind the row's menu, beside Rename.
+    await tester.tap(find.byTooltip('Options for LLL'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename'), findsOneWidget);
+    await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     expect(find.text('It comes off everyone who has it.'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Remove'));

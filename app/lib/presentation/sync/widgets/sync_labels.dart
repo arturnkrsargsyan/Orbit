@@ -16,6 +16,13 @@ abstract final class SyncLabels {
     return 'Last synced $when';
   }
 
+  /// "Desk PC", "2 devices", "Not paired".
+  static String pairedWith(List<PairedDevice> devices) => switch (devices) {
+    [] => 'Not paired',
+    [final only] => only.name,
+    _ => '${devices.length} devices',
+  };
+
   /// "Synced with Desk PC: 3 new, 2 updated".
   static String result(SyncResult result) {
     final r = result.received;

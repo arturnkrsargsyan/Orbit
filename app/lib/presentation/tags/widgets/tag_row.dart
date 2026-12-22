@@ -8,7 +8,8 @@ import 'package:orbit/presentation/tags/widgets/remove_tag_dialog.dart';
 import 'package:orbit/presentation/tags/widgets/tag_label_dialog.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// One tag in a kind's list: a handle to drag, tap to rename, and remove.
+/// One tag in a kind's list: a handle to drag, tap to rename, and a menu
+/// with Rename and Remove.
 class TagRow extends StatelessWidget {
   const TagRow({required this.tag, required this.index, super.key});
 
@@ -16,6 +17,9 @@ class TagRow extends StatelessWidget {
 
   /// Its place in the list, for the drag handle.
   final int index;
+
+  /// Taller than a settings row (56), so a finger grabs the right handle.
+  static const double _height = 64;
 
   Future<void> _rename(BuildContext context) async {
     final cubit = context.read<TagListHolderCubit>();
@@ -38,6 +42,7 @@ class TagRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isConnectionLabel = tag.kind == TagKind.relation;
     return ListTile(
+      minTileHeight: _height,
       leading: ReorderableDragStartListener(
         index: index,
         child: const Icon(Icons.drag_indicator),
@@ -58,10 +63,25 @@ class TagRow extends StatelessWidget {
                 context.read<TagListHolderCubit>().setMutual(tag, mutual: on),
               ),
             ),
-          IconButton(
-            tooltip: 'Remove ${tag.label}',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => unawaited(_remove(context)),
+          PopupMenuButton<VoidCallback>(
+            tooltip: 'Options for ${tag.label}',
+            onSelected: (action) => action(),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: () => unawaited(_rename(context)),
+                child: const ListTile(
+                  leading: Icon(Icons.edit_outlined),
+                  title: Text('Rename'),
+                ),
+              ),
+              PopupMenuItem(
+                value: () => unawaited(_remove(context)),
+                child: const ListTile(
+                  leading: Icon(Icons.delete_outline),
+                  title: Text('Remove'),
+                ),
+              ),
+            ],
           ),
         ],
       ),

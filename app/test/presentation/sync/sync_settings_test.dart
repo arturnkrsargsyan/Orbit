@@ -6,16 +6,12 @@ import 'package:orbit_core/testing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../helpers/pump_orbit_app.dart';
+import '../../helpers/settings_pages.dart';
 
 void main() {
   const wide = Size(1200, 800);
   // Midday on 12 December 2026.
   FakeClock clock() => FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 12));
-
-  Future<void> openSettings(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-  }
 
   group('on a PC', () {
     testWidgets('shows a code; a phone pairs with it', (tester) async {
@@ -29,7 +25,7 @@ void main() {
         syncRole: SyncRole.host,
         size: wide,
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Sync');
       await tester.tap(find.text('Pair a phone'));
       await tester.pumpAndSettle();
 
@@ -56,7 +52,7 @@ void main() {
         syncRole: SyncRole.host,
         size: wide,
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Sync');
       await tester.tap(find.text('Pair a phone'));
       await tester.pumpAndSettle();
 
@@ -86,7 +82,7 @@ void main() {
         syncRole: SyncRole.host,
         size: wide,
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Sync');
       expect(find.text('Last synced 3 hours ago'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Forget'));
@@ -101,7 +97,7 @@ void main() {
   group('on a phone', () {
     testWidgets('unpaired, it offers to pair', (tester) async {
       await pumpOrbitApp(tester, size: const Size(320, 640));
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Sync');
       expect(find.text('Pair with your PC'), findsOneWidget);
       expect(find.text('Pair a phone'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -133,7 +129,7 @@ void main() {
         settings: FakeSettingsRepository(syncOnOpen: SyncOnOpen.automatically),
         size: const Size(320, 640),
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Sync');
       expect(find.text('Last synced 5 min ago'), findsOneWidget);
 
       expect(client.syncs, 0);
@@ -172,7 +168,7 @@ void main() {
       // Asks first until chosen otherwise.
       await tester.tap(find.text('Not now'));
       await tester.pumpAndSettle();
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Sync');
       expect(find.text('When Orbit opens, it asks first'), findsOneWidget);
 
       await tester.tap(find.text('Sync automatically'));
@@ -190,7 +186,7 @@ void main() {
         sync: sync,
         settings: FakeSettingsRepository(syncOnOpen: SyncOnOpen.automatically),
       );
-      await openSettings(tester);
+      await openSettingsPage(tester, 'Sync');
       await tester.tap(find.text('Forget this PC'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Forget'));

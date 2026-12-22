@@ -4,11 +4,13 @@ import 'package:orbit/application/tags/tag_list_holder/tag_list_holder_cubit.dar
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
+import 'package:orbit/presentation/tags/widgets/tag_question.dart';
 import 'package:orbit/presentation/tags/widgets/tag_row.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// The list under a kind's app bar: loading, a note when empty, or the
-/// tags to drag into order.
+/// tags to drag into order: people, filters and the forms show them that
+/// way.
 class TagListBody extends StatelessWidget {
   const TagListBody({required this.kind, super.key});
 
@@ -27,14 +29,25 @@ class TagListBody extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     if (state.tags.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(OrbitSpacing.screen),
-          child: Text(
-            'None yet. Add one here, or as you fill in the forms.',
-            style: secondary,
-            textAlign: TextAlign.center,
-          ),
+      return Padding(
+        padding: EdgeInsets.zero.readable(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TagQuestion(kind),
+            Expanded(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(OrbitSpacing.screen),
+                  child: Text(
+                    'None yet. Add one here, or as you fill in the forms.',
+                    style: secondary,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -44,23 +57,7 @@ class TagListBody extends StatelessWidget {
       buildDefaultDragHandles: false,
       padding: const EdgeInsets.only(bottom: OrbitSpacing.fabClearance)
           .readable(context),
-      header: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          OrbitSpacing.screen,
-          OrbitSpacing.sm,
-          OrbitSpacing.screen,
-          OrbitSpacing.md,
-        ),
-        child: Text(
-          kind == TagKind.relation
-              ? 'Drag to put them in order; tap one to rename it. Turn on '
-                    'both ways for labels like friend: “Sona and Narek are '
-                    'friends”, one connection for the two of them.'
-              : 'Drag to put them in order: people, filters and the forms '
-                    'show them this way. Tap one to rename it.',
-          style: secondary,
-        ),
-      ),
+      header: TagQuestion(kind),
       itemCount: state.tags.length,
       onReorderItem: context.read<TagListHolderCubit>().move,
       itemBuilder: (context, index) => TagRow(

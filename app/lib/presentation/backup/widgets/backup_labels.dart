@@ -76,4 +76,8 @@ abstract final class BackupLabels {
     final day = _dayOf(at, offset);
     return 'Last backup: ${DateLabels.lastDay(day, today).toLowerCase()}';
   }
+
+  /// The same beside the word Backup: "12 days ago", "Today", "Never".
+  static String lastShort(DateTime? at, LocalDate today, Duration offset) =>
+      at == null ? 'Never' : DateLabels.lastDay(_dayOf(at, offset), today);
 }

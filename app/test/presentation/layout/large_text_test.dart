@@ -1,10 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/application/mood_widget/widget_setup.dart';
 import 'package:orbit/presentation/home_shell/widgets/home_tab.dart';
 import 'package:orbit_core/orbit_core.dart';
+import 'package:orbit_core/testing.dart';
 
+import '../../helpers/fake_reminder_notifications.dart';
+import '../../helpers/fake_widget_setup.dart';
 import '../../helpers/home_tabs.dart';
 import '../../helpers/load_inter.dart';
+import '../../helpers/pump_orbit_app.dart';
+import '../../helpers/settings_pages.dart';
 import '../insights/insights_helpers.dart';
 
 /// The main screens on the narrowest phone with the text at its largest.
@@ -49,9 +55,13 @@ void main() {
     return world;
   }
 
-  Future<void> open(WidgetTester tester) async {
+  void enlarge(WidgetTester tester) {
     tester.platformDispatcher.textScaleFactorTestValue = largest;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+
+  Future<void> open(WidgetTester tester) async {
+    enlarge(tester);
     await (await seeded()).open(tester, size: narrow);
   }
 
@@ -116,8 +126,69 @@ void main() {
   testWidgets('Settings', (tester) async {
     await open(tester);
     await openTab(tester, HomeTab.today);
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
+    await scrollThrough(tester);
+  });
+
+  for (final page in ['Widget', 'Appearance', 'Backup', 'Sync', 'About']) {
+    testWidgets('Settings: $page', (tester) async {
+      await open(tester);
+      await openTab(tester, HomeTab.today);
+      await openSettingsPage(tester, page);
+      await scrollThrough(tester);
+    });
+  }
+
+  testWidgets('Settings: Reminders, everything on and in the way', (
+    tester,
+  ) async {
+    enlarge(tester);
+    await pumpOrbitApp(
+      tester,
+      settings: FakeSettingsRepository(
+        reminders: const ReminderSettings(
+          suggested: true,
+          dailyOn: true,
+          checkInsOn: true,
+          followUpOn: true,
+        ),
+      ),
+      reminderNotifications: FakeReminderNotifications(allowed: false),
+      widgetSetup: FakeWidgetSetup(
+        onHomeScreen: true,
+        autostartState: AutostartState.unknown,
+      ),
+      size: narrow,
+    );
+    if (find.text('I’ve allowed it').evaluate().isNotEmpty) {
+      await tester.tap(find.text('I’ve allowed it'));
+      await tester.pumpAndSettle();
+    }
+    await openSettingsPage(tester, 'Reminders');
+    expect(find.text('Allow Autostart'), findsOneWidget);
+    await scrollThrough(tester);
+  });
+
+  testWidgets('Settings: Tags, and connection labels', (tester) async {
+    enlarge(tester);
+    await pumpOrbitApp(
+      tester,
+      tags: FakeTagRepository(
+        tags: const [
+          Tag(
+            id: 'friend',
+            kind: TagKind.relation,
+            label: 'best friend',
+            mutual: true,
+          ),
+        ],
+      ),
+      size: narrow,
+    );
+    await openSettingsPage(tester, 'Tags');
+    await scrollThrough(tester);
+    await openRow(tester, 'Connection labels');
+    expect(find.text('best friend'), findsOneWidget);
     await scrollThrough(tester);
   });
 }
