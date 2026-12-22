@@ -1,12 +1,13 @@
 # App icons for every platform from the PNGs that
-# tool/app_icon/make_app_icon_test.dart draws (vault: D046 App icon).
+# tool/app_icon/make_app_icon_test.dart draws (vault: D046, D051 Lit
+# planet icon).
 # Run: dart run flutter_launcher_icons
-# The colour is the Terracotta palette's dark background.
+# The colour is the Terracotta palette's clay accent.
 flutter_launcher_icons:
   image_path: "assets/icon/icon.png"
   android: "ic_launcher"
   min_sdk_android: 21
-  adaptive_icon_background: "#161413"
+  adaptive_icon_background: "#EC7A5C"
   adaptive_icon_foreground: "assets/icon/foreground.png"
   adaptive_icon_monochrome: "assets/icon/monochrome.png"
   ios: true

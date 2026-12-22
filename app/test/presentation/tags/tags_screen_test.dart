@@ -6,6 +6,16 @@ import 'package:orbit_core/testing.dart';
 
 import '../../helpers/pump_orbit_app.dart';
 
+/// Small enough steps for the list to follow the finger.
+const int _dragSteps = 6;
+
+/// Past the row above's middle, so the list swaps them.
+const double _rowsUp = 1.5;
+const Duration _frame = Duration(milliseconds: 16);
+
+/// Longer than the list's drop animation.
+const Duration _dropAnimation = Duration(seconds: 1);
+
 void main() {
   Future<FakeTagRepository> openGroups(
     WidgetTester tester, {
@@ -71,6 +81,8 @@ void main() {
     await tester.tap(find.text('Add group'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Gym');
+    // The button turns on with the next frame.
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
     expect(rows(tester), ['Gym', 'LLL']);
@@ -78,6 +90,8 @@ void main() {
     await tester.tap(find.text('Gym'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Climbing');
+    // The button turns on with the next frame.
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(rows(tester), ['Climbing', 'LLL']);
@@ -96,6 +110,8 @@ void main() {
     await tester.tap(find.text('Add group'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'lll');
+    // The button turns on with the next frame.
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
     expect(find.text('There’s already a tag with that name'), findsOneWidget);
@@ -113,18 +129,31 @@ void main() {
       matching: find.byIcon(Icons.drag_indicator),
     );
     // The handle drags at once, no long press.
+    final rowHeight = tester
+        .getSize(find.widgetWithText(TagRow, 'Work'))
+        .height;
     final drag = await tester.startGesture(tester.getCenter(handle));
     await tester.pump();
-    for (var step = 0; step < 6; step++) {
-      await drag.moveBy(const Offset(0, -20));
-      await tester.pump();
+    // Up past the row above, in steps, as a finger moves.
+    for (var step = 0; step < _dragSteps; step++) {
+      await drag.moveBy(Offset(0, -rowHeight * _rowsUp / _dragSteps));
+      await tester.pump(_frame);
     }
     await drag.up();
-    await tester.pumpAndSettle();
+    // Frame by frame, not pumpAndSettle: the list's edge auto-scroll keeps
+    // asking for frames while a row sits at the top.
+    for (var elapsed = Duration.zero; elapsed < _dropAnimation;) {
+      await tester.pump(_frame);
+      elapsed += _frame;
+    }
 
     expect(rows(tester), ['Work', 'LLL']);
-    final saved = await repository.watchByKind(TagKind.group).first;
-    expect(saved.getOrElse((_) => []).map((t) => t.label), ['Work', 'LLL']);
+    // Real async: closing the watch stream doesn't finish on the test's
+    // fake clock.
+    final saved = await tester.runAsync(
+      () => repository.watchByKind(TagKind.group).first,
+    );
+    expect(saved!.getOrElse((_) => []).map((t) => t.label), ['Work', 'LLL']);
   });
 
   testWidgets('fits a narrow phone', (tester) async {

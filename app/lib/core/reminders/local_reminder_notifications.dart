@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -18,7 +19,8 @@ class LocalReminderNotifications implements ReminderNotifications {
   /// needs the plugin ready there as well.
   late final Future<void> _ready = _plugin.initialize(
     settings: const InitializationSettings(
-      // The one-colour icon, which Android tints in the status bar.
+      // The solid one-colour icon, which Android paints white in the status
+      // bar and tints in the shade (vault: D051).
       android: AndroidInitializationSettings(_smallIcon),
       // Permission is asked when reminders are turned on, not at start.
       iOS: DarwinInitializationSettings(
@@ -30,13 +32,19 @@ class LocalReminderNotifications implements ReminderNotifications {
     onDidReceiveNotificationResponse: (_) => _taps.add(null),
   );
 
-  static const String _smallIcon = 'ic_launcher_monochrome';
+  static const String _smallIcon = 'ic_notification';
+
+  /// The icon's tint in the shade: the clay accent. Phones that ignore an
+  /// app's colour for ordinary notifications show it white instead.
+  static const Color _clay = Color(0xFFEC7A5C);
 
   /// One channel, which Android shows in the app's notification settings.
   static const AndroidNotificationDetails _android = AndroidNotificationDetails(
     'mood_reminders',
     'Mood reminders',
     channelDescription: 'Gentle reminders to log how you feel',
+    icon: _smallIcon,
+    color: _clay,
   );
 
   static const NotificationDetails _details = NotificationDetails(

@@ -1,5 +1,5 @@
 # Launch screens from the PNGs that tool/app_icon/make_app_icon_test.dart
-# draws (vault: D046 App icon). Run: dart run flutter_native_splash:create
+# draws (vault: D046, D051 Lit planet icon). Run: dart run flutter_native_splash:create
 # Colours are the Terracotta palette's backgrounds: cream (light) and
 # charcoal (dark).
 flutter_native_splash:
@@ -10,8 +10,8 @@ flutter_native_splash:
     image: assets/icon/splash_android12.png
     color: "#F8F1E7"
     color_dark: "#161413"
-    # A charcoal disc behind the icon, so the cream planet shows in light
-    # mode too.
-    icon_background_color: "#161413"
-    icon_background_color_dark: "#161413"
+    # A clay disc behind the icon, as on the home screen, so the cream
+    # planet shows in light mode too.
+    icon_background_color: "#EC7A5C"
+    icon_background_color_dark: "#EC7A5C"
   web: false
