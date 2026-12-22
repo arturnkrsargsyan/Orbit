@@ -40,6 +40,7 @@ class PersonDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final groups = person.tagsOf(TagKind.group);
     final roles = person.tagsOf(TagKind.role);
     final feelings = person.tagsOf(TagKind.feeling);
     final traits = person.tagsOf(TagKind.trait);
@@ -49,10 +50,15 @@ class PersonDetails extends StatelessWidget {
     final birthdayIn = PersonLabels.daysToBirthday(person.birthday, today);
 
     final sections = [
-      if (roles.isNotEmpty || feelings.isNotEmpty)
+      if (groups.isNotEmpty || roles.isNotEmpty || feelings.isNotEmpty)
         PersonSection(
           title: 'Who they are to you',
           children: [
+            if (groups.isNotEmpty)
+              PersonFact(
+                label: 'Groups',
+                child: TagList(tags: groups),
+              ),
             if (roles.isNotEmpty)
               PersonFact(
                 label: 'Roles',

@@ -27,7 +27,8 @@ final class MapSpot {
 /// Distance from you follows closeness. A group is an island at its
 /// average closeness, tilted so the people you're closer to sit on the
 /// side facing you. Groups keep clear of each other so each one's area
-/// reads on its own; nobody overlaps.
+/// reads on its own; nobody overlaps. Someone outside any island who is
+/// related to a member leans toward them, staying outside (vault: D048).
 /// Starting points come from hashes of the ids, so the same map always
 /// lays out the same way, and adding someone mostly moves only their
 /// neighbours. Pure and a little heavy (a few hundred rounds over every
@@ -150,10 +151,14 @@ final class _Simulation {
   final List<double> _groupTargets = [];
   final List<(int, int)> _springs = [];
 
+  /// (loner, member): someone outside any island related to a member.
+  final List<(int, int)> _leans = [];
+
   MapLayout run() {
     _place();
     for (var round = 0; round < _rounds; round++) {
       _pullLinked();
+      _pullLeaning();
       _pullGroups();
       _pullToOrbits();
       _pushApart();
@@ -209,6 +214,10 @@ final class _Simulation {
       // the groups apart.
       if (_groupOf[a] != _noGroup && _groupOf[a] == _groupOf[b]) {
         _springs.add((a, b));
+      } else if (_groupOf[a] == _noGroup && _groupOf[b] != _noGroup) {
+        _leans.add((a, b));
+      } else if (_groupOf[b] == _noGroup && _groupOf[a] != _noGroup) {
+        _leans.add((b, a));
       }
     }
   }
@@ -229,6 +238,20 @@ final class _Simulation {
       _y[a] += dy * move;
       _x[b] -= dx * move;
       _y[b] -= dy * move;
+    }
+  }
+
+  /// Moves only the loner, so a member is never pulled out of their
+  /// island; keeping outside its area is left to [_pushApart].
+  void _pullLeaning() {
+    for (final (loner, member) in _leans) {
+      final dx = _x[member] - _x[loner];
+      final dy = _y[member] - _y[loner];
+      final d = math.sqrt(dx * dx + dy * dy);
+      if (d == 0) continue;
+      final move = (d - MapLayout.linkLength) * _springPull / d;
+      _x[loner] += dx * move;
+      _y[loner] += dy * move;
     }
   }
 

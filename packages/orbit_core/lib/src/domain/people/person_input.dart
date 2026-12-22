@@ -18,11 +18,12 @@ abstract class PersonInput with _$PersonInput {
     @Default(PartialDate.empty) PartialDate birthday,
     @Default(PartialDate.empty) PartialDate metDate,
 
-    /// IDs of role, trait, habit and feeling tags.
+    /// IDs of group, role, trait, habit and feeling tags.
     @Default(<String>{}) Set<String> tagIds,
   }) = _PersonInput;
 
   static const Set<TagKind> allowedTagKinds = {
+    TagKind.group,
     TagKind.role,
     TagKind.trait,
     TagKind.habit,

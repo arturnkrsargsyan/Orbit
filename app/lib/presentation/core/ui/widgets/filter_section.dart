@@ -9,6 +9,7 @@ class FilterSection extends StatelessWidget {
 
   /// Section titles for the person tags a filter offers, in order.
   static const tagKindTitles = {
+    TagKind.group: 'Groups',
     TagKind.role: 'Roles',
     TagKind.feeling: 'How you feel',
     TagKind.trait: 'Traits',

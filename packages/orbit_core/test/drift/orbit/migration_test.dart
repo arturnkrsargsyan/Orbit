@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:drift_dev/api/migrations_native.dart';
+import 'package:orbit_core/src/domain/tags/tag_kind.dart';
+import 'package:orbit_core/src/infrastructure/database/change_tracking.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:test/test.dart';
 
@@ -23,6 +25,7 @@ void main() {
   // A saved schema's fingerprint, with line endings as LF.
   const frozenSchemas = {
     1: '1034b3456a302da137a2cafcd6fdef57de73e4a8a2b8a880dbfb90d5b9e1a433',
+    2: '9e10299b9afb04a8274b384e37b3f58160c59e89518d29acc0bb52e4ec69f4fc',
   };
 
   for (final MapEntry(key: version, value: fingerprint)
@@ -58,4 +61,49 @@ void main() {
       await verifier.migrateAndValidate(db, db.schemaVersion);
     });
   }
+
+  test('v1 to v2 keeps tags, their links and their change tracking, and '
+      'takes group tags', () async {
+    final schema = await verifier.schemaAt(1);
+    final raw = schema.rawDatabase;
+    // Opens lazily: nothing runs on it until the first query below.
+    final db = OrbitDatabase(schema.newConnection());
+    addTearDown(db.close);
+    // The saved schema has only the tables: add the triggers a v1 app made
+    // on create, as on a real phone.
+    for (final statement in ChangeTracking.createStatements([db.tags])) {
+      raw.execute(statement);
+    }
+    const stamp = "1, 1, '0001', 'phone'";
+    raw
+      ..execute(
+        'INSERT INTO people (created_at, updated_at, hlc, device_id, id, '
+        "name, closeness) VALUES ($stamp, 'p1', 'Anna', 7)",
+      )
+      ..execute(
+        'INSERT INTO tags (created_at, updated_at, hlc, device_id, id, '
+        "label, kind) VALUES ($stamp, 't1', 'friend', 'role')",
+      )
+      ..execute(
+        'INSERT INTO person_tags (created_at, updated_at, hlc, device_id, '
+        "person_id, tag_id) VALUES ($stamp, 'p1', 't1')",
+      );
+
+    await verifier.migrateAndValidate(db, 2);
+
+    final tag = await db.select(db.tags).getSingle();
+    expect((tag.id, tag.label, tag.kind), ('t1', 'friend', TagKind.role));
+    expect(tag.changeSeq, 1, reason: 'the row keeps its place in sync');
+    expect(await db.select(db.personTags).get(), hasLength(1));
+
+    await db.customStatement(
+      'INSERT INTO tags (created_at, updated_at, hlc, device_id, id, '
+      "label, kind) VALUES ($stamp, 't2', 'LLL', 'group')",
+    );
+    final group = await (db.select(
+      db.tags,
+    )..where((t) => t.id.equals('t2'))).getSingle();
+    expect(group.kind, TagKind.group);
+    expect(group.changeSeq, 2, reason: 'the insert trigger is back');
+  });
 }

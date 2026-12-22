@@ -4,7 +4,7 @@
 //
 import 'package:drift/drift.dart';
 
-class People extends Table with TableInfo {
+class People extends Table with TableInfo<People, PeopleData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -192,8 +192,86 @@ class People extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  PeopleData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PeopleData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      howWeMet: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}how_we_met'],
+      ),
+      closeness: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}closeness'],
+      )!,
+      desiredCloseness: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}desired_closeness'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      birthDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}birth_day'],
+      ),
+      birthMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}birth_month'],
+      ),
+      birthYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}birth_year'],
+      ),
+      metDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}met_day'],
+      ),
+      metMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}met_month'],
+      ),
+      metYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}met_year'],
+      ),
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}archived_at'],
+      ),
+    );
   }
 
   @override
@@ -212,7 +290,597 @@ class People extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Tags extends Table with TableInfo {
+class PeopleData extends DataClass implements Insertable<PeopleData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String id;
+  final String name;
+  final String? howWeMet;
+  final int closeness;
+  final int? desiredCloseness;
+  final String? notes;
+  final int? birthDay;
+  final int? birthMonth;
+  final int? birthYear;
+  final int? metDay;
+  final int? metMonth;
+  final int? metYear;
+  final int? archivedAt;
+  const PeopleData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.id,
+    required this.name,
+    this.howWeMet,
+    required this.closeness,
+    this.desiredCloseness,
+    this.notes,
+    this.birthDay,
+    this.birthMonth,
+    this.birthYear,
+    this.metDay,
+    this.metMonth,
+    this.metYear,
+    this.archivedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || howWeMet != null) {
+      map['how_we_met'] = Variable<String>(howWeMet);
+    }
+    map['closeness'] = Variable<int>(closeness);
+    if (!nullToAbsent || desiredCloseness != null) {
+      map['desired_closeness'] = Variable<int>(desiredCloseness);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || birthDay != null) {
+      map['birth_day'] = Variable<int>(birthDay);
+    }
+    if (!nullToAbsent || birthMonth != null) {
+      map['birth_month'] = Variable<int>(birthMonth);
+    }
+    if (!nullToAbsent || birthYear != null) {
+      map['birth_year'] = Variable<int>(birthYear);
+    }
+    if (!nullToAbsent || metDay != null) {
+      map['met_day'] = Variable<int>(metDay);
+    }
+    if (!nullToAbsent || metMonth != null) {
+      map['met_month'] = Variable<int>(metMonth);
+    }
+    if (!nullToAbsent || metYear != null) {
+      map['met_year'] = Variable<int>(metYear);
+    }
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<int>(archivedAt);
+    }
+    return map;
+  }
+
+  PeopleCompanion toCompanion(bool nullToAbsent) {
+    return PeopleCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      id: Value(id),
+      name: Value(name),
+      howWeMet: howWeMet == null && nullToAbsent
+          ? const Value.absent()
+          : Value(howWeMet),
+      closeness: Value(closeness),
+      desiredCloseness: desiredCloseness == null && nullToAbsent
+          ? const Value.absent()
+          : Value(desiredCloseness),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      birthDay: birthDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(birthDay),
+      birthMonth: birthMonth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(birthMonth),
+      birthYear: birthYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(birthYear),
+      metDay: metDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metDay),
+      metMonth: metMonth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metMonth),
+      metYear: metYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metYear),
+      archivedAt: archivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAt),
+    );
+  }
+
+  factory PeopleData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PeopleData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      howWeMet: serializer.fromJson<String?>(json['howWeMet']),
+      closeness: serializer.fromJson<int>(json['closeness']),
+      desiredCloseness: serializer.fromJson<int?>(json['desiredCloseness']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      birthDay: serializer.fromJson<int?>(json['birthDay']),
+      birthMonth: serializer.fromJson<int?>(json['birthMonth']),
+      birthYear: serializer.fromJson<int?>(json['birthYear']),
+      metDay: serializer.fromJson<int?>(json['metDay']),
+      metMonth: serializer.fromJson<int?>(json['metMonth']),
+      metYear: serializer.fromJson<int?>(json['metYear']),
+      archivedAt: serializer.fromJson<int?>(json['archivedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'howWeMet': serializer.toJson<String?>(howWeMet),
+      'closeness': serializer.toJson<int>(closeness),
+      'desiredCloseness': serializer.toJson<int?>(desiredCloseness),
+      'notes': serializer.toJson<String?>(notes),
+      'birthDay': serializer.toJson<int?>(birthDay),
+      'birthMonth': serializer.toJson<int?>(birthMonth),
+      'birthYear': serializer.toJson<int?>(birthYear),
+      'metDay': serializer.toJson<int?>(metDay),
+      'metMonth': serializer.toJson<int?>(metMonth),
+      'metYear': serializer.toJson<int?>(metYear),
+      'archivedAt': serializer.toJson<int?>(archivedAt),
+    };
+  }
+
+  PeopleData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? id,
+    String? name,
+    Value<String?> howWeMet = const Value.absent(),
+    int? closeness,
+    Value<int?> desiredCloseness = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<int?> birthDay = const Value.absent(),
+    Value<int?> birthMonth = const Value.absent(),
+    Value<int?> birthYear = const Value.absent(),
+    Value<int?> metDay = const Value.absent(),
+    Value<int?> metMonth = const Value.absent(),
+    Value<int?> metYear = const Value.absent(),
+    Value<int?> archivedAt = const Value.absent(),
+  }) => PeopleData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    howWeMet: howWeMet.present ? howWeMet.value : this.howWeMet,
+    closeness: closeness ?? this.closeness,
+    desiredCloseness: desiredCloseness.present
+        ? desiredCloseness.value
+        : this.desiredCloseness,
+    notes: notes.present ? notes.value : this.notes,
+    birthDay: birthDay.present ? birthDay.value : this.birthDay,
+    birthMonth: birthMonth.present ? birthMonth.value : this.birthMonth,
+    birthYear: birthYear.present ? birthYear.value : this.birthYear,
+    metDay: metDay.present ? metDay.value : this.metDay,
+    metMonth: metMonth.present ? metMonth.value : this.metMonth,
+    metYear: metYear.present ? metYear.value : this.metYear,
+    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+  );
+  PeopleData copyWithCompanion(PeopleCompanion data) {
+    return PeopleData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      howWeMet: data.howWeMet.present ? data.howWeMet.value : this.howWeMet,
+      closeness: data.closeness.present ? data.closeness.value : this.closeness,
+      desiredCloseness: data.desiredCloseness.present
+          ? data.desiredCloseness.value
+          : this.desiredCloseness,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      birthDay: data.birthDay.present ? data.birthDay.value : this.birthDay,
+      birthMonth: data.birthMonth.present
+          ? data.birthMonth.value
+          : this.birthMonth,
+      birthYear: data.birthYear.present ? data.birthYear.value : this.birthYear,
+      metDay: data.metDay.present ? data.metDay.value : this.metDay,
+      metMonth: data.metMonth.present ? data.metMonth.value : this.metMonth,
+      metYear: data.metYear.present ? data.metYear.value : this.metYear,
+      archivedAt: data.archivedAt.present
+          ? data.archivedAt.value
+          : this.archivedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeopleData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('howWeMet: $howWeMet, ')
+          ..write('closeness: $closeness, ')
+          ..write('desiredCloseness: $desiredCloseness, ')
+          ..write('notes: $notes, ')
+          ..write('birthDay: $birthDay, ')
+          ..write('birthMonth: $birthMonth, ')
+          ..write('birthYear: $birthYear, ')
+          ..write('metDay: $metDay, ')
+          ..write('metMonth: $metMonth, ')
+          ..write('metYear: $metYear, ')
+          ..write('archivedAt: $archivedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    id,
+    name,
+    howWeMet,
+    closeness,
+    desiredCloseness,
+    notes,
+    birthDay,
+    birthMonth,
+    birthYear,
+    metDay,
+    metMonth,
+    metYear,
+    archivedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PeopleData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.howWeMet == this.howWeMet &&
+          other.closeness == this.closeness &&
+          other.desiredCloseness == this.desiredCloseness &&
+          other.notes == this.notes &&
+          other.birthDay == this.birthDay &&
+          other.birthMonth == this.birthMonth &&
+          other.birthYear == this.birthYear &&
+          other.metDay == this.metDay &&
+          other.metMonth == this.metMonth &&
+          other.metYear == this.metYear &&
+          other.archivedAt == this.archivedAt);
+}
+
+class PeopleCompanion extends UpdateCompanion<PeopleData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> howWeMet;
+  final Value<int> closeness;
+  final Value<int?> desiredCloseness;
+  final Value<String?> notes;
+  final Value<int?> birthDay;
+  final Value<int?> birthMonth;
+  final Value<int?> birthYear;
+  final Value<int?> metDay;
+  final Value<int?> metMonth;
+  final Value<int?> metYear;
+  final Value<int?> archivedAt;
+  final Value<int> rowid;
+  const PeopleCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.howWeMet = const Value.absent(),
+    this.closeness = const Value.absent(),
+    this.desiredCloseness = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.birthDay = const Value.absent(),
+    this.birthMonth = const Value.absent(),
+    this.birthYear = const Value.absent(),
+    this.metDay = const Value.absent(),
+    this.metMonth = const Value.absent(),
+    this.metYear = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PeopleCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String id,
+    required String name,
+    this.howWeMet = const Value.absent(),
+    required int closeness,
+    this.desiredCloseness = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.birthDay = const Value.absent(),
+    this.birthMonth = const Value.absent(),
+    this.birthYear = const Value.absent(),
+    this.metDay = const Value.absent(),
+    this.metMonth = const Value.absent(),
+    this.metYear = const Value.absent(),
+    this.archivedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       id = Value(id),
+       name = Value(name),
+       closeness = Value(closeness);
+  static Insertable<PeopleData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? howWeMet,
+    Expression<int>? closeness,
+    Expression<int>? desiredCloseness,
+    Expression<String>? notes,
+    Expression<int>? birthDay,
+    Expression<int>? birthMonth,
+    Expression<int>? birthYear,
+    Expression<int>? metDay,
+    Expression<int>? metMonth,
+    Expression<int>? metYear,
+    Expression<int>? archivedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (howWeMet != null) 'how_we_met': howWeMet,
+      if (closeness != null) 'closeness': closeness,
+      if (desiredCloseness != null) 'desired_closeness': desiredCloseness,
+      if (notes != null) 'notes': notes,
+      if (birthDay != null) 'birth_day': birthDay,
+      if (birthMonth != null) 'birth_month': birthMonth,
+      if (birthYear != null) 'birth_year': birthYear,
+      if (metDay != null) 'met_day': metDay,
+      if (metMonth != null) 'met_month': metMonth,
+      if (metYear != null) 'met_year': metYear,
+      if (archivedAt != null) 'archived_at': archivedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PeopleCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? howWeMet,
+    Value<int>? closeness,
+    Value<int?>? desiredCloseness,
+    Value<String?>? notes,
+    Value<int?>? birthDay,
+    Value<int?>? birthMonth,
+    Value<int?>? birthYear,
+    Value<int?>? metDay,
+    Value<int?>? metMonth,
+    Value<int?>? metYear,
+    Value<int?>? archivedAt,
+    Value<int>? rowid,
+  }) {
+    return PeopleCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      howWeMet: howWeMet ?? this.howWeMet,
+      closeness: closeness ?? this.closeness,
+      desiredCloseness: desiredCloseness ?? this.desiredCloseness,
+      notes: notes ?? this.notes,
+      birthDay: birthDay ?? this.birthDay,
+      birthMonth: birthMonth ?? this.birthMonth,
+      birthYear: birthYear ?? this.birthYear,
+      metDay: metDay ?? this.metDay,
+      metMonth: metMonth ?? this.metMonth,
+      metYear: metYear ?? this.metYear,
+      archivedAt: archivedAt ?? this.archivedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (howWeMet.present) {
+      map['how_we_met'] = Variable<String>(howWeMet.value);
+    }
+    if (closeness.present) {
+      map['closeness'] = Variable<int>(closeness.value);
+    }
+    if (desiredCloseness.present) {
+      map['desired_closeness'] = Variable<int>(desiredCloseness.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (birthDay.present) {
+      map['birth_day'] = Variable<int>(birthDay.value);
+    }
+    if (birthMonth.present) {
+      map['birth_month'] = Variable<int>(birthMonth.value);
+    }
+    if (birthYear.present) {
+      map['birth_year'] = Variable<int>(birthYear.value);
+    }
+    if (metDay.present) {
+      map['met_day'] = Variable<int>(metDay.value);
+    }
+    if (metMonth.present) {
+      map['met_month'] = Variable<int>(metMonth.value);
+    }
+    if (metYear.present) {
+      map['met_year'] = Variable<int>(metYear.value);
+    }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<int>(archivedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeopleCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('howWeMet: $howWeMet, ')
+          ..write('closeness: $closeness, ')
+          ..write('desiredCloseness: $desiredCloseness, ')
+          ..write('notes: $notes, ')
+          ..write('birthDay: $birthDay, ')
+          ..write('birthMonth: $birthMonth, ')
+          ..write('birthYear: $birthYear, ')
+          ..write('metDay: $metDay, ')
+          ..write('metMonth: $metMonth, ')
+          ..write('metYear: $metYear, ')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Tags extends Table with TableInfo<Tags, TagsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -310,8 +978,46 @@ class Tags extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  TagsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TagsData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+    );
   }
 
   @override
@@ -325,7 +1031,319 @@ class Tags extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class PersonTags extends Table with TableInfo {
+class TagsData extends DataClass implements Insertable<TagsData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String id;
+  final String label;
+  final String kind;
+  const TagsData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.id,
+    required this.label,
+    required this.kind,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['id'] = Variable<String>(id);
+    map['label'] = Variable<String>(label);
+    map['kind'] = Variable<String>(kind);
+    return map;
+  }
+
+  TagsCompanion toCompanion(bool nullToAbsent) {
+    return TagsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      id: Value(id),
+      label: Value(label),
+      kind: Value(kind),
+    );
+  }
+
+  factory TagsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TagsData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      id: serializer.fromJson<String>(json['id']),
+      label: serializer.fromJson<String>(json['label']),
+      kind: serializer.fromJson<String>(json['kind']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'id': serializer.toJson<String>(id),
+      'label': serializer.toJson<String>(label),
+      'kind': serializer.toJson<String>(kind),
+    };
+  }
+
+  TagsData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? id,
+    String? label,
+    String? kind,
+  }) => TagsData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    id: id ?? this.id,
+    label: label ?? this.label,
+    kind: kind ?? this.kind,
+  );
+  TagsData copyWithCompanion(TagsCompanion data) {
+    return TagsData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      id: data.id.present ? data.id.value : this.id,
+      label: data.label.present ? data.label.value : this.label,
+      kind: data.kind.present ? data.kind.value : this.kind,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagsData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('label: $label, ')
+          ..write('kind: $kind')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    id,
+    label,
+    kind,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TagsData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.id == this.id &&
+          other.label == this.label &&
+          other.kind == this.kind);
+}
+
+class TagsCompanion extends UpdateCompanion<TagsData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> id;
+  final Value<String> label;
+  final Value<String> kind;
+  final Value<int> rowid;
+  const TagsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.id = const Value.absent(),
+    this.label = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TagsCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String id,
+    required String label,
+    required String kind,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       id = Value(id),
+       label = Value(label),
+       kind = Value(kind);
+  static Insertable<TagsData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? id,
+    Expression<String>? label,
+    Expression<String>? kind,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (id != null) 'id': id,
+      if (label != null) 'label': label,
+      if (kind != null) 'kind': kind,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TagsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? id,
+    Value<String>? label,
+    Value<String>? kind,
+    Value<int>? rowid,
+  }) {
+    return TagsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      id: id ?? this.id,
+      label: label ?? this.label,
+      kind: kind ?? this.kind,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TagsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('label: $label, ')
+          ..write('kind: $kind, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class PersonTags extends Table with TableInfo<PersonTags, PersonTagsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -416,8 +1434,42 @@ class PersonTags extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {personId, tagId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  PersonTagsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PersonTagsData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      )!,
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+    );
   }
 
   @override
@@ -433,7 +1485,296 @@ class PersonTags extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Interactions extends Table with TableInfo {
+class PersonTagsData extends DataClass implements Insertable<PersonTagsData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String personId;
+  final String tagId;
+  const PersonTagsData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.personId,
+    required this.tagId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['person_id'] = Variable<String>(personId);
+    map['tag_id'] = Variable<String>(tagId);
+    return map;
+  }
+
+  PersonTagsCompanion toCompanion(bool nullToAbsent) {
+    return PersonTagsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      personId: Value(personId),
+      tagId: Value(tagId),
+    );
+  }
+
+  factory PersonTagsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PersonTagsData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      personId: serializer.fromJson<String>(json['personId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'personId': serializer.toJson<String>(personId),
+      'tagId': serializer.toJson<String>(tagId),
+    };
+  }
+
+  PersonTagsData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? personId,
+    String? tagId,
+  }) => PersonTagsData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    personId: personId ?? this.personId,
+    tagId: tagId ?? this.tagId,
+  );
+  PersonTagsData copyWithCompanion(PersonTagsCompanion data) {
+    return PersonTagsData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PersonTagsData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('personId: $personId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    personId,
+    tagId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PersonTagsData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.personId == this.personId &&
+          other.tagId == this.tagId);
+}
+
+class PersonTagsCompanion extends UpdateCompanion<PersonTagsData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> personId;
+  final Value<String> tagId;
+  final Value<int> rowid;
+  const PersonTagsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PersonTagsCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String personId,
+    required String tagId,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       personId = Value(personId),
+       tagId = Value(tagId);
+  static Insertable<PersonTagsData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? personId,
+    Expression<String>? tagId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (personId != null) 'person_id': personId,
+      if (tagId != null) 'tag_id': tagId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PersonTagsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? personId,
+    Value<String>? tagId,
+    Value<int>? rowid,
+  }) {
+    return PersonTagsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      personId: personId ?? this.personId,
+      tagId: tagId ?? this.tagId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PersonTagsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('personId: $personId, ')
+          ..write('tagId: $tagId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Interactions extends Table
+    with TableInfo<Interactions, InteractionsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -569,8 +1910,62 @@ class Interactions extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  InteractionsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InteractionsData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      utcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_minutes'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rating'],
+      ),
+      wentWell: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}went_well'],
+      ),
+      doDifferently: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}do_differently'],
+      ),
+    );
   }
 
   @override
@@ -584,7 +1979,434 @@ class Interactions extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class InteractionParticipants extends Table with TableInfo {
+class InteractionsData extends DataClass
+    implements Insertable<InteractionsData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String id;
+  final int occurredAt;
+  final int utcOffsetMinutes;
+  final String type;
+  final int? rating;
+  final String? wentWell;
+  final String? doDifferently;
+  const InteractionsData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.id,
+    required this.occurredAt,
+    required this.utcOffsetMinutes,
+    required this.type,
+    this.rating,
+    this.wentWell,
+    this.doDifferently,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['id'] = Variable<String>(id);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<int>(rating);
+    }
+    if (!nullToAbsent || wentWell != null) {
+      map['went_well'] = Variable<String>(wentWell);
+    }
+    if (!nullToAbsent || doDifferently != null) {
+      map['do_differently'] = Variable<String>(doDifferently);
+    }
+    return map;
+  }
+
+  InteractionsCompanion toCompanion(bool nullToAbsent) {
+    return InteractionsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      id: Value(id),
+      occurredAt: Value(occurredAt),
+      utcOffsetMinutes: Value(utcOffsetMinutes),
+      type: Value(type),
+      rating: rating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rating),
+      wentWell: wentWell == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wentWell),
+      doDifferently: doDifferently == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doDifferently),
+    );
+  }
+
+  factory InteractionsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InteractionsData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      id: serializer.fromJson<String>(json['id']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      utcOffsetMinutes: serializer.fromJson<int>(json['utcOffsetMinutes']),
+      type: serializer.fromJson<String>(json['type']),
+      rating: serializer.fromJson<int?>(json['rating']),
+      wentWell: serializer.fromJson<String?>(json['wentWell']),
+      doDifferently: serializer.fromJson<String?>(json['doDifferently']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'id': serializer.toJson<String>(id),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'utcOffsetMinutes': serializer.toJson<int>(utcOffsetMinutes),
+      'type': serializer.toJson<String>(type),
+      'rating': serializer.toJson<int?>(rating),
+      'wentWell': serializer.toJson<String?>(wentWell),
+      'doDifferently': serializer.toJson<String?>(doDifferently),
+    };
+  }
+
+  InteractionsData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? id,
+    int? occurredAt,
+    int? utcOffsetMinutes,
+    String? type,
+    Value<int?> rating = const Value.absent(),
+    Value<String?> wentWell = const Value.absent(),
+    Value<String?> doDifferently = const Value.absent(),
+  }) => InteractionsData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    id: id ?? this.id,
+    occurredAt: occurredAt ?? this.occurredAt,
+    utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+    type: type ?? this.type,
+    rating: rating.present ? rating.value : this.rating,
+    wentWell: wentWell.present ? wentWell.value : this.wentWell,
+    doDifferently: doDifferently.present
+        ? doDifferently.value
+        : this.doDifferently,
+  );
+  InteractionsData copyWithCompanion(InteractionsCompanion data) {
+    return InteractionsData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      id: data.id.present ? data.id.value : this.id,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
+      type: data.type.present ? data.type.value : this.type,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      wentWell: data.wentWell.present ? data.wentWell.value : this.wentWell,
+      doDifferently: data.doDifferently.present
+          ? data.doDifferently.value
+          : this.doDifferently,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InteractionsData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('type: $type, ')
+          ..write('rating: $rating, ')
+          ..write('wentWell: $wentWell, ')
+          ..write('doDifferently: $doDifferently')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    id,
+    occurredAt,
+    utcOffsetMinutes,
+    type,
+    rating,
+    wentWell,
+    doDifferently,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InteractionsData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.id == this.id &&
+          other.occurredAt == this.occurredAt &&
+          other.utcOffsetMinutes == this.utcOffsetMinutes &&
+          other.type == this.type &&
+          other.rating == this.rating &&
+          other.wentWell == this.wentWell &&
+          other.doDifferently == this.doDifferently);
+}
+
+class InteractionsCompanion extends UpdateCompanion<InteractionsData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> id;
+  final Value<int> occurredAt;
+  final Value<int> utcOffsetMinutes;
+  final Value<String> type;
+  final Value<int?> rating;
+  final Value<String?> wentWell;
+  final Value<String?> doDifferently;
+  final Value<int> rowid;
+  const InteractionsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.id = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.utcOffsetMinutes = const Value.absent(),
+    this.type = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.wentWell = const Value.absent(),
+    this.doDifferently = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InteractionsCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String id,
+    required int occurredAt,
+    required int utcOffsetMinutes,
+    required String type,
+    this.rating = const Value.absent(),
+    this.wentWell = const Value.absent(),
+    this.doDifferently = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       id = Value(id),
+       occurredAt = Value(occurredAt),
+       utcOffsetMinutes = Value(utcOffsetMinutes),
+       type = Value(type);
+  static Insertable<InteractionsData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? id,
+    Expression<int>? occurredAt,
+    Expression<int>? utcOffsetMinutes,
+    Expression<String>? type,
+    Expression<int>? rating,
+    Expression<String>? wentWell,
+    Expression<String>? doDifferently,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (id != null) 'id': id,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (utcOffsetMinutes != null) 'utc_offset_minutes': utcOffsetMinutes,
+      if (type != null) 'type': type,
+      if (rating != null) 'rating': rating,
+      if (wentWell != null) 'went_well': wentWell,
+      if (doDifferently != null) 'do_differently': doDifferently,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InteractionsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? id,
+    Value<int>? occurredAt,
+    Value<int>? utcOffsetMinutes,
+    Value<String>? type,
+    Value<int?>? rating,
+    Value<String?>? wentWell,
+    Value<String?>? doDifferently,
+    Value<int>? rowid,
+  }) {
+    return InteractionsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      id: id ?? this.id,
+      occurredAt: occurredAt ?? this.occurredAt,
+      utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+      type: type ?? this.type,
+      rating: rating ?? this.rating,
+      wentWell: wentWell ?? this.wentWell,
+      doDifferently: doDifferently ?? this.doDifferently,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (utcOffsetMinutes.present) {
+      map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
+    if (wentWell.present) {
+      map['went_well'] = Variable<String>(wentWell.value);
+    }
+    if (doDifferently.present) {
+      map['do_differently'] = Variable<String>(doDifferently.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InteractionsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('type: $type, ')
+          ..write('rating: $rating, ')
+          ..write('wentWell: $wentWell, ')
+          ..write('doDifferently: $doDifferently, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class InteractionParticipants extends Table
+    with TableInfo<InteractionParticipants, InteractionParticipantsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -675,8 +2497,45 @@ class InteractionParticipants extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {interactionId, personId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  InteractionParticipantsData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InteractionParticipantsData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      interactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interaction_id'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      )!,
+    );
   }
 
   @override
@@ -692,7 +2551,302 @@ class InteractionParticipants extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class InteractionTags extends Table with TableInfo {
+class InteractionParticipantsData extends DataClass
+    implements Insertable<InteractionParticipantsData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String interactionId;
+  final String personId;
+  const InteractionParticipantsData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.interactionId,
+    required this.personId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['interaction_id'] = Variable<String>(interactionId);
+    map['person_id'] = Variable<String>(personId);
+    return map;
+  }
+
+  InteractionParticipantsCompanion toCompanion(bool nullToAbsent) {
+    return InteractionParticipantsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      interactionId: Value(interactionId),
+      personId: Value(personId),
+    );
+  }
+
+  factory InteractionParticipantsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InteractionParticipantsData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      interactionId: serializer.fromJson<String>(json['interactionId']),
+      personId: serializer.fromJson<String>(json['personId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'interactionId': serializer.toJson<String>(interactionId),
+      'personId': serializer.toJson<String>(personId),
+    };
+  }
+
+  InteractionParticipantsData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? interactionId,
+    String? personId,
+  }) => InteractionParticipantsData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    interactionId: interactionId ?? this.interactionId,
+    personId: personId ?? this.personId,
+  );
+  InteractionParticipantsData copyWithCompanion(
+    InteractionParticipantsCompanion data,
+  ) {
+    return InteractionParticipantsData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      interactionId: data.interactionId.present
+          ? data.interactionId.value
+          : this.interactionId,
+      personId: data.personId.present ? data.personId.value : this.personId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InteractionParticipantsData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('interactionId: $interactionId, ')
+          ..write('personId: $personId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    interactionId,
+    personId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InteractionParticipantsData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.interactionId == this.interactionId &&
+          other.personId == this.personId);
+}
+
+class InteractionParticipantsCompanion
+    extends UpdateCompanion<InteractionParticipantsData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> interactionId;
+  final Value<String> personId;
+  final Value<int> rowid;
+  const InteractionParticipantsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.interactionId = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InteractionParticipantsCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String interactionId,
+    required String personId,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       interactionId = Value(interactionId),
+       personId = Value(personId);
+  static Insertable<InteractionParticipantsData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? interactionId,
+    Expression<String>? personId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (interactionId != null) 'interaction_id': interactionId,
+      if (personId != null) 'person_id': personId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InteractionParticipantsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? interactionId,
+    Value<String>? personId,
+    Value<int>? rowid,
+  }) {
+    return InteractionParticipantsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      interactionId: interactionId ?? this.interactionId,
+      personId: personId ?? this.personId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (interactionId.present) {
+      map['interaction_id'] = Variable<String>(interactionId.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InteractionParticipantsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('interactionId: $interactionId, ')
+          ..write('personId: $personId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class InteractionTags extends Table
+    with TableInfo<InteractionTags, InteractionTagsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -783,8 +2937,42 @@ class InteractionTags extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {interactionId, tagId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  InteractionTagsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InteractionTagsData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      interactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interaction_id'],
+      )!,
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+    );
   }
 
   @override
@@ -800,7 +2988,298 @@ class InteractionTags extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class MoodEntries extends Table with TableInfo {
+class InteractionTagsData extends DataClass
+    implements Insertable<InteractionTagsData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String interactionId;
+  final String tagId;
+  const InteractionTagsData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.interactionId,
+    required this.tagId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['interaction_id'] = Variable<String>(interactionId);
+    map['tag_id'] = Variable<String>(tagId);
+    return map;
+  }
+
+  InteractionTagsCompanion toCompanion(bool nullToAbsent) {
+    return InteractionTagsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      interactionId: Value(interactionId),
+      tagId: Value(tagId),
+    );
+  }
+
+  factory InteractionTagsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InteractionTagsData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      interactionId: serializer.fromJson<String>(json['interactionId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'interactionId': serializer.toJson<String>(interactionId),
+      'tagId': serializer.toJson<String>(tagId),
+    };
+  }
+
+  InteractionTagsData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? interactionId,
+    String? tagId,
+  }) => InteractionTagsData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    interactionId: interactionId ?? this.interactionId,
+    tagId: tagId ?? this.tagId,
+  );
+  InteractionTagsData copyWithCompanion(InteractionTagsCompanion data) {
+    return InteractionTagsData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      interactionId: data.interactionId.present
+          ? data.interactionId.value
+          : this.interactionId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InteractionTagsData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('interactionId: $interactionId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    interactionId,
+    tagId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InteractionTagsData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.interactionId == this.interactionId &&
+          other.tagId == this.tagId);
+}
+
+class InteractionTagsCompanion extends UpdateCompanion<InteractionTagsData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> interactionId;
+  final Value<String> tagId;
+  final Value<int> rowid;
+  const InteractionTagsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.interactionId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InteractionTagsCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String interactionId,
+    required String tagId,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       interactionId = Value(interactionId),
+       tagId = Value(tagId);
+  static Insertable<InteractionTagsData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? interactionId,
+    Expression<String>? tagId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (interactionId != null) 'interaction_id': interactionId,
+      if (tagId != null) 'tag_id': tagId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InteractionTagsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? interactionId,
+    Value<String>? tagId,
+    Value<int>? rowid,
+  }) {
+    return InteractionTagsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      interactionId: interactionId ?? this.interactionId,
+      tagId: tagId ?? this.tagId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (interactionId.present) {
+      map['interaction_id'] = Variable<String>(interactionId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InteractionTagsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('interactionId: $interactionId, ')
+          ..write('tagId: $tagId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class MoodEntries extends Table with TableInfo<MoodEntries, MoodEntriesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -927,8 +3406,58 @@ class MoodEntries extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  MoodEntriesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MoodEntriesData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      utcOffsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}utc_offset_minutes'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      interactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interaction_id'],
+      ),
+    );
   }
 
   @override
@@ -942,7 +3471,403 @@ class MoodEntries extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class MoodTags extends Table with TableInfo {
+class MoodEntriesData extends DataClass implements Insertable<MoodEntriesData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String id;
+  final int occurredAt;
+  final int utcOffsetMinutes;
+  final int score;
+  final String? note;
+  final String? interactionId;
+  const MoodEntriesData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.id,
+    required this.occurredAt,
+    required this.utcOffsetMinutes,
+    required this.score,
+    this.note,
+    this.interactionId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['id'] = Variable<String>(id);
+    map['occurred_at'] = Variable<int>(occurredAt);
+    map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes);
+    map['score'] = Variable<int>(score);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || interactionId != null) {
+      map['interaction_id'] = Variable<String>(interactionId);
+    }
+    return map;
+  }
+
+  MoodEntriesCompanion toCompanion(bool nullToAbsent) {
+    return MoodEntriesCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      id: Value(id),
+      occurredAt: Value(occurredAt),
+      utcOffsetMinutes: Value(utcOffsetMinutes),
+      score: Value(score),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      interactionId: interactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interactionId),
+    );
+  }
+
+  factory MoodEntriesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MoodEntriesData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      id: serializer.fromJson<String>(json['id']),
+      occurredAt: serializer.fromJson<int>(json['occurredAt']),
+      utcOffsetMinutes: serializer.fromJson<int>(json['utcOffsetMinutes']),
+      score: serializer.fromJson<int>(json['score']),
+      note: serializer.fromJson<String?>(json['note']),
+      interactionId: serializer.fromJson<String?>(json['interactionId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'id': serializer.toJson<String>(id),
+      'occurredAt': serializer.toJson<int>(occurredAt),
+      'utcOffsetMinutes': serializer.toJson<int>(utcOffsetMinutes),
+      'score': serializer.toJson<int>(score),
+      'note': serializer.toJson<String?>(note),
+      'interactionId': serializer.toJson<String?>(interactionId),
+    };
+  }
+
+  MoodEntriesData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? id,
+    int? occurredAt,
+    int? utcOffsetMinutes,
+    int? score,
+    Value<String?> note = const Value.absent(),
+    Value<String?> interactionId = const Value.absent(),
+  }) => MoodEntriesData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    id: id ?? this.id,
+    occurredAt: occurredAt ?? this.occurredAt,
+    utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+    score: score ?? this.score,
+    note: note.present ? note.value : this.note,
+    interactionId: interactionId.present
+        ? interactionId.value
+        : this.interactionId,
+  );
+  MoodEntriesData copyWithCompanion(MoodEntriesCompanion data) {
+    return MoodEntriesData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      id: data.id.present ? data.id.value : this.id,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      utcOffsetMinutes: data.utcOffsetMinutes.present
+          ? data.utcOffsetMinutes.value
+          : this.utcOffsetMinutes,
+      score: data.score.present ? data.score.value : this.score,
+      note: data.note.present ? data.note.value : this.note,
+      interactionId: data.interactionId.present
+          ? data.interactionId.value
+          : this.interactionId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoodEntriesData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('score: $score, ')
+          ..write('note: $note, ')
+          ..write('interactionId: $interactionId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    id,
+    occurredAt,
+    utcOffsetMinutes,
+    score,
+    note,
+    interactionId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoodEntriesData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.id == this.id &&
+          other.occurredAt == this.occurredAt &&
+          other.utcOffsetMinutes == this.utcOffsetMinutes &&
+          other.score == this.score &&
+          other.note == this.note &&
+          other.interactionId == this.interactionId);
+}
+
+class MoodEntriesCompanion extends UpdateCompanion<MoodEntriesData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> id;
+  final Value<int> occurredAt;
+  final Value<int> utcOffsetMinutes;
+  final Value<int> score;
+  final Value<String?> note;
+  final Value<String?> interactionId;
+  final Value<int> rowid;
+  const MoodEntriesCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.id = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.utcOffsetMinutes = const Value.absent(),
+    this.score = const Value.absent(),
+    this.note = const Value.absent(),
+    this.interactionId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoodEntriesCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String id,
+    required int occurredAt,
+    required int utcOffsetMinutes,
+    required int score,
+    this.note = const Value.absent(),
+    this.interactionId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       id = Value(id),
+       occurredAt = Value(occurredAt),
+       utcOffsetMinutes = Value(utcOffsetMinutes),
+       score = Value(score);
+  static Insertable<MoodEntriesData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? id,
+    Expression<int>? occurredAt,
+    Expression<int>? utcOffsetMinutes,
+    Expression<int>? score,
+    Expression<String>? note,
+    Expression<String>? interactionId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (id != null) 'id': id,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (utcOffsetMinutes != null) 'utc_offset_minutes': utcOffsetMinutes,
+      if (score != null) 'score': score,
+      if (note != null) 'note': note,
+      if (interactionId != null) 'interaction_id': interactionId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoodEntriesCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? id,
+    Value<int>? occurredAt,
+    Value<int>? utcOffsetMinutes,
+    Value<int>? score,
+    Value<String?>? note,
+    Value<String?>? interactionId,
+    Value<int>? rowid,
+  }) {
+    return MoodEntriesCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      id: id ?? this.id,
+      occurredAt: occurredAt ?? this.occurredAt,
+      utcOffsetMinutes: utcOffsetMinutes ?? this.utcOffsetMinutes,
+      score: score ?? this.score,
+      note: note ?? this.note,
+      interactionId: interactionId ?? this.interactionId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<int>(occurredAt.value);
+    }
+    if (utcOffsetMinutes.present) {
+      map['utc_offset_minutes'] = Variable<int>(utcOffsetMinutes.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (interactionId.present) {
+      map['interaction_id'] = Variable<String>(interactionId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoodEntriesCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('utcOffsetMinutes: $utcOffsetMinutes, ')
+          ..write('score: $score, ')
+          ..write('note: $note, ')
+          ..write('interactionId: $interactionId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class MoodTags extends Table with TableInfo<MoodTags, MoodTagsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1033,8 +3958,42 @@ class MoodTags extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {moodEntryId, tagId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  MoodTagsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MoodTagsData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      moodEntryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mood_entry_id'],
+      )!,
+      tagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag_id'],
+      )!,
+    );
   }
 
   @override
@@ -1050,7 +4009,297 @@ class MoodTags extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Relations extends Table with TableInfo {
+class MoodTagsData extends DataClass implements Insertable<MoodTagsData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String moodEntryId;
+  final String tagId;
+  const MoodTagsData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.moodEntryId,
+    required this.tagId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['mood_entry_id'] = Variable<String>(moodEntryId);
+    map['tag_id'] = Variable<String>(tagId);
+    return map;
+  }
+
+  MoodTagsCompanion toCompanion(bool nullToAbsent) {
+    return MoodTagsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      moodEntryId: Value(moodEntryId),
+      tagId: Value(tagId),
+    );
+  }
+
+  factory MoodTagsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MoodTagsData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      moodEntryId: serializer.fromJson<String>(json['moodEntryId']),
+      tagId: serializer.fromJson<String>(json['tagId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'moodEntryId': serializer.toJson<String>(moodEntryId),
+      'tagId': serializer.toJson<String>(tagId),
+    };
+  }
+
+  MoodTagsData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? moodEntryId,
+    String? tagId,
+  }) => MoodTagsData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    moodEntryId: moodEntryId ?? this.moodEntryId,
+    tagId: tagId ?? this.tagId,
+  );
+  MoodTagsData copyWithCompanion(MoodTagsCompanion data) {
+    return MoodTagsData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      moodEntryId: data.moodEntryId.present
+          ? data.moodEntryId.value
+          : this.moodEntryId,
+      tagId: data.tagId.present ? data.tagId.value : this.tagId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoodTagsData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('moodEntryId: $moodEntryId, ')
+          ..write('tagId: $tagId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    moodEntryId,
+    tagId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoodTagsData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.moodEntryId == this.moodEntryId &&
+          other.tagId == this.tagId);
+}
+
+class MoodTagsCompanion extends UpdateCompanion<MoodTagsData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> moodEntryId;
+  final Value<String> tagId;
+  final Value<int> rowid;
+  const MoodTagsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.moodEntryId = const Value.absent(),
+    this.tagId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoodTagsCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String moodEntryId,
+    required String tagId,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       moodEntryId = Value(moodEntryId),
+       tagId = Value(tagId);
+  static Insertable<MoodTagsData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? moodEntryId,
+    Expression<String>? tagId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (moodEntryId != null) 'mood_entry_id': moodEntryId,
+      if (tagId != null) 'tag_id': tagId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoodTagsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? moodEntryId,
+    Value<String>? tagId,
+    Value<int>? rowid,
+  }) {
+    return MoodTagsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      moodEntryId: moodEntryId ?? this.moodEntryId,
+      tagId: tagId ?? this.tagId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (moodEntryId.present) {
+      map['mood_entry_id'] = Variable<String>(moodEntryId.value);
+    }
+    if (tagId.present) {
+      map['tag_id'] = Variable<String>(tagId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoodTagsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('moodEntryId: $moodEntryId, ')
+          ..write('tagId: $tagId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Relations extends Table with TableInfo<Relations, RelationsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1169,8 +4418,54 @@ class Relations extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  RelationsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RelationsData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      fromPersonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}from_person_id'],
+      )!,
+      toPersonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_person_id'],
+      )!,
+      labelTagId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label_tag_id'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
   }
 
   @override
@@ -1187,7 +4482,374 @@ class Relations extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Plans extends Table with TableInfo {
+class RelationsData extends DataClass implements Insertable<RelationsData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String id;
+  final String fromPersonId;
+  final String toPersonId;
+  final String labelTagId;
+  final String? note;
+  const RelationsData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.id,
+    required this.fromPersonId,
+    required this.toPersonId,
+    required this.labelTagId,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['id'] = Variable<String>(id);
+    map['from_person_id'] = Variable<String>(fromPersonId);
+    map['to_person_id'] = Variable<String>(toPersonId);
+    map['label_tag_id'] = Variable<String>(labelTagId);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  RelationsCompanion toCompanion(bool nullToAbsent) {
+    return RelationsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      id: Value(id),
+      fromPersonId: Value(fromPersonId),
+      toPersonId: Value(toPersonId),
+      labelTagId: Value(labelTagId),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory RelationsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RelationsData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      id: serializer.fromJson<String>(json['id']),
+      fromPersonId: serializer.fromJson<String>(json['fromPersonId']),
+      toPersonId: serializer.fromJson<String>(json['toPersonId']),
+      labelTagId: serializer.fromJson<String>(json['labelTagId']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'id': serializer.toJson<String>(id),
+      'fromPersonId': serializer.toJson<String>(fromPersonId),
+      'toPersonId': serializer.toJson<String>(toPersonId),
+      'labelTagId': serializer.toJson<String>(labelTagId),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  RelationsData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? id,
+    String? fromPersonId,
+    String? toPersonId,
+    String? labelTagId,
+    Value<String?> note = const Value.absent(),
+  }) => RelationsData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    id: id ?? this.id,
+    fromPersonId: fromPersonId ?? this.fromPersonId,
+    toPersonId: toPersonId ?? this.toPersonId,
+    labelTagId: labelTagId ?? this.labelTagId,
+    note: note.present ? note.value : this.note,
+  );
+  RelationsData copyWithCompanion(RelationsCompanion data) {
+    return RelationsData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      id: data.id.present ? data.id.value : this.id,
+      fromPersonId: data.fromPersonId.present
+          ? data.fromPersonId.value
+          : this.fromPersonId,
+      toPersonId: data.toPersonId.present
+          ? data.toPersonId.value
+          : this.toPersonId,
+      labelTagId: data.labelTagId.present
+          ? data.labelTagId.value
+          : this.labelTagId,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RelationsData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('fromPersonId: $fromPersonId, ')
+          ..write('toPersonId: $toPersonId, ')
+          ..write('labelTagId: $labelTagId, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    id,
+    fromPersonId,
+    toPersonId,
+    labelTagId,
+    note,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RelationsData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.id == this.id &&
+          other.fromPersonId == this.fromPersonId &&
+          other.toPersonId == this.toPersonId &&
+          other.labelTagId == this.labelTagId &&
+          other.note == this.note);
+}
+
+class RelationsCompanion extends UpdateCompanion<RelationsData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> id;
+  final Value<String> fromPersonId;
+  final Value<String> toPersonId;
+  final Value<String> labelTagId;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const RelationsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.id = const Value.absent(),
+    this.fromPersonId = const Value.absent(),
+    this.toPersonId = const Value.absent(),
+    this.labelTagId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RelationsCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String id,
+    required String fromPersonId,
+    required String toPersonId,
+    required String labelTagId,
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       id = Value(id),
+       fromPersonId = Value(fromPersonId),
+       toPersonId = Value(toPersonId),
+       labelTagId = Value(labelTagId);
+  static Insertable<RelationsData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? id,
+    Expression<String>? fromPersonId,
+    Expression<String>? toPersonId,
+    Expression<String>? labelTagId,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (id != null) 'id': id,
+      if (fromPersonId != null) 'from_person_id': fromPersonId,
+      if (toPersonId != null) 'to_person_id': toPersonId,
+      if (labelTagId != null) 'label_tag_id': labelTagId,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RelationsCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? id,
+    Value<String>? fromPersonId,
+    Value<String>? toPersonId,
+    Value<String>? labelTagId,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
+    return RelationsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      id: id ?? this.id,
+      fromPersonId: fromPersonId ?? this.fromPersonId,
+      toPersonId: toPersonId ?? this.toPersonId,
+      labelTagId: labelTagId ?? this.labelTagId,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (fromPersonId.present) {
+      map['from_person_id'] = Variable<String>(fromPersonId.value);
+    }
+    if (toPersonId.present) {
+      map['to_person_id'] = Variable<String>(toPersonId.value);
+    }
+    if (labelTagId.present) {
+      map['label_tag_id'] = Variable<String>(labelTagId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RelationsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('fromPersonId: $fromPersonId, ')
+          ..write('toPersonId: $toPersonId, ')
+          ..write('labelTagId: $labelTagId, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Plans extends Table with TableInfo<Plans, PlansData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1341,8 +5003,70 @@ class Plans extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  PlansData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlansData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      whenYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}when_year'],
+      ),
+      whenMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}when_month'],
+      ),
+      whenDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}when_day'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ended_at'],
+      ),
+      interactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interaction_id'],
+      ),
+    );
   }
 
   @override
@@ -1361,7 +5085,483 @@ class Plans extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class PlanPeople extends Table with TableInfo {
+class PlansData extends DataClass implements Insertable<PlansData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String id;
+  final String title;
+  final String? note;
+  final int? whenYear;
+  final int? whenMonth;
+  final int? whenDay;
+  final String status;
+  final int? endedAt;
+  final String? interactionId;
+  const PlansData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.id,
+    required this.title,
+    this.note,
+    this.whenYear,
+    this.whenMonth,
+    this.whenDay,
+    required this.status,
+    this.endedAt,
+    this.interactionId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || whenYear != null) {
+      map['when_year'] = Variable<int>(whenYear);
+    }
+    if (!nullToAbsent || whenMonth != null) {
+      map['when_month'] = Variable<int>(whenMonth);
+    }
+    if (!nullToAbsent || whenDay != null) {
+      map['when_day'] = Variable<int>(whenDay);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<int>(endedAt);
+    }
+    if (!nullToAbsent || interactionId != null) {
+      map['interaction_id'] = Variable<String>(interactionId);
+    }
+    return map;
+  }
+
+  PlansCompanion toCompanion(bool nullToAbsent) {
+    return PlansCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      id: Value(id),
+      title: Value(title),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      whenYear: whenYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whenYear),
+      whenMonth: whenMonth == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whenMonth),
+      whenDay: whenDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(whenDay),
+      status: Value(status),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+      interactionId: interactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interactionId),
+    );
+  }
+
+  factory PlansData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlansData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      note: serializer.fromJson<String?>(json['note']),
+      whenYear: serializer.fromJson<int?>(json['whenYear']),
+      whenMonth: serializer.fromJson<int?>(json['whenMonth']),
+      whenDay: serializer.fromJson<int?>(json['whenDay']),
+      status: serializer.fromJson<String>(json['status']),
+      endedAt: serializer.fromJson<int?>(json['endedAt']),
+      interactionId: serializer.fromJson<String?>(json['interactionId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'note': serializer.toJson<String?>(note),
+      'whenYear': serializer.toJson<int?>(whenYear),
+      'whenMonth': serializer.toJson<int?>(whenMonth),
+      'whenDay': serializer.toJson<int?>(whenDay),
+      'status': serializer.toJson<String>(status),
+      'endedAt': serializer.toJson<int?>(endedAt),
+      'interactionId': serializer.toJson<String?>(interactionId),
+    };
+  }
+
+  PlansData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? id,
+    String? title,
+    Value<String?> note = const Value.absent(),
+    Value<int?> whenYear = const Value.absent(),
+    Value<int?> whenMonth = const Value.absent(),
+    Value<int?> whenDay = const Value.absent(),
+    String? status,
+    Value<int?> endedAt = const Value.absent(),
+    Value<String?> interactionId = const Value.absent(),
+  }) => PlansData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    id: id ?? this.id,
+    title: title ?? this.title,
+    note: note.present ? note.value : this.note,
+    whenYear: whenYear.present ? whenYear.value : this.whenYear,
+    whenMonth: whenMonth.present ? whenMonth.value : this.whenMonth,
+    whenDay: whenDay.present ? whenDay.value : this.whenDay,
+    status: status ?? this.status,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    interactionId: interactionId.present
+        ? interactionId.value
+        : this.interactionId,
+  );
+  PlansData copyWithCompanion(PlansCompanion data) {
+    return PlansData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      note: data.note.present ? data.note.value : this.note,
+      whenYear: data.whenYear.present ? data.whenYear.value : this.whenYear,
+      whenMonth: data.whenMonth.present ? data.whenMonth.value : this.whenMonth,
+      whenDay: data.whenDay.present ? data.whenDay.value : this.whenDay,
+      status: data.status.present ? data.status.value : this.status,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      interactionId: data.interactionId.present
+          ? data.interactionId.value
+          : this.interactionId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlansData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('whenYear: $whenYear, ')
+          ..write('whenMonth: $whenMonth, ')
+          ..write('whenDay: $whenDay, ')
+          ..write('status: $status, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('interactionId: $interactionId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    id,
+    title,
+    note,
+    whenYear,
+    whenMonth,
+    whenDay,
+    status,
+    endedAt,
+    interactionId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlansData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.note == this.note &&
+          other.whenYear == this.whenYear &&
+          other.whenMonth == this.whenMonth &&
+          other.whenDay == this.whenDay &&
+          other.status == this.status &&
+          other.endedAt == this.endedAt &&
+          other.interactionId == this.interactionId);
+}
+
+class PlansCompanion extends UpdateCompanion<PlansData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String?> note;
+  final Value<int?> whenYear;
+  final Value<int?> whenMonth;
+  final Value<int?> whenDay;
+  final Value<String> status;
+  final Value<int?> endedAt;
+  final Value<String?> interactionId;
+  final Value<int> rowid;
+  const PlansCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.whenYear = const Value.absent(),
+    this.whenMonth = const Value.absent(),
+    this.whenDay = const Value.absent(),
+    this.status = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.interactionId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlansCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String id,
+    required String title,
+    this.note = const Value.absent(),
+    this.whenYear = const Value.absent(),
+    this.whenMonth = const Value.absent(),
+    this.whenDay = const Value.absent(),
+    required String status,
+    this.endedAt = const Value.absent(),
+    this.interactionId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       id = Value(id),
+       title = Value(title),
+       status = Value(status);
+  static Insertable<PlansData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? note,
+    Expression<int>? whenYear,
+    Expression<int>? whenMonth,
+    Expression<int>? whenDay,
+    Expression<String>? status,
+    Expression<int>? endedAt,
+    Expression<String>? interactionId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (note != null) 'note': note,
+      if (whenYear != null) 'when_year': whenYear,
+      if (whenMonth != null) 'when_month': whenMonth,
+      if (whenDay != null) 'when_day': whenDay,
+      if (status != null) 'status': status,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (interactionId != null) 'interaction_id': interactionId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlansCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? id,
+    Value<String>? title,
+    Value<String?>? note,
+    Value<int?>? whenYear,
+    Value<int?>? whenMonth,
+    Value<int?>? whenDay,
+    Value<String>? status,
+    Value<int?>? endedAt,
+    Value<String?>? interactionId,
+    Value<int>? rowid,
+  }) {
+    return PlansCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      id: id ?? this.id,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      whenYear: whenYear ?? this.whenYear,
+      whenMonth: whenMonth ?? this.whenMonth,
+      whenDay: whenDay ?? this.whenDay,
+      status: status ?? this.status,
+      endedAt: endedAt ?? this.endedAt,
+      interactionId: interactionId ?? this.interactionId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (whenYear.present) {
+      map['when_year'] = Variable<int>(whenYear.value);
+    }
+    if (whenMonth.present) {
+      map['when_month'] = Variable<int>(whenMonth.value);
+    }
+    if (whenDay.present) {
+      map['when_day'] = Variable<int>(whenDay.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<int>(endedAt.value);
+    }
+    if (interactionId.present) {
+      map['interaction_id'] = Variable<String>(interactionId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlansCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('whenYear: $whenYear, ')
+          ..write('whenMonth: $whenMonth, ')
+          ..write('whenDay: $whenDay, ')
+          ..write('status: $status, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('interactionId: $interactionId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class PlanPeople extends Table with TableInfo<PlanPeople, PlanPeopleData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1452,8 +5652,42 @@ class PlanPeople extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {planId, personId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  PlanPeopleData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanPeopleData(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      changeSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_seq'],
+      )!,
+      planId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_id'],
+      )!,
+      personId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}person_id'],
+      )!,
+    );
   }
 
   @override
@@ -1469,7 +5703,295 @@ class PlanPeople extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Settings extends Table with TableInfo {
+class PlanPeopleData extends DataClass implements Insertable<PlanPeopleData> {
+  final int createdAt;
+  final int updatedAt;
+  final String hlc;
+  final String deviceId;
+  final int? deletedAt;
+  final int changeSeq;
+  final String planId;
+  final String personId;
+  const PlanPeopleData({
+    required this.createdAt,
+    required this.updatedAt,
+    required this.hlc,
+    required this.deviceId,
+    this.deletedAt,
+    required this.changeSeq,
+    required this.planId,
+    required this.personId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['hlc'] = Variable<String>(hlc);
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    map['change_seq'] = Variable<int>(changeSeq);
+    map['plan_id'] = Variable<String>(planId);
+    map['person_id'] = Variable<String>(personId);
+    return map;
+  }
+
+  PlanPeopleCompanion toCompanion(bool nullToAbsent) {
+    return PlanPeopleCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      hlc: Value(hlc),
+      deviceId: Value(deviceId),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      changeSeq: Value(changeSeq),
+      planId: Value(planId),
+      personId: Value(personId),
+    );
+  }
+
+  factory PlanPeopleData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanPeopleData(
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      hlc: serializer.fromJson<String>(json['hlc']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      changeSeq: serializer.fromJson<int>(json['changeSeq']),
+      planId: serializer.fromJson<String>(json['planId']),
+      personId: serializer.fromJson<String>(json['personId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'hlc': serializer.toJson<String>(hlc),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'changeSeq': serializer.toJson<int>(changeSeq),
+      'planId': serializer.toJson<String>(planId),
+      'personId': serializer.toJson<String>(personId),
+    };
+  }
+
+  PlanPeopleData copyWith({
+    int? createdAt,
+    int? updatedAt,
+    String? hlc,
+    String? deviceId,
+    Value<int?> deletedAt = const Value.absent(),
+    int? changeSeq,
+    String? planId,
+    String? personId,
+  }) => PlanPeopleData(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    hlc: hlc ?? this.hlc,
+    deviceId: deviceId ?? this.deviceId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    changeSeq: changeSeq ?? this.changeSeq,
+    planId: planId ?? this.planId,
+    personId: personId ?? this.personId,
+  );
+  PlanPeopleData copyWithCompanion(PlanPeopleCompanion data) {
+    return PlanPeopleData(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      hlc: data.hlc.present ? data.hlc.value : this.hlc,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      changeSeq: data.changeSeq.present ? data.changeSeq.value : this.changeSeq,
+      planId: data.planId.present ? data.planId.value : this.planId,
+      personId: data.personId.present ? data.personId.value : this.personId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanPeopleData(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('planId: $planId, ')
+          ..write('personId: $personId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    hlc,
+    deviceId,
+    deletedAt,
+    changeSeq,
+    planId,
+    personId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanPeopleData &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.hlc == this.hlc &&
+          other.deviceId == this.deviceId &&
+          other.deletedAt == this.deletedAt &&
+          other.changeSeq == this.changeSeq &&
+          other.planId == this.planId &&
+          other.personId == this.personId);
+}
+
+class PlanPeopleCompanion extends UpdateCompanion<PlanPeopleData> {
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> hlc;
+  final Value<String> deviceId;
+  final Value<int?> deletedAt;
+  final Value<int> changeSeq;
+  final Value<String> planId;
+  final Value<String> personId;
+  final Value<int> rowid;
+  const PlanPeopleCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    this.planId = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlanPeopleCompanion.insert({
+    required int createdAt,
+    required int updatedAt,
+    required String hlc,
+    required String deviceId,
+    this.deletedAt = const Value.absent(),
+    this.changeSeq = const Value.absent(),
+    required String planId,
+    required String personId,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       hlc = Value(hlc),
+       deviceId = Value(deviceId),
+       planId = Value(planId),
+       personId = Value(personId);
+  static Insertable<PlanPeopleData> custom({
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? hlc,
+    Expression<String>? deviceId,
+    Expression<int>? deletedAt,
+    Expression<int>? changeSeq,
+    Expression<String>? planId,
+    Expression<String>? personId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (deviceId != null) 'device_id': deviceId,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (changeSeq != null) 'change_seq': changeSeq,
+      if (planId != null) 'plan_id': planId,
+      if (personId != null) 'person_id': personId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlanPeopleCompanion copyWith({
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? hlc,
+    Value<String>? deviceId,
+    Value<int?>? deletedAt,
+    Value<int>? changeSeq,
+    Value<String>? planId,
+    Value<String>? personId,
+    Value<int>? rowid,
+  }) {
+    return PlanPeopleCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hlc: hlc ?? this.hlc,
+      deviceId: deviceId ?? this.deviceId,
+      deletedAt: deletedAt ?? this.deletedAt,
+      changeSeq: changeSeq ?? this.changeSeq,
+      planId: planId ?? this.planId,
+      personId: personId ?? this.personId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (changeSeq.present) {
+      map['change_seq'] = Variable<int>(changeSeq.value);
+    }
+    if (planId.present) {
+      map['plan_id'] = Variable<String>(planId.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanPeopleCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('changeSeq: $changeSeq, ')
+          ..write('planId: $planId, ')
+          ..write('personId: $personId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Settings extends Table with TableInfo<Settings, SettingsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1500,8 +6022,18 @@ class Settings extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {key};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  SettingsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingsData(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
   }
 
   @override
@@ -1515,7 +6047,136 @@ class Settings extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class ChangeCounter extends Table with TableInfo {
+class SettingsData extends DataClass implements Insertable<SettingsData> {
+  final String key;
+  final String value;
+  const SettingsData({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory SettingsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingsData(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingsData copyWith({String? key, String? value}) =>
+      SettingsData(key: key ?? this.key, value: value ?? this.value);
+  SettingsData copyWithCompanion(SettingsCompanion data) {
+    return SettingsData(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsData(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingsData &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SettingsCompanion extends UpdateCompanion<SettingsData> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<SettingsData> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ChangeCounter extends Table
+    with TableInfo<ChangeCounter, ChangeCounterData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1546,8 +6207,18 @@ class ChangeCounter extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  ChangeCounterData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChangeCounterData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}value'],
+      )!,
+    );
   }
 
   @override
@@ -1561,7 +6232,121 @@ class ChangeCounter extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class SyncPeers extends Table with TableInfo {
+class ChangeCounterData extends DataClass
+    implements Insertable<ChangeCounterData> {
+  final int id;
+  final int value;
+  const ChangeCounterData({required this.id, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['value'] = Variable<int>(value);
+    return map;
+  }
+
+  ChangeCounterCompanion toCompanion(bool nullToAbsent) {
+    return ChangeCounterCompanion(id: Value(id), value: Value(value));
+  }
+
+  factory ChangeCounterData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChangeCounterData(
+      id: serializer.fromJson<int>(json['id']),
+      value: serializer.fromJson<int>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'value': serializer.toJson<int>(value),
+    };
+  }
+
+  ChangeCounterData copyWith({int? id, int? value}) =>
+      ChangeCounterData(id: id ?? this.id, value: value ?? this.value);
+  ChangeCounterData copyWithCompanion(ChangeCounterCompanion data) {
+    return ChangeCounterData(
+      id: data.id.present ? data.id.value : this.id,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChangeCounterData(')
+          ..write('id: $id, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChangeCounterData &&
+          other.id == this.id &&
+          other.value == this.value);
+}
+
+class ChangeCounterCompanion extends UpdateCompanion<ChangeCounterData> {
+  final Value<int> id;
+  final Value<int> value;
+  const ChangeCounterCompanion({
+    this.id = const Value.absent(),
+    this.value = const Value.absent(),
+  });
+  ChangeCounterCompanion.insert({
+    this.id = const Value.absent(),
+    required int value,
+  }) : value = Value(value);
+  static Insertable<ChangeCounterData> custom({
+    Expression<int>? id,
+    Expression<int>? value,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (value != null) 'value': value,
+    });
+  }
+
+  ChangeCounterCompanion copyWith({Value<int>? id, Value<int>? value}) {
+    return ChangeCounterCompanion(
+      id: id ?? this.id,
+      value: value ?? this.value,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<int>(value.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChangeCounterCompanion(')
+          ..write('id: $id, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class SyncPeers extends Table with TableInfo<SyncPeers, SyncPeersData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1650,8 +6435,42 @@ class SyncPeers extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {deviceId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  SyncPeersData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncPeersData(
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      receivedUpTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}received_up_to'],
+      )!,
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      ),
+      token: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token'],
+      ),
+      tokenHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token_hash'],
+      ),
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      ),
+    );
   }
 
   @override
@@ -1663,6 +6482,313 @@ class SyncPeers extends Table with TableInfo {
   List<String> get customConstraints => const ['PRIMARY KEY (device_id)'];
   @override
   bool get dontWriteConstraints => true;
+}
+
+class SyncPeersData extends DataClass implements Insertable<SyncPeersData> {
+  final String deviceId;
+  final String? name;
+  final int receivedUpTo;
+  final int? lastSyncAt;
+  final String? fingerprint;
+  final String? token;
+  final String? tokenHash;
+  final String? address;
+  const SyncPeersData({
+    required this.deviceId,
+    this.name,
+    required this.receivedUpTo,
+    this.lastSyncAt,
+    this.fingerprint,
+    this.token,
+    this.tokenHash,
+    this.address,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['device_id'] = Variable<String>(deviceId);
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    map['received_up_to'] = Variable<int>(receivedUpTo);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<int>(lastSyncAt);
+    }
+    if (!nullToAbsent || fingerprint != null) {
+      map['fingerprint'] = Variable<String>(fingerprint);
+    }
+    if (!nullToAbsent || token != null) {
+      map['token'] = Variable<String>(token);
+    }
+    if (!nullToAbsent || tokenHash != null) {
+      map['token_hash'] = Variable<String>(tokenHash);
+    }
+    if (!nullToAbsent || address != null) {
+      map['address'] = Variable<String>(address);
+    }
+    return map;
+  }
+
+  SyncPeersCompanion toCompanion(bool nullToAbsent) {
+    return SyncPeersCompanion(
+      deviceId: Value(deviceId),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      receivedUpTo: Value(receivedUpTo),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+      fingerprint: fingerprint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fingerprint),
+      token: token == null && nullToAbsent
+          ? const Value.absent()
+          : Value(token),
+      tokenHash: tokenHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tokenHash),
+      address: address == null && nullToAbsent
+          ? const Value.absent()
+          : Value(address),
+    );
+  }
+
+  factory SyncPeersData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncPeersData(
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      name: serializer.fromJson<String?>(json['name']),
+      receivedUpTo: serializer.fromJson<int>(json['receivedUpTo']),
+      lastSyncAt: serializer.fromJson<int?>(json['lastSyncAt']),
+      fingerprint: serializer.fromJson<String?>(json['fingerprint']),
+      token: serializer.fromJson<String?>(json['token']),
+      tokenHash: serializer.fromJson<String?>(json['tokenHash']),
+      address: serializer.fromJson<String?>(json['address']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deviceId': serializer.toJson<String>(deviceId),
+      'name': serializer.toJson<String?>(name),
+      'receivedUpTo': serializer.toJson<int>(receivedUpTo),
+      'lastSyncAt': serializer.toJson<int?>(lastSyncAt),
+      'fingerprint': serializer.toJson<String?>(fingerprint),
+      'token': serializer.toJson<String?>(token),
+      'tokenHash': serializer.toJson<String?>(tokenHash),
+      'address': serializer.toJson<String?>(address),
+    };
+  }
+
+  SyncPeersData copyWith({
+    String? deviceId,
+    Value<String?> name = const Value.absent(),
+    int? receivedUpTo,
+    Value<int?> lastSyncAt = const Value.absent(),
+    Value<String?> fingerprint = const Value.absent(),
+    Value<String?> token = const Value.absent(),
+    Value<String?> tokenHash = const Value.absent(),
+    Value<String?> address = const Value.absent(),
+  }) => SyncPeersData(
+    deviceId: deviceId ?? this.deviceId,
+    name: name.present ? name.value : this.name,
+    receivedUpTo: receivedUpTo ?? this.receivedUpTo,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+    fingerprint: fingerprint.present ? fingerprint.value : this.fingerprint,
+    token: token.present ? token.value : this.token,
+    tokenHash: tokenHash.present ? tokenHash.value : this.tokenHash,
+    address: address.present ? address.value : this.address,
+  );
+  SyncPeersData copyWithCompanion(SyncPeersCompanion data) {
+    return SyncPeersData(
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      name: data.name.present ? data.name.value : this.name,
+      receivedUpTo: data.receivedUpTo.present
+          ? data.receivedUpTo.value
+          : this.receivedUpTo,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      token: data.token.present ? data.token.value : this.token,
+      tokenHash: data.tokenHash.present ? data.tokenHash.value : this.tokenHash,
+      address: data.address.present ? data.address.value : this.address,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPeersData(')
+          ..write('deviceId: $deviceId, ')
+          ..write('name: $name, ')
+          ..write('receivedUpTo: $receivedUpTo, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('token: $token, ')
+          ..write('tokenHash: $tokenHash, ')
+          ..write('address: $address')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    deviceId,
+    name,
+    receivedUpTo,
+    lastSyncAt,
+    fingerprint,
+    token,
+    tokenHash,
+    address,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncPeersData &&
+          other.deviceId == this.deviceId &&
+          other.name == this.name &&
+          other.receivedUpTo == this.receivedUpTo &&
+          other.lastSyncAt == this.lastSyncAt &&
+          other.fingerprint == this.fingerprint &&
+          other.token == this.token &&
+          other.tokenHash == this.tokenHash &&
+          other.address == this.address);
+}
+
+class SyncPeersCompanion extends UpdateCompanion<SyncPeersData> {
+  final Value<String> deviceId;
+  final Value<String?> name;
+  final Value<int> receivedUpTo;
+  final Value<int?> lastSyncAt;
+  final Value<String?> fingerprint;
+  final Value<String?> token;
+  final Value<String?> tokenHash;
+  final Value<String?> address;
+  final Value<int> rowid;
+  const SyncPeersCompanion({
+    this.deviceId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.receivedUpTo = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.token = const Value.absent(),
+    this.tokenHash = const Value.absent(),
+    this.address = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncPeersCompanion.insert({
+    required String deviceId,
+    this.name = const Value.absent(),
+    this.receivedUpTo = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.token = const Value.absent(),
+    this.tokenHash = const Value.absent(),
+    this.address = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : deviceId = Value(deviceId);
+  static Insertable<SyncPeersData> custom({
+    Expression<String>? deviceId,
+    Expression<String>? name,
+    Expression<int>? receivedUpTo,
+    Expression<int>? lastSyncAt,
+    Expression<String>? fingerprint,
+    Expression<String>? token,
+    Expression<String>? tokenHash,
+    Expression<String>? address,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deviceId != null) 'device_id': deviceId,
+      if (name != null) 'name': name,
+      if (receivedUpTo != null) 'received_up_to': receivedUpTo,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (token != null) 'token': token,
+      if (tokenHash != null) 'token_hash': tokenHash,
+      if (address != null) 'address': address,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncPeersCompanion copyWith({
+    Value<String>? deviceId,
+    Value<String?>? name,
+    Value<int>? receivedUpTo,
+    Value<int?>? lastSyncAt,
+    Value<String?>? fingerprint,
+    Value<String?>? token,
+    Value<String?>? tokenHash,
+    Value<String?>? address,
+    Value<int>? rowid,
+  }) {
+    return SyncPeersCompanion(
+      deviceId: deviceId ?? this.deviceId,
+      name: name ?? this.name,
+      receivedUpTo: receivedUpTo ?? this.receivedUpTo,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      fingerprint: fingerprint ?? this.fingerprint,
+      token: token ?? this.token,
+      tokenHash: tokenHash ?? this.tokenHash,
+      address: address ?? this.address,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (receivedUpTo.present) {
+      map['received_up_to'] = Variable<int>(receivedUpTo.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<int>(lastSyncAt.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (token.present) {
+      map['token'] = Variable<String>(token.value);
+    }
+    if (tokenHash.present) {
+      map['token_hash'] = Variable<String>(tokenHash.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncPeersCompanion(')
+          ..write('deviceId: $deviceId, ')
+          ..write('name: $name, ')
+          ..write('receivedUpTo: $receivedUpTo, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('token: $token, ')
+          ..write('tokenHash: $tokenHash, ')
+          ..write('address: $address, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

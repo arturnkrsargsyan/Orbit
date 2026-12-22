@@ -6,6 +6,7 @@ import 'package:orbit_core/src/domain/interactions/interaction_type.dart';
 import 'package:orbit_core/src/domain/plans/plan_status.dart';
 import 'package:orbit_core/src/domain/tags/tag_kind.dart';
 import 'package:orbit_core/src/infrastructure/database/change_tracking.dart';
+import 'package:orbit_core/src/infrastructure/database/orbit_database.steps.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/change_counter.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/interactions.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/links.dart';
@@ -54,8 +55,9 @@ class OrbitDatabase extends _$OrbitDatabase {
   /// milliseconds, so this only matters if something is badly stuck.
   static const int busyWaitMillis = 5000;
 
+  /// v2 (vault: D048 People groups): tags may be of kind `group`.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +67,14 @@ class OrbitDatabase extends _$OrbitDatabase {
         await customStatement(statement);
       }
     },
+    // Each step works on the tables as they were at its version (saved by
+    // `make-migrations`), so later changes can't break an older step.
+    onUpgrade: stepByStep(
+      // SQLite can't change a column's check in place: rebuild `tags` with
+      // the new list of kinds. Drift copies every row and puts the index
+      // and the change_seq triggers back.
+      from1To2: (m, schema) => m.alterTable(TableMigration(schema.tags)),
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       // Temporary tables in memory: mobile temp folders are not reliable.

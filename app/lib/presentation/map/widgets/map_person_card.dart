@@ -30,7 +30,7 @@ class MapPersonCard extends StatelessWidget {
 
   final MapPerson person;
 
-  /// Their group on the map; null when they have no relations.
+  /// Their island on the map; null when they're on none.
   final MapGroup? group;
   final int connections;
 
@@ -48,6 +48,7 @@ class MapPersonCard extends StatelessWidget {
     final group = this.group;
     final tone = group == null ? null : style.toneOf(group.id);
     final lift = person.lift;
+    final alsoIn = MapLabels.alsoIn(person.person, group);
     return MapCardFrame(
       onClose: onClose,
       child: Column(
@@ -80,6 +81,16 @@ class MapPersonCard extends StatelessWidget {
                           color: tone,
                           fontWeight: FontWeight.w600,
                         ),
+                      ),
+                    // Someone sits on one island only: name the rest.
+                    if (alsoIn != null)
+                      Text(
+                        alsoIn,
+                        style: context.text.labelMedium?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                   ],
                 ),

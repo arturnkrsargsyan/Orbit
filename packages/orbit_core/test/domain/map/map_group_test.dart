@@ -1,6 +1,7 @@
 import 'package:orbit_core/orbit_core.dart';
 import 'package:test/test.dart';
 
+import '../insights/fixtures.dart';
 import 'map_fixtures.dart';
 
 void main() {
@@ -107,6 +108,85 @@ void main() {
         ],
       );
       expect(groups.map((g) => g.name), ['sister', 'colleague']);
+    });
+  });
+
+  group('islandsOf', () {
+    /// "LLL: a, b" for each island.
+    List<String> islands(
+      List<Person> people, [
+      List<Relation> links = const [],
+    ]) => [
+      for (final island in MapGroup.islandsOf(people, links))
+        '${island.name}: ${island.personIds.join(', ')}',
+    ];
+
+    test('each group tag is an island named as written, even of one', () {
+      expect(
+        islands([
+          member('a', ['LLL']),
+          member('b', ['LLL']),
+          member('c', ['Work']),
+          person('d'),
+        ]),
+        ['LLL: a, b', 'Work: c'],
+      );
+    });
+
+    test('someone in two groups sits on the bigger one', () {
+      expect(
+        islands([
+          member('a', ['LLL', 'Work']),
+          member('b', ['Work']),
+        ]),
+        ['Work: a, b'],
+      );
+    });
+
+    test('groups as big as each other: the first by name wins', () {
+      expect(
+        islands([
+          member('a', ['work', 'LLL']),
+        ]),
+        ['LLL: a'],
+      );
+    });
+
+    test('people without a group still form islands of relations', () {
+      expect(
+        islands(
+          [
+            person('x'),
+            person('y'),
+            member('a', ['LLL']),
+          ],
+          [link('x', 'y', 'cousin')],
+        ),
+        ['LLL: a', 'cousin: x, y'],
+      );
+    });
+
+    test('a relation to a member does not pull anyone into the island', () {
+      // Tom has no group: he stays outside LLL, with the line to Anna.
+      expect(
+        islands(
+          [
+            member('anna', ['LLL']),
+            member('ben', ['LLL']),
+            person('tom'),
+          ],
+          [link('tom', 'anna', 'partner')],
+        ),
+        ['LLL: anna, ben'],
+      );
+    });
+
+    test('an island of a group keeps the tag', () {
+      final island = MapGroup.islandsOf([
+        member('a', ['LLL']),
+      ], const []).single;
+      expect(island.tag?.kind, TagKind.group);
+      expect(island.id, island.tag?.id);
     });
   });
 }

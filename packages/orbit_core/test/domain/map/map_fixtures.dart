@@ -12,6 +12,12 @@ Relation link(String from, String to, [String label = 'friend']) => Relation(
   label: tag(label, TagKind.relation),
 );
 
+/// [id] in the group tags [groups].
+Person member(String id, List<String> groups, {int closeness = 5}) => person(
+  id,
+  closeness: closeness,
+).copyWith(tags: [for (final group in groups) tag(group, TagKind.group)]);
+
 /// Links each of [ids] to every other: a tight group.
 List<Relation> everyPair(List<String> ids, [String label = 'friend']) => [
   for (var i = 0; i < ids.length; i++)

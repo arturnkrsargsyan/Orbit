@@ -127,6 +127,37 @@ void main() {
     }
   });
 
+  test('someone without a group leans toward a related member, outside '
+      'the island', () {
+    final lll = [
+      for (var i = 0; i < 5; i++) member('m$i', ['LLL']),
+    ];
+    final tom = person('tom');
+    final alone = MapLayout.of(mapOf([...lll, tom]));
+    final linked = MapLayout.of(
+      mapOf([...lll, tom], [link('tom', 'm0', 'partner')]),
+    );
+    final anna = linked.spots['m0']!;
+    expect(
+      linked.spots['tom']!.distanceTo(anna),
+      lessThan(alone.spots['tom']!.distanceTo(alone.spots['m0']!)),
+    );
+    // Clear of the island's area, as any loner.
+    for (final m in lll) {
+      final spot = linked.spots[m.id]!;
+      expect(
+        linked.spots['tom']!.distanceTo(spot),
+        greaterThanOrEqualTo(
+          spot.radius +
+              linked.spots['tom']!.radius +
+              MapLayout.areaPadding +
+              MapLayout.groupGap -
+              1,
+        ),
+      );
+    }
+  });
+
   test("groups' areas keep clear of each other and of loners", () {
     final people = crowd(120);
     final groups = [

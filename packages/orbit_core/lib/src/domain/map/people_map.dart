@@ -83,7 +83,7 @@ final class PeopleMap {
     return PeopleMap._(
       people: people,
       links: links,
-      groups: MapGroup.findAll(ids, links),
+      groups: MapGroup.islandsOf(active, links),
     );
   }
 
@@ -93,7 +93,8 @@ final class PeopleMap {
   /// Relations between people on the map, sorted by id.
   final List<Relation> links;
 
-  /// Sorted by id.
+  /// The islands: group tags first, then relations (vault: D048). Sorted
+  /// by id.
   final List<MapGroup> groups;
 
   bool get isEmpty => people.isEmpty;

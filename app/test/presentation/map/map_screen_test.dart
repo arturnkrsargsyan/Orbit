@@ -265,6 +265,39 @@ void main() {
     expect(find.text('1 connection'), findsOneWidget);
   });
 
+  group('groups (D048)', () {
+    const lll = Tag(id: 'lll', kind: TagKind.group, label: 'LLL');
+    const work = Tag(id: 'work', kind: TagKind.group, label: 'Work');
+    final grouped = [
+      person('ani', 9).copyWith(tags: const [lll, work]),
+      person('ben', 8).copyWith(tags: const [lll]),
+      // Close enough to be on screen at home zoom.
+      person('tom', 10),
+    ];
+    // Tom has no group: his relation to Ani doesn't put him on LLL.
+    const toAni = [('tom', 'ani')];
+
+    testWidgets('the card names the island and the other groups', (
+      tester,
+    ) async {
+      await openMap(tester, people: grouped, related: toAni);
+      await tester.tapAt(dotOf(tester, 'ani'));
+      await tester.pumpAndSettle();
+      expect(find.text('LLL · 2'), findsOneWidget);
+      expect(find.text('Also in Work'), findsOneWidget);
+      expect(find.text('1 connection'), findsOneWidget);
+    });
+
+    testWidgets('someone without a group stays off the island', (tester) async {
+      await openMap(tester, people: grouped, related: toAni);
+      await tester.tapAt(dotOf(tester, 'tom'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tom Hart'), findsOneWidget);
+      expect(find.textContaining('LLL'), findsNothing);
+      expect(find.text('1 connection'), findsOneWidget);
+    });
+  });
+
   group('filters', () {
     const colleague = Tag(
       id: 'colleague',

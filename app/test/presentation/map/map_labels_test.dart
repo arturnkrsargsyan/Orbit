@@ -23,6 +23,37 @@ void main() {
     expect(label(null, 5), '5 people');
   });
 
+  group('group tags (D048)', () {
+    const lll = Tag(id: 'lll', kind: TagKind.group, label: 'LLL');
+    const work = Tag(id: 'work', kind: TagKind.group, label: 'work');
+    const island = MapGroup(
+      id: 'lll',
+      name: 'LLL',
+      personIds: ['a', 'b'],
+      tag: lll,
+    );
+    Person inGroups(List<Tag> groups) => Person(
+      id: 'a',
+      name: 'Ani',
+      closeness: Score(5),
+      createdAt: DateTime.utc(2026),
+      tags: groups,
+    );
+
+    test('an island of a group keeps its name as written', () {
+      expect(MapLabels.group(island), 'LLL · 2');
+    });
+
+    test('the card names the other groups', () {
+      expect(
+        MapLabels.alsoIn(inGroups(const [lll, work]), island),
+        'Also in work',
+      );
+      expect(MapLabels.alsoIn(inGroups(const [lll]), island), isNull);
+      expect(MapLabels.alsoIn(inGroups(const []), null), isNull);
+    });
+  });
+
   test('the card says closeness and when you last met', () {
     MapPerson met(LocalDate? lastSeen) => MapPerson(
       person: Person(

@@ -3,14 +3,25 @@ import 'package:orbit_core/orbit_core.dart';
 
 /// Words the map shows.
 abstract final class MapLabels {
-  /// "Colleagues · 9" from the group's most common relation label; "9
-  /// people" when it has none.
+  /// "LLL · 10" for a group tag, as you wrote it; "Colleagues · 9" from
+  /// an island's most common relation label; "9 people" when it has none.
   static String group(MapGroup group) {
     final count = group.personIds.length;
-    final name = group.name;
-    if (name == null || name.trim().isEmpty) return '$count people';
-    final plural = _plural(name.trim());
+    final name = group.name?.trim();
+    if (name == null || name.isEmpty) return '$count people';
+    if (group.tag != null) return '$name · $count';
+    final plural = _plural(name);
     return '${plural[0].toUpperCase()}${plural.substring(1)} · $count';
+  }
+
+  /// "Also in Work, Gym": [person]'s groups other than [island]'s; null
+  /// when there are none.
+  static String? alsoIn(Person person, MapGroup? island) {
+    final others = [
+      for (final tag in person.tagsOf(TagKind.group))
+        if (tag.id != island?.tag?.id) tag.label,
+    ];
+    return others.isEmpty ? null : 'Also in ${others.join(', ')}';
   }
 
   static String closeness(MapPerson person) => 'Closeness ${person.closeness}';

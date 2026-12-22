@@ -24,4 +24,8 @@ enum TagKind {
 
   /// The label of a relation sentence: "Anna is Ben's *teacher*".
   relation,
+
+  /// A circle a person belongs to: LLL, work, gym (vault: D048 People
+  /// groups). Each one is an island on the map. Added in schema v2.
+  group,
 }

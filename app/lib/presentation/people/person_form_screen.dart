@@ -190,6 +190,14 @@ class _PersonFormViewState extends State<_PersonFormView> {
                 const SizedBox(height: OrbitSpacing.xl),
                 const ClosenessFields(),
                 const FormSectionTitle('Who they are to you'),
+                // Each group is an island on the map (vault: D048).
+                const PersonTagField(
+                  kind: TagKind.group,
+                  title: 'Groups',
+                  addLabel: 'Add group',
+                  hint: 'LLL, work, book club…',
+                ),
+                const SizedBox(height: OrbitSpacing.lg),
                 const PersonTagField(
                   kind: TagKind.role,
                   title: 'Roles',

@@ -1,12 +1,16 @@
+import 'package:orbit_core/src/domain/people/person.dart';
 import 'package:orbit_core/src/domain/relations/relation.dart';
 import 'package:orbit_core/src/domain/tags/tag.dart';
+import 'package:orbit_core/src/domain/tags/tag_kind.dart';
 
-/// People who know each other, drawn together on the map (vault: D037).
+/// An island on the map: people in the same group (vault: D048 People
+/// groups), or people who know each other (vault: D037).
 final class MapGroup {
   const MapGroup({
     required this.id,
     required this.name,
     required this.personIds,
+    this.tag,
   });
 
   /// Two groups of at least this many joined by a single relation stay
@@ -15,17 +19,81 @@ final class MapGroup {
   /// short chain stays one group.
   static const int bridgedMin = 3;
 
-  /// The smallest member id: stays the same while the members do.
+  /// The group tag's id; for an island of relations, the smallest member
+  /// id. Stays the same while the members do.
   final String id;
 
-  /// The most common relation label inside the group, e.g. "colleague";
-  /// null when no relation lies fully inside it.
+  /// The group tag's label ("LLL"), or the most common relation label
+  /// inside an island of relations ("colleague"); null when no relation
+  /// lies fully inside it.
   final String? name;
 
-  /// At least two, sorted.
+  /// Sorted. At least one for a group tag, two for an island of
+  /// relations.
   final List<String> personIds;
 
-  /// Groups of [personIds] linked by [links]. People are linked when a
+  /// The group tag this island is; null for an island of relations.
+  final Tag? tag;
+
+  /// Every island on the map, sorted by id: one for each group tag, then
+  /// islands of relations among the people without a group. Someone in
+  /// several groups sits on the biggest one's island. Relations from
+  /// people without a group to a member don't pull them in: they stay
+  /// outside, with the line between them (the owner's choice, D048).
+  static List<MapGroup> islandsOf(
+    Iterable<Person> people,
+    List<Relation> links,
+  ) {
+    final sizes = <String, int>{};
+    for (final person in people) {
+      for (final tag in person.tagsOf(TagKind.group)) {
+        sizes[tag.id] = (sizes[tag.id] ?? 0) + 1;
+      }
+    }
+
+    final members = <String, List<String>>{};
+    final tags = <String, Tag>{};
+    final ungrouped = <String>[];
+    for (final person in people) {
+      final home = _homeOf(person.tagsOf(TagKind.group), sizes);
+      if (home == null) {
+        ungrouped.add(person.id);
+        continue;
+      }
+      tags[home.id] = home;
+      (members[home.id] ??= []).add(person.id);
+    }
+
+    return [
+      for (final MapEntry(key: id, value: people) in members.entries)
+        MapGroup(
+          id: id,
+          name: tags[id]!.label,
+          personIds: people..sort(),
+          tag: tags[id],
+        ),
+      ...findAll(ungrouped, links),
+    ]..sort((a, b) => a.id.compareTo(b.id));
+  }
+
+  /// The biggest of [groups] by [sizes]; null without any.
+  static Tag? _homeOf(List<Tag> groups, Map<String, int> sizes) {
+    Tag? home;
+    for (final tag in groups) {
+      if (home == null || _beats(tag, home, sizes)) home = tag;
+    }
+    return home;
+  }
+
+  /// Whether [a] has more members than [b]. Ties go to the first by name,
+  /// so the island doesn't change with the order tags load in.
+  static bool _beats(Tag a, Tag b, Map<String, int> sizes) {
+    final bySize = sizes[a.id]!.compareTo(sizes[b.id]!);
+    if (bySize != 0) return bySize > 0;
+    return TagLabel.matchKey(a.label).compareTo(TagLabel.matchKey(b.label)) < 0;
+  }
+
+  /// Islands of relations: groups of [personIds] linked by [links]. People are linked when a
   /// relation joins them, directly or through others, except across a
   /// lone relation between two parts of [bridgedMin] or more. People with
   /// no group aren't in any.
