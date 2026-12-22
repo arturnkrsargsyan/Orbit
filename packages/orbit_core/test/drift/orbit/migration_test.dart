@@ -27,6 +27,7 @@ void main() {
     1: '1034b3456a302da137a2cafcd6fdef57de73e4a8a2b8a880dbfb90d5b9e1a433',
     2: '9e10299b9afb04a8274b384e37b3f58160c59e89518d29acc0bb52e4ec69f4fc',
     3: '7f24dff053a74e7fd2e044e73cd98d28559891bdd8110f7176af10d1b8a828c1',
+    4: '6289703a70621ec90a26b5ef7a3e89b7132947c4e819c7d7b2f1a67f455ee904',
   };
 
   for (final MapEntry(key: version, value: fingerprint)
@@ -117,7 +118,7 @@ void main() {
       "kind) VALUES (1, 1, '0001', 'phone', 'g1', 'LLL', 'group')",
     );
 
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
 
     final tag = await db.select(db.tags).getSingle();
     expect((tag.id, tag.label, tag.kind), ('g1', 'LLL', TagKind.group));

@@ -57,8 +57,9 @@ class OrbitDatabase extends _$OrbitDatabase {
 
   /// v2 (vault: D048 People groups): tags may be of kind `group`.
   /// v3 (vault: D049 Managing tags): tags have your order, `position`.
+  /// v4 (vault: D050 Both-ways connections): tags have `mutual`.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -77,6 +78,8 @@ class OrbitDatabase extends _$OrbitDatabase {
       from1To2: (m, schema) => m.alterTable(TableMigration(schema.tags)),
       // A new nullable column: existing tags simply have no place yet.
       from2To3: (m, schema) => m.addColumn(schema.tags, schema.tags.position),
+      // Null is one way: every existing label stays as it reads now.
+      from3To4: (m, schema) => m.addColumn(schema.tags, schema.tags.mutual),
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

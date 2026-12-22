@@ -18,6 +18,10 @@ abstract interface class ITagRepository {
   /// Removes the tag and its links. Fails while relations use it as label.
   FutureResult<Unit> delete(String id);
 
+  /// Marks a connection label as going both ways or one way (vault: D050).
+  /// Fails for other kinds.
+  FutureResult<Tag> setMutual(String id, {required bool mutual});
+
   /// Puts the tags of [kind] in the order of [ids], first to last. [ids]
   /// must be every active tag of that kind, so nothing is left unplaced
   /// by accident.

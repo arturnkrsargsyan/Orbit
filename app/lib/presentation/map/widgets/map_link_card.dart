@@ -24,6 +24,12 @@ class MapLinkCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final base = context.text.bodyLarge;
     final name = base?.copyWith(fontWeight: FontWeight.w600);
+    final parts = RelationLabels.parts(
+      from.name,
+      to.name,
+      link.label.label,
+      mutual: link.label.mutual,
+    );
     final note = link.note;
     return MapCardFrame(
       onClose: onClose,
@@ -36,19 +42,17 @@ class MapLinkCard extends StatelessWidget {
               from.name,
               to.name,
               link.label.label,
+              mutual: link.label.mutual,
             ),
             excludeSemantics: true,
             child: Text.rich(
               TextSpan(
                 style: base,
                 children: [
-                  TextSpan(text: from.name, style: name),
-                  const TextSpan(text: ' is '),
-                  TextSpan(
-                    text: RelationLabels.possessive(to.name),
-                    style: name,
-                  ),
-                  TextSpan(text: ' ${link.label.label}'),
+                  TextSpan(text: parts.first, style: name),
+                  TextSpan(text: parts.joiner),
+                  TextSpan(text: parts.second, style: name),
+                  TextSpan(text: parts.rest),
                 ],
               ),
             ),

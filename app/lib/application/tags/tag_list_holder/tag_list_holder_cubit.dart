@@ -56,6 +56,12 @@ class TagListHolderCubit extends Cubit<TagListHolderState> {
     _reportFailure(result, TagListProblem.alreadyExists);
   }
 
+  /// For connection labels: whether [tag] goes both ways (vault: D050).
+  Future<void> setMutual(Tag tag, {required bool mutual}) async {
+    final result = await _tags.setMutual(tag.id, mutual: mutual);
+    _reportFailure(result, TagListProblem.couldNotSave);
+  }
+
   Future<void> remove(Tag tag) async {
     final result = await _tags.delete(tag.id);
     // Delete refuses only a relation label that connections still use.

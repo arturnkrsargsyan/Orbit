@@ -70,4 +70,88 @@ void main() {
     )).orThrow();
     expect(edited.fromPersonId, anna.id);
   });
+
+  group('both ways (D050)', () {
+    test('the same sentence twice is refused', () async {
+      final sona = await h.person('Sona');
+      final narek = await h.person('Narek');
+      final boss = await h.tag(TagKind.relation, 'boss');
+      final input = RelationInput(
+        fromPersonId: sona.id,
+        toPersonId: narek.id,
+        labelTagId: boss.id,
+      );
+      (await h.relations.create(input)).orThrow();
+      expect(
+        (await h.relations.create(input)).failure(),
+        isA<DuplicateRelationFailure>(),
+      );
+    });
+
+    test('the reverse of a one-way label is a new sentence', () async {
+      final sona = await h.person('Sona');
+      final narek = await h.person('Narek');
+      final teacher = await h.tag(TagKind.relation, 'teacher');
+      (await h.relations.create(
+        RelationInput(
+          fromPersonId: sona.id,
+          toPersonId: narek.id,
+          labelTagId: teacher.id,
+        ),
+      )).orThrow();
+      (await h.relations.create(
+        RelationInput(
+          fromPersonId: narek.id,
+          toPersonId: sona.id,
+          labelTagId: teacher.id,
+        ),
+      )).orThrow();
+    });
+
+    test(
+      'the reverse of a both-ways label is refused; the label says so',
+      () async {
+        final sona = await h.person('Sona');
+        final narek = await h.person('Narek');
+        final friend = await h.tag(TagKind.relation, 'friend');
+        (await h.tags.setMutual(friend.id, mutual: true)).orThrow();
+        final made = (await h.relations.create(
+          RelationInput(
+            fromPersonId: sona.id,
+            toPersonId: narek.id,
+            labelTagId: friend.id,
+          ),
+        )).orThrow();
+        expect(made.label.mutual, isTrue);
+        expect(
+          (await h.relations.create(
+            RelationInput(
+              fromPersonId: narek.id,
+              toPersonId: sona.id,
+              labelTagId: friend.id,
+            ),
+          )).failure(),
+          isA<DuplicateRelationFailure>(),
+        );
+        // Saving it again unchanged isn't a double of itself.
+        (await h.relations.update(
+          made.id,
+          RelationInput(
+            fromPersonId: sona.id,
+            toPersonId: narek.id,
+            labelTagId: friend.id,
+            note: 'since school',
+          ),
+        )).orThrow();
+      },
+    );
+
+    test('only connection labels go both ways', () async {
+      final role = await h.tag(TagKind.role, 'friend');
+      expect(
+        (await h.tags.setMutual(role.id, mutual: true)).failure(),
+        isA<ValidationFailure>(),
+      );
+    });
+  });
 }

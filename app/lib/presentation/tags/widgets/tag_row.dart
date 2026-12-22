@@ -36,17 +36,34 @@ class TagRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isConnectionLabel = tag.kind == TagKind.relation;
     return ListTile(
       leading: ReorderableDragStartListener(
         index: index,
         child: const Icon(Icons.drag_indicator),
       ),
       title: Text(tag.label),
+      subtitle: isConnectionLabel
+          ? Text(tag.mutual ? 'Both ways' : 'One way')
+          : null,
       onTap: () => unawaited(_rename(context)),
-      trailing: IconButton(
-        tooltip: 'Remove ${tag.label}',
-        icon: const Icon(Icons.delete_outline),
-        onPressed: () => unawaited(_remove(context)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Friend goes both ways, teacher doesn't (vault: D050).
+          if (isConnectionLabel)
+            Switch(
+              value: tag.mutual,
+              onChanged: (on) => unawaited(
+                context.read<TagListHolderCubit>().setMutual(tag, mutual: on),
+              ),
+            ),
+          IconButton(
+            tooltip: 'Remove ${tag.label}',
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => unawaited(_remove(context)),
+          ),
+        ],
       ),
     );
   }

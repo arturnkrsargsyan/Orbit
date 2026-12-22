@@ -30,6 +30,12 @@ final class ValidationFailure extends Failure {
   const ValidationFailure(super.message);
 }
 
+/// That connection is already there: the same sentence, or the reverse
+/// of a label that goes both ways (vault: D050).
+final class DuplicateRelationFailure extends Failure {
+  const DuplicateRelationFailure() : super('Already connected this way');
+}
+
 /// The backup is protected and no password was given: ask for it.
 final class PasswordNeededFailure extends Failure {
   const PasswordNeededFailure() : super('The backup is protected');

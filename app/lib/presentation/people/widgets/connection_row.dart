@@ -42,10 +42,18 @@ class ConnectionRow extends StatelessWidget {
     TextStyle? styleOf(Person person) =>
         person.id == otherId ? otherStyle : base;
     final note = relation.note;
+    final label = relation.label;
     final sentence = RelationLabels.sentence(
       from.name,
       to.name,
-      relation.label.label,
+      label.label,
+      mutual: label.mutual,
+    );
+    final parts = RelationLabels.parts(
+      from.name,
+      to.name,
+      label.label,
+      mutual: label.mutual,
     );
 
     return Row(
@@ -73,13 +81,10 @@ class ConnectionRow extends StatelessWidget {
                       TextSpan(
                         style: base,
                         children: [
-                          TextSpan(text: from.name, style: styleOf(from)),
-                          const TextSpan(text: ' is '),
-                          TextSpan(
-                            text: RelationLabels.possessive(to.name),
-                            style: styleOf(to),
-                          ),
-                          TextSpan(text: ' ${relation.label.label}'),
+                          TextSpan(text: parts.first, style: styleOf(from)),
+                          TextSpan(text: parts.joiner),
+                          TextSpan(text: parts.second, style: styleOf(to)),
+                          TextSpan(text: parts.rest),
                         ],
                       ),
                     ),

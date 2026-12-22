@@ -19,7 +19,7 @@ extension TagLoading on OrbitDatabase {
     if (ids.isEmpty) return const {};
     final rows = await customSelect(
       'SELECT l.${link.ownerColumn} AS owner, t.id AS id, t.kind AS kind, '
-      't.label AS label FROM "${link.name}" l JOIN tags t ON t.id = l.tag_id '
+      't.label AS label, t.mutual AS mutual FROM "${link.name}" l JOIN tags t ON t.id = l.tag_id '
       'WHERE l.deleted_at IS NULL AND t.deleted_at IS NULL '
       'AND l.${link.ownerColumn} IN (${List.filled(ids.length, '?').join(', ')}) '
       'ORDER BY ${TagLoading.orderSql}, t.label COLLATE NOCASE',
@@ -34,6 +34,7 @@ extension TagLoading on OrbitDatabase {
               id: row.read<String>('id'),
               kind: TagKind.values.byName(row.read<String>('kind')),
               label: row.read<String>('label'),
+              mutual: row.readNullable<bool>('mutual') ?? false,
             ),
           );
     }

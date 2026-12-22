@@ -1,4 +1,5 @@
 import 'package:orbit/presentation/core/utils/date_labels.dart';
+import 'package:orbit/presentation/core/utils/english.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Words the map shows.
@@ -10,7 +11,7 @@ abstract final class MapLabels {
     final name = group.name?.trim();
     if (name == null || name.isEmpty) return '$count people';
     if (group.tag != null) return '$name · $count';
-    final plural = _plural(name);
+    final plural = English.plural(name);
     return '${plural[0].toUpperCase()}${plural.substring(1)} · $count';
   }
 
@@ -63,15 +64,4 @@ abstract final class MapLabels {
   /// The note on the map while a filter is on: "12 of 200 stand out".
   static String filtered(int matching, int total) =>
       '$matching of $total stand out';
-
-  /// English plural for a relation label's last word: boss → bosses,
-  /// family → families, friend → friends.
-  static String _plural(String label) {
-    final lower = label.toLowerCase();
-    if (RegExp(r'(s|sh|ch|x|z)$').hasMatch(lower)) return '${label}es';
-    if (RegExp(r'[^aeiou]y$').hasMatch(lower)) {
-      return '${label.substring(0, label.length - 1)}ies';
-    }
-    return '${label}s';
-  }
 }

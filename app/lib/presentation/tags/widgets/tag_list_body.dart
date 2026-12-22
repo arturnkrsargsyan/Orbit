@@ -52,8 +52,12 @@ class TagListBody extends StatelessWidget {
           OrbitSpacing.md,
         ),
         child: Text(
-          'Drag to put them in order: people, filters and the forms show '
-          'them this way. Tap one to rename it.',
+          kind == TagKind.relation
+              ? 'Drag to put them in order; tap one to rename it. Turn on '
+                    'both ways for labels like friend: “Sona and Narek are '
+                    'friends”, one connection for the two of them.'
+              : 'Drag to put them in order: people, filters and the forms '
+                    'show them this way. Tap one to rename it.',
           style: secondary,
         ),
       ),

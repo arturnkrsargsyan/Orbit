@@ -42,7 +42,8 @@ class TagRepositoryImpl implements ITagRepository {
     () async {
       final rows = await _db
           .customSelect(
-            'SELECT t.id AS id, t.label AS label, $_usesSql AS uses FROM tags t '
+            'SELECT t.id AS id, t.label AS label, t.mutual AS mutual, '
+            '$_usesSql AS uses FROM tags t '
             'WHERE t.kind = ? AND t.deleted_at IS NULL '
             'ORDER BY ${TagLoading.orderSql}, uses DESC, '
             't.label COLLATE NOCASE',
@@ -55,6 +56,7 @@ class TagRepositoryImpl implements ITagRepository {
             id: row.read<String>('id'),
             kind: kind,
             label: row.read<String>('label'),
+            mutual: row.readNullable<bool>('mutual') ?? false,
           ),
       ];
     },
@@ -90,7 +92,7 @@ class TagRepositoryImpl implements ITagRepository {
           await (_db.update(_db.tags)..where((t) => t.id.equals(id))).write(
             TagMapper.toRename(normalised, stamp),
           );
-          return Tag(id: id, kind: tag.kind, label: normalised);
+          return TagMapper.toDomain(tag).copyWith(label: normalised);
         });
       });
 
@@ -125,6 +127,27 @@ class TagRepositoryImpl implements ITagRepository {
       return unit;
     }),
   );
+
+  @override
+  FutureResult<Tag> setMutual(String id, {required bool mutual}) =>
+      guard('save the label', () {
+        return _db.transaction(() async {
+          final tag = await _activeTag(id);
+          if (tag.kind != TagKind.relation) {
+            invalid('Only connection labels go both ways');
+          }
+          final stamp = _stamper.forChange();
+          await (_db.update(_db.tags)..where((t) => t.id.equals(id))).write(
+            TagsCompanion(
+              mutual: Value(mutual),
+              updatedAt: Value(stamp.updatedAt),
+              hlc: Value(stamp.hlc),
+              deviceId: Value(stamp.deviceId),
+            ),
+          );
+          return TagMapper.toDomain(tag).copyWith(mutual: mutual);
+        });
+      });
 
   @override
   FutureResult<Unit> reorder(TagKind kind, List<String> ids) => guard(

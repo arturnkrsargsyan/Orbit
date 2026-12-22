@@ -76,6 +76,19 @@ class FakeTagRepository implements ITagRepository {
   }
 
   @override
+  FutureResult<Tag> setMutual(String id, {required bool mutual}) async {
+    final index = _tags.indexWhere((t) => t.id == id);
+    if (index < 0) return Left(NotFoundFailure('No tag $id'));
+    if (_tags[index].kind != TagKind.relation) {
+      return const Left(ValidationFailure('Not a connection label'));
+    }
+    final changed = _tags[index].copyWith(mutual: mutual);
+    _tags[index] = changed;
+    _changes.add(null);
+    return Right(changed);
+  }
+
+  @override
   FutureResult<Unit> reorder(TagKind kind, List<String> ids) async {
     final ofKind = {
       for (final tag in _tags)

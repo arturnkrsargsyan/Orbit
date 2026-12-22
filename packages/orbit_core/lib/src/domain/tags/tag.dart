@@ -10,6 +10,10 @@ abstract class Tag with _$Tag {
     required String id,
     required TagKind kind,
     required String label,
+
+    /// A connection label that goes both ways: "Sona and Narek are
+    /// friends" (vault: D050). Always false for other kinds.
+    @Default(false) bool mutual,
   }) = _Tag;
 }
 

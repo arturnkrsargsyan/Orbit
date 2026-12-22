@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit/presentation/map/widgets/map_labels.dart';
+import 'package:orbit/presentation/people/utils/relation_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 void main() {
@@ -90,5 +91,16 @@ void main() {
     expect(MapLabels.filterButton(null, 200), 'Show everyone');
     expect(MapLabels.filterButton(12, 200), 'Show 12 of 200');
     expect(MapLabels.filtered(12, 200), '12 of 200 stand out');
+  });
+
+  test('a connection reads both ways when its label does (D050)', () {
+    expect(
+      RelationLabels.sentence('Sona', 'Narek', 'friend', mutual: true),
+      'Sona and Narek are friends',
+    );
+    expect(
+      RelationLabels.sentence('Sona', 'Narek', 'teacher'),
+      'Sona is Narek’s teacher',
+    );
   });
 }

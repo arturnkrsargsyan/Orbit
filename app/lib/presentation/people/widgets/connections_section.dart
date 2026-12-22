@@ -86,6 +86,7 @@ class ConnectionsSection extends StatelessWidget {
                     from.name,
                     to.name,
                     relation.label.label,
+                    mutual: relation.label.mutual,
                   ),
                 ),
               );

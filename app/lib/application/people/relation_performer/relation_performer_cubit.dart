@@ -48,8 +48,10 @@ class RelationPerformerCubit extends Cubit<RelationPerformerState> {
     result.match((failure) {
       log('RelationPerformerCubit.save: ${failure.message}');
       emit(
-        const RelationPerformerState.failure(
-          message: 'Couldn’t save. Please try again.',
+        RelationPerformerState.failure(
+          message: failure is DuplicateRelationFailure
+              ? 'They’re already connected this way'
+              : 'Couldn’t save. Please try again.',
         ),
       );
     }, (relation) => emit(RelationPerformerState.saved(relation: relation)));

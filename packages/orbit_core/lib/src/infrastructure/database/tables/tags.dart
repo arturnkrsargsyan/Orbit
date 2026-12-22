@@ -22,6 +22,11 @@ class Tags extends Table with SyncMetadata {
   /// first. Synced, so every device shows your order. Added in schema v3.
   IntColumn get position => integer().nullable()();
 
+  /// For a connection label: whether it goes both ways, as "friend" does
+  /// and "teacher" doesn't (vault: D050). Null means one way: nullable, so
+  /// rows from older backups and devices import without it. Schema v4.
+  BoolColumn get mutual => boolean().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

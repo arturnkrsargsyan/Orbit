@@ -125,6 +125,11 @@ class _RelationSheetState extends State<_RelationSheet> {
       ),
     );
     final typed = TagLabel.normalise(form.label);
+    final typedKey = TagLabel.matchKey(typed);
+    // The preview reads both ways once the label typed is one that does.
+    final typedMutual = labels.any(
+      (tag) => tag.mutual && TagLabel.matchKey(tag.label) == typedKey,
+    );
     final suggestions = [
       for (final tag in labels)
         if (tag.label != typed && tag.label.contains(typed)) tag.label,
@@ -215,8 +220,18 @@ class _RelationSheetState extends State<_RelationSheet> {
                 const SizedBox(height: OrbitSpacing.sm),
                 Text(
                   form.personIsSubject
-                      ? RelationLabels.sentence(personName, otherName, typed)
-                      : RelationLabels.sentence(otherName, personName, typed),
+                      ? RelationLabels.sentence(
+                          personName,
+                          otherName,
+                          typed,
+                          mutual: typedMutual,
+                        )
+                      : RelationLabels.sentence(
+                          otherName,
+                          personName,
+                          typed,
+                          mutual: typedMutual,
+                        ),
                   style: context.text.bodyMedium?.copyWith(
                     color: context.colors.textSecondary,
                   ),
