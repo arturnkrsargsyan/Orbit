@@ -11,7 +11,7 @@ import 'package:orbit/presentation/people/utils/insight_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Your mood as a line, with the same ranges as a person's rating trend;
-/// 3 months first (Stage 09 answers).
+/// the week first (vault: D057).
 ///
 /// Stateful only for the picked range, which belongs to this visit.
 class MoodOverTimeCard extends StatefulWidget {

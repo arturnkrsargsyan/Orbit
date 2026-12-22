@@ -62,10 +62,11 @@ final class PersonFrequency {
   /// Days per period: 30 by default.
   final int period;
 
-  /// Seen less than usual lately; null without enough history.
+  /// Seen less than usual lately; null without enough history. Against the
+  /// usual as a whole number: 20 times isn't less than a usual 20.3.
   bool? get isLessThanUsual {
     final usual = usualPerPeriod;
-    return usual == null ? null : recent < usual;
+    return usual == null ? null : recent < usual.round();
   }
 
   @override

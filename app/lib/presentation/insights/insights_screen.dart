@@ -89,11 +89,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return switch (_tab) {
       InsightsTab.overview => OverviewTab(report: report, people: people),
       InsightsTab.mood => MoodTab(report: report),
-      InsightsTab.people => PeopleTab(
-        report: report,
-        people: people,
-        neverLoggedMinCloseness: state.neverLoggedMinCloseness,
-      ),
+      InsightsTab.people => PeopleTab(report: report, people: people),
       InsightsTab.habits => HabitsTab(report: report),
     };
   }

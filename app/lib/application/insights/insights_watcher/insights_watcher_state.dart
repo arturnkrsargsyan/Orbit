@@ -11,7 +11,5 @@ abstract class InsightsWatcherState with _$InsightsWatcherState {
     /// from here.
     InsightData? data,
     InsightReport? report,
-    @Default(InsightThresholds.neverLoggedMinCloseness)
-    int neverLoggedMinCloseness,
   }) = _InsightsWatcherState;
 }

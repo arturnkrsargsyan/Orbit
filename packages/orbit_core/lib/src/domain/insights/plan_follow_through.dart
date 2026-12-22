@@ -22,49 +22,20 @@ final class FollowThrough {
   String toString() => '$done of $ended done';
 }
 
-/// Plans from made to logged: each step a share of the one before.
-final class PlanFunnel {
-  const PlanFunnel({
-    required this.made,
-    required this.ended,
-    required this.done,
-    required this.logged,
-  });
-
-  final int made;
-
-  /// Done or didn't happen.
-  final int ended;
-  final int done;
-
-  /// Done, and logged as an interaction.
-  final int logged;
-}
-
-/// Follow-through overall and per person. Open plans don't count yet.
+/// Your follow-through on plans as one number (vault: D057). Open plans
+/// don't count yet.
 final class PlanFollowThrough {
-  PlanFollowThrough._(this.overall, this.perPerson, this.funnel);
+  const PlanFollowThrough._(this.range, this.result);
 
-  /// The ranges the Plans card offers (9e follow-up): a funnel follows
-  /// the plans made in it, so each step is a share of the one above.
-  static const List<TrendRange> ranges = [
-    TrendRange.month,
-    TrendRange.threeMonths,
-    TrendRange.year,
-    TrendRange.all,
-  ];
-
-  /// [range] keeps plans made in it, by their local day.
-  factory PlanFollowThrough.within(
-    List<Plan> plans,
-    TrendRange range, {
+  /// Plans made in the last 3 months say how you are now. Where too few of
+  /// those have ended, all of them.
+  factory PlanFollowThrough.of(
+    List<Plan> plans, {
     required LocalDate today,
     required Duration offset,
   }) {
-    final days = range.days;
-    if (days == null) return PlanFollowThrough.of(plans);
-    final start = today.addDays(1 - days);
-    return PlanFollowThrough.of([
+    final start = today.addDays(1 - _recent.days!);
+    final recent = _count([
       for (final plan in plans)
         if (!LocalMoment(
           utc: plan.createdAt,
@@ -72,52 +43,28 @@ final class PlanFollowThrough {
         ).date.isBefore(start))
           plan,
     ]);
+    return recent.isLocked
+        ? PlanFollowThrough._(TrendRange.all, _count(plans))
+        : PlanFollowThrough._(_recent, recent);
   }
 
-  factory PlanFollowThrough.of(List<Plan> plans) {
-    FollowThrough count(Iterable<Plan> plans) => FollowThrough(
+  static const TrendRange _recent = TrendRange.threeMonths;
+
+  /// When the plans in [result] were made.
+  final TrendRange range;
+  final Insight<FollowThrough> result;
+
+  static Insight<FollowThrough> _count(List<Plan> plans) {
+    final counted = FollowThrough(
       done: plans.where((p) => p.status == PlanStatus.done).length,
       didntHappen: plans
           .where((p) => p.status == PlanStatus.didntHappen)
           .length,
     );
-    Insight<FollowThrough> insight(Iterable<Plan> plans) {
-      final result = count(plans);
-      return Insight.of(
-        count: result.ended,
-        minCount: InsightThresholds.planFollowThroughMin,
-        compute: () => result,
-      );
-    }
-
-    final byPerson = <String, List<Plan>>{};
-    for (final plan in plans) {
-      for (final id in plan.personIds) {
-        (byPerson[id] ??= []).add(plan);
-      }
-    }
-    final all = count(plans);
-    return PlanFollowThrough._(
-      insight(plans),
-      {for (final entry in byPerson.entries) entry.key: insight(entry.value)},
-      PlanFunnel(
-        made: plans.length,
-        ended: all.ended,
-        done: all.done,
-        logged: plans
-            .where(
-              (p) => p.status == PlanStatus.done && p.interactionId != null,
-            )
-            .length,
-      ),
+    return Insight.of(
+      count: counted.ended,
+      minCount: InsightThresholds.planFollowThroughMin,
+      compute: () => counted,
     );
   }
-
-  /// Made, ended, done, logged.
-  final PlanFunnel funnel;
-
-  final Insight<FollowThrough> overall;
-
-  /// Everyone with a plan, by id.
-  final Map<String, Insight<FollowThrough>> perPerson;
 }

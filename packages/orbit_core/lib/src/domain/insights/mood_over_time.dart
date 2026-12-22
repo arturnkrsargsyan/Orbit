@@ -55,10 +55,6 @@ final class MoodOverTime {
   /// A line needs two points; a range with fewer can't be picked.
   static const int minToDraw = 2;
 
-  /// Shown first when it can be drawn: long enough for a trend, short
-  /// enough to be about now (Stage 09 answers).
-  static const TrendRange preferredRange = TrendRange.threeMonths;
-
   factory MoodOverTime.of(List<MoodEntry> moods, {required LocalDate today}) {
     final byDay = <LocalDate, List<MoodEntry>>{};
     final byWeek = <LocalDate, List<MoodEntry>>{};
@@ -145,10 +141,9 @@ final class MoodOverTime {
 
   bool canShow(TrendRange range) => pointsIn(range).length >= minToDraw;
 
-  /// [preferredRange] when it can be drawn, else the shortest that can;
-  /// null when none can.
+  /// The week when it can be drawn (vault: D057), else the shortest range
+  /// that can; null when none can.
   TrendRange? get defaultRange {
-    if (canShow(preferredRange)) return preferredRange;
     for (final range in TrendRange.values) {
       if (canShow(range)) return range;
     }

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/insights/people/person_effect_row.dart';
-import 'package:orbit/presentation/insights/visuals/funnel_chart.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 import 'insights_helpers.dart';
@@ -43,15 +42,6 @@ void main() {
       matching: find.text(text),
     );
 
-    // Ani and Ben seen this week; Cleo and Dan not in 90 days.
-    Finder inFunnel(String text) => find.descendant(
-      of: find.byType(FunnelChart),
-      matching: find.text(text),
-    );
-    expect(find.text('Everyone'), findsOneWidget);
-    expect(inFunnel('4'), findsOneWidget);
-    expect(inFunnel('2'), findsNWidgets(3));
-
     await scrollToInsight(tester, find.text('Lifts you'));
     expect(inRows('+2.0'), findsOneWidget);
     expect(inRows('Based on 6 interactions · 3 in a group'), findsOneWidget);
@@ -77,31 +67,6 @@ void main() {
     expect(find.text('Just you two: 6.0 · In a group: 9.0'), findsOneWidget);
   });
 
-  testWidgets('never logged, with the closeness filter', (tester) async {
-    final world = await peopleWorld();
-    await world.open(tester);
-    await openInsightsTab(tester, 'People');
-
-    await scrollToInsight(tester, find.text('Never logged'));
-    expect(find.text('Closeness 7 and up'), findsOneWidget);
-    expect(find.text('Cleo'), findsOneWidget);
-    expect(find.text('Dan'), findsNothing);
-
-    // Built just below the edge counts as found: bring it fully in.
-    await tester.ensureVisible(find.byTooltip('Closeness filter'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Closeness filter'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(of: find.byType(AlertDialog), matching: find.text('5')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text('Closeness 5 and up'), findsOneWidget);
-    await scrollToInsight(tester, find.text('Dan'));
-    expect(find.text('Dan'), findsOneWidget);
-  });
-
   testWidgets('the People tab on a narrow phone', (tester) async {
     final world = await peopleWorld();
     await world.open(tester, size: const Size(320, 640));
@@ -111,8 +76,6 @@ void main() {
       'Mood before and after',
       'Rhythm',
       'Who you see most',
-      'Closer wishes',
-      'Never logged',
     ]) {
       await scrollToInsight(tester, find.text(title));
     }

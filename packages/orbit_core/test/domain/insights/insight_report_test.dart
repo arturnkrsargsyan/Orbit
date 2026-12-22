@@ -46,35 +46,9 @@ void main() {
       ('ani', Lift.lifts),
       ('ben', Lift.drains),
     ]);
-    expect(report.closerWishes.single.person.id, 'ani');
-    expect(report.neverLogged.map((p) => p.id), ['cleo']);
-    expect(
-      InsightReport.build(
-        data,
-        now: now,
-        neverLoggedMinCloseness: 5,
-      ).neverLogged.map((p) => p.id),
-      ['cleo', 'dan'],
-    );
+    expect(report.reachOut.map((r) => r.person.id), ['cleo']);
     expect(report.mostSeen, ['ani', 'ben']);
     expect(report.rhythms, isNotEmpty);
-  });
-
-  test('drifting people, longest gap first', () {
-    final report = InsightReport.build(
-      InsightData(
-        moods: const [],
-        interactions: [
-          for (final d in [80, 70, 60, 50]) talk(daysAgo(d), {'ani'}),
-          for (final d in [40, 35, 30, 25]) talk(daysAgo(d), {'ben'}),
-          for (final d in [9, 6, 3, 0]) talk(daysAgo(d), {'cleo'}),
-        ],
-        people: [person('ani'), person('ben'), person('cleo')],
-        plans: const [],
-      ),
-      now: now,
-    );
-    expect(report.drifting.map((r) => r.personId), ['ani', 'ben']);
   });
 
   test('nothing logged: everything locked or empty, nothing breaks', () {

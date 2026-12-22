@@ -24,36 +24,23 @@ class InsightsWatcherCubit extends Cubit<InsightsWatcherState> {
     if (_subscription != null) return;
     _subscription = _data.watch().listen((result) {
       if (isClosed) return;
-      result.match((failure) {
-        log('InsightsWatcherCubit: ${failure.message}');
-        emit(state.copyWith(status: InsightsStatus.failure));
-      }, (data) => _build(data, state.neverLoggedMinCloseness));
+      result.match(
+        (failure) {
+          log('InsightsWatcherCubit: ${failure.message}');
+          emit(state.copyWith(status: InsightsStatus.failure));
+        },
+        (data) {
+          emit(
+            state.copyWith(
+              status: InsightsStatus.success,
+              data: data,
+              report: InsightReport.build(data, now: LocalMoment.now(_clock)),
+            ),
+          );
+        },
+      );
     });
   }
-
-  /// The "never logged" filter: people at least this close (Stage 08
-  /// answers; the picker is Stage 09).
-  void setNeverLoggedMinCloseness(int closeness) {
-    final data = state.data;
-    if (data == null) {
-      emit(state.copyWith(neverLoggedMinCloseness: closeness));
-    } else {
-      _build(data, closeness);
-    }
-  }
-
-  void _build(InsightData data, int minCloseness) => emit(
-    state.copyWith(
-      status: InsightsStatus.success,
-      data: data,
-      neverLoggedMinCloseness: minCloseness,
-      report: InsightReport.build(
-        data,
-        now: LocalMoment.now(_clock),
-        neverLoggedMinCloseness: minCloseness,
-      ),
-    ),
-  );
 
   @override
   Future<void> close() async {

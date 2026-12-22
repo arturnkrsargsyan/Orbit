@@ -81,9 +81,16 @@ void main() {
       expect(result.months[LocalDate(2026, 12, 1)]!.average, 6);
     });
 
-    test('3 months first; a week has too few points', () {
+    test('a week first; the next range when it has too few points', () {
       expect(result.canShow(TrendRange.week), isFalse);
-      expect(result.defaultRange, TrendRange.threeMonths);
+      expect(result.defaultRange, TrendRange.month);
+      expect(
+        MoodOverTime.of([
+          mood(today, 5),
+          mood(daysAgo(6), 7),
+        ], today: today).defaultRange,
+        TrendRange.week,
+      );
       expect(
         MoodOverTime.of([mood(today, 5)], today: today).defaultRange,
         isNull,

@@ -1,7 +1,5 @@
 import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
-import 'package:orbit_core/src/domain/insights/circle_funnel.dart';
-import 'package:orbit_core/src/domain/insights/closer_wish.dart';
 import 'package:orbit_core/src/domain/insights/insight.dart';
 import 'package:orbit_core/src/domain/insights/insight_data.dart';
 import 'package:orbit_core/src/domain/insights/insight_thresholds.dart';
@@ -12,7 +10,7 @@ import 'package:orbit_core/src/domain/insights/person_effect.dart';
 import 'package:orbit_core/src/domain/insights/person_frequency.dart';
 import 'package:orbit_core/src/domain/insights/person_rhythm.dart';
 import 'package:orbit_core/src/domain/insights/plan_follow_through.dart';
-import 'package:orbit_core/src/domain/insights/rating_trend.dart';
+import 'package:orbit_core/src/domain/insights/reach_out.dart';
 import 'package:orbit_core/src/domain/insights/recurring_mistakes.dart';
 import 'package:orbit_core/src/domain/insights/tag_averages.dart';
 import 'package:orbit_core/src/domain/insights/weekly_summary.dart';
@@ -39,21 +37,12 @@ final class InsightReport {
     required this.moodTags,
     required this.interactionTags,
     required this.followThrough,
-    required this.followThroughIn,
-    required this.circle,
-    required this.closerWishes,
-    required this.neverLogged,
+    required this.reachOut,
     required this.lastWeek,
     required this.last7Days,
   });
 
-  /// [neverLoggedMinCloseness] is the "never logged" filter (Stage 08
-  /// answers: 7 and up unless you pick another).
-  factory InsightReport.build(
-    InsightData data, {
-    required LocalMoment now,
-    int neverLoggedMinCloseness = InsightThresholds.neverLoggedMinCloseness,
-  }) {
+  factory InsightReport.build(InsightData data, {required LocalMoment now}) {
     final today = now.date;
     final moods = data.moods;
     final interactions = data.interactions;
@@ -92,6 +81,12 @@ final class InsightReport {
           PersonFrequency.of(person.id, withPerson(person), today: today),
     ]..sort((a, b) => b.recent.compareTo(a.recent));
 
+    final rhythms = [
+      for (final person in active)
+        if (withPerson(person).isNotEmpty)
+          PersonRhythm.of(person.id, withPerson(person), today: today),
+    ];
+
     return InsightReport._(
       today: today,
       moodOverTime: MoodOverTime.of(moods, today: today),
@@ -102,45 +97,26 @@ final class InsightReport {
           type: effect(interactions.where((i) => i.type == type)),
       },
       people: people,
-      rhythms: [
-        for (final person in active)
-          if (withPerson(person).isNotEmpty)
-            PersonRhythm.of(person.id, withPerson(person), today: today),
-      ],
+      rhythms: rhythms,
       frequencies: frequencies,
       mistakes: RecurringMistakes.of(interactions, today: today),
       moodTags: TagAverages.ofMoods(moods),
       interactionTags: TagAverages.ofInteractions(interactions),
-      followThrough: PlanFollowThrough.of(data.plans),
-      followThroughIn: {
-        for (final range in PlanFollowThrough.ranges)
-          range: PlanFollowThrough.within(
-            data.plans,
-            range,
-            today: today,
-            offset: now.offset,
-          ),
-      },
-      circle: CircleFunnel.of(active, interactions, today: today),
-      closerWishes: [
-        for (final person in active)
-          if ((person.desiredCloseness?.value ?? 0) > person.closeness.value)
-            CloserWish(
-              person: person,
-              frequency: PersonFrequency.of(
-                person.id,
-                withPerson(person),
-                today: today,
-                period: InsightThresholds.wishRecentDays,
-              ),
-            ),
-      ],
-      neverLogged: [
-        for (final person in active)
-          if (withPerson(person).isEmpty &&
-              person.closeness.value >= neverLoggedMinCloseness)
-            person,
-      ]..sort((a, b) => b.closeness.compareTo(a.closeness)),
+      followThrough: PlanFollowThrough.of(
+        data.plans,
+        today: today,
+        offset: now.offset,
+      ),
+      reachOut: ReachOut.of(
+        active,
+        rhythms: rhythms,
+        frequencyOf: (person) => PersonFrequency.of(
+          person.id,
+          withPerson(person),
+          today: today,
+          period: InsightThresholds.wishRecentDays,
+        ),
+      ),
       lastWeek: WeeklySummary.of(
         data,
         DateSpan.lastWeek(today),
@@ -181,31 +157,12 @@ final class InsightReport {
   final List<TagAverage> interactionTags;
   final PlanFollowThrough followThrough;
 
-  /// Plans made in each of [PlanFollowThrough.ranges].
-  final Map<TrendRange, PlanFollowThrough> followThroughIn;
-
-  /// Everyone you keep, narrowing to who you've seen lately.
-  final CircleFunnel circle;
-  final List<CloserWish> closerWishes;
-
-  /// People at the chosen closeness or above with nothing logged, closest
-  /// first.
-  final List<Person> neverLogged;
+  /// A few people to get in touch with, each with one reason.
+  final List<ReachOut> reachOut;
 
   /// Monday–Sunday before this week.
   final Insight<WeeklySummary> lastWeek;
   final Insight<WeeklySummary> last7Days;
-
-  /// Rhythms that are drifting, longest gap first.
-  List<PersonRhythm> get drifting =>
-      [
-        for (final rhythm in rhythms)
-          if (rhythm.rhythm.value?.isDrifting ?? false) rhythm,
-      ]..sort(
-        (a, b) => b.rhythm.value!.daysSinceLast.compareTo(
-          a.rhythm.value!.daysSinceLast,
-        ),
-      );
 
   /// Who you saw most in the last 30 days (ties included); empty when
   /// nobody.

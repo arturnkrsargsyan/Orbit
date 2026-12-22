@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/presentation/insights/visuals/funnel_chart.dart';
 import 'package:orbit/presentation/people/person_screen.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -53,13 +52,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Weekly summary'), findsOneWidget);
 
-    await scrollToInsight(tester, find.text('Plan something'));
-    expect(find.text('Worth a look'), findsOneWidget);
-    expect(find.text('drifting'), findsOneWidget);
-    // The caption names the bar's parts.
-    expect(find.text('usually ~10 days'), findsOneWidget);
-    expect(find.text('7 weeks since you met'), findsOneWidget);
-    await tester.tap(find.text('Plan something'));
+    final plan = find.byTooltip('Plan something with Ani');
+    await scrollToInsight(tester, plan);
+    expect(find.text('Reach out'), findsOneWidget);
+    expect(find.text('Usually every 10 days, now 50'), findsOneWidget);
+    expect(find.text('Worth a look'), findsNothing, reason: 'no mistakes');
+    await tester.ensureVisible(plan);
+    await tester.pumpAndSettle();
+    await tester.tap(plan);
     await tester.pumpAndSettle();
     expect(find.text('New plan'), findsOneWidget);
     expect(find.widgetWithText(InputChip, 'Ani'), findsOneWidget);
@@ -105,34 +105,72 @@ void main() {
     expect(find.byType(PersonScreen), findsOneWidget);
   });
 
-  testWidgets('plans as a funnel', (tester) async {
+  testWidgets('reach out: each reason in words, on a narrow phone', (
+    tester,
+  ) async {
+    final world = InsightsWorld(
+      people: [
+        testPerson('Ani', closeness: 5, desired: 9),
+        testPerson('Ben', closeness: 8),
+        testPerson('Cleo', closeness: 6),
+      ],
+    );
+    // Ani: every three days once, then a single time in 60 days.
+    for (var day = 63; day < 130; day += 3) {
+      await world.talk(day, {'ani'});
+    }
+    await world.talk(1, {'ani'});
+    await world.open(tester, size: const Size(320, 640));
+
+    await scrollToInsight(
+      tester,
+      find.text('You’d like to be closer · met 1× in 60 days'),
+    );
+    await scrollToInsight(
+      tester,
+      find.text('Closeness 8 · nothing logged yet'),
+    );
+    expect(find.text('Cleo'), findsNothing);
+  });
+
+  testWidgets('worth a look: only mistakes noted again this week', (
+    tester,
+  ) async {
     final world = InsightsWorld(people: [testPerson('Ani')]);
-    // 3 ended: follow-through shows.
+    final interrupted = await world.tag(TagKind.mistake, 'interrupted');
+    await world.talk(1, {'ani'}, tagIds: {interrupted});
+    await world.talk(3, {'ani'}, tagIds: {interrupted});
+    await world.open(tester);
+
+    await scrollToInsight(tester, find.text('Worth a look'));
+    expect(find.text('interrupted'), findsWidgets);
+    expect(find.text('Reach out'), findsNothing, reason: 'nobody to name');
+  });
+
+  testWidgets('plans: one number, over all time when none are recent', (
+    tester,
+  ) async {
+    final world = InsightsWorld(people: [testPerson('Ani')]);
     await world.plan(PlanStatus.done, {'ani'});
     await world.plan(PlanStatus.done, {'ani'});
     await world.plan(PlanStatus.didntHappen, {'ani'});
     await world.plan(PlanStatus.open, {'ani'});
     await world.open(tester);
 
-    Finder inFunnel(String text) => find.descendant(
-      of: find.byType(FunnelChart),
-      matching: find.text(text),
-    );
-
-    await scrollToInsight(tester, find.text('Logged'));
-    // Made at the start of the year: none in 3 months, so all time first.
+    await scrollToInsight(tester, find.text('Based on 3 ended plans'));
+    // The fake makes plans at the start of the year.
     expect(find.text('All time'), findsOneWidget);
-    expect(inFunnel('4'), findsOneWidget);
-    expect(inFunnel('3'), findsOneWidget);
-    expect(inFunnel('2'), findsOneWidget);
-    // Done of ended; and the share followed through overall.
-    expect(find.text('67%'), findsNWidgets(2));
-    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('67%'), findsOneWidget);
+    expect(find.byType(ChoiceChip), findsNothing);
+  });
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Month'));
-    await tester.pumpAndSettle();
-    expect(find.text('Last month'), findsOneWidget);
-    expect(find.text('No plans made in this time.'), findsOneWidget);
-    expect(find.byType(FunnelChart), findsNothing);
+  testWidgets('plans stay locked until three have ended', (tester) async {
+    final world = InsightsWorld(people: [testPerson('Ani')]);
+    await world.talk(1, {'ani'});
+    await world.plan(PlanStatus.done, {'ani'});
+    await world.open(tester);
+
+    await scrollToInsight(tester, find.text('Plans follow-through'));
+    expect(find.text('Followed through'), findsNothing);
   });
 }

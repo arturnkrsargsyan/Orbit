@@ -83,7 +83,8 @@ abstract final class InsightThresholds {
   /// Uses of a tag before its average mood or rating is shown.
   static const int tagMin = 5;
 
-  /// Ended plans before follow-through is shown, overall and per person.
+  /// Ended plans before follow-through is shown, so one
+  /// cancelled plan isn't a verdict.
   static const int planFollowThroughMin = 3;
 
   /// A week (or 7 days) needs this many moods, or [weeklyMinInteractions]
@@ -91,10 +92,14 @@ abstract final class InsightThresholds {
   static const int weeklyMinMoods = 3;
   static const int weeklyMinInteractions = 1;
 
-  /// "Never logged" lists people at least this close, unless asked for
-  /// another minimum (Stage 08 answers).
-  static const int neverLoggedMinCloseness = 7;
+  /// Closeness from which someone counts as close: worth a word when
+  /// nothing is logged with them (vault: D057).
+  static const int closeFrom = 7;
 
-  /// Wish vs reality compares the last this-many days with your usual.
+  /// For someone you'd like to be closer to: the last this-many days
+  /// against your usual.
   static const int wishRecentDays = 60;
+
+  /// People on the Reach out card: few enough to actually do.
+  static const int reachOutMax = 5;
 }

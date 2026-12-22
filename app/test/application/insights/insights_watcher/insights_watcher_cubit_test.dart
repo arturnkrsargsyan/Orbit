@@ -12,7 +12,7 @@ void main() {
     createdAt: DateTime.utc(2026),
   );
 
-  test('builds the report, and again with another closeness filter', () async {
+  test('builds the report', () async {
     final clock = FakeClock(nowUtc: DateTime.utc(2026, 12, 12, 12));
     final tags = FakeTagRepository();
     final moods = FakeMoodRepository(tags: tags);
@@ -33,11 +33,7 @@ void main() {
     final ready = await cubit.stream.firstWhere(
       (s) => s.status == InsightsStatus.success,
     );
-    expect(ready.report!.neverLogged.map((p) => p.id), ['ani']);
+    expect(ready.report!.reachOut.map((r) => r.person.id), ['ani']);
     expect(ready.report!.today, LocalDate(2026, 12, 12));
-
-    cubit.setNeverLoggedMinCloseness(5);
-    expect(cubit.state.neverLoggedMinCloseness, 5);
-    expect(cubit.state.report!.neverLogged.map((p) => p.id), ['ani', 'ben']);
   });
 }

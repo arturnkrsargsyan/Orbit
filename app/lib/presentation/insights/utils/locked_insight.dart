@@ -80,7 +80,7 @@ final class LockedInsight {
       weekComparison(report.moodOverTime.weekComparison),
       patterns(report.moodPatterns.byDayPart, 'Your mood by time of day'),
       beforeAfter(report.beforeAfter, 'Mood before and after people'),
-      followThrough(report.followThrough.overall),
+      followThrough(report.followThrough.result),
     ]..sort((a, b) => (b.progress ?? 0).compareTo(a.progress ?? 0));
     return all.take(take).toList();
   }
@@ -93,7 +93,7 @@ final class LockedInsight {
       !report.moodOverTime.weekComparison.isLocked ||
       !report.moodPatterns.byDayPart.isLocked ||
       !report.beforeAfter.isLocked ||
-      !report.followThrough.overall.isLocked ||
+      !report.followThrough.result.isLocked ||
       report.people.any((p) => !p.mood.isLocked || !p.rating.isLocked) ||
       report.rhythms.any((r) => !r.rhythm.isLocked) ||
       report.mistakes.isNotEmpty ||

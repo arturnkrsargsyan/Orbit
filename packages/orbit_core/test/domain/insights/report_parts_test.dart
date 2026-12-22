@@ -25,52 +25,37 @@ void main() {
     expect(ratings.single.count, 5, reason: 'unrated ones are left out');
   });
 
-  test('follow-through needs 3 ended plans, overall and per person', () {
-    final result = PlanFollowThrough.of([
+  PlanFollowThrough followThrough(List<Plan> plans) =>
+      PlanFollowThrough.of(plans, today: today, offset: Duration.zero);
+
+  test('follow-through needs 3 ended plans; open ones don’t count', () {
+    final ended = [
       plan({'ani'}, PlanStatus.done),
-      plan({'ani', 'ben'}, PlanStatus.done),
-      plan({'ben'}, PlanStatus.didntHappen),
       plan({'ben'}, PlanStatus.didntHappen),
       plan({'ani'}, PlanStatus.open),
-    ]);
-    expect(result.overall.value.toString(), '2 of 4 done');
-    expect(result.perPerson['ben']!.value!.rate, closeTo(1 / 3, 0.001));
-    expect(result.perPerson['ani']!.isLocked, isTrue);
-    final funnel = result.funnel;
-    expect(
-      (funnel.made, funnel.ended, funnel.done, funnel.logged),
-      (5, 4, 2, 0),
-    );
-  });
-
-  test('plans in a range are those made in it', () {
-    final plans = [
-      plan({'ani'}, PlanStatus.done, createdAt: DateTime.utc(2026, 12, 1)),
-      plan({'ani'}, PlanStatus.done, createdAt: DateTime.utc(2026, 10, 1)),
-      plan({'ani'}, PlanStatus.open, createdAt: DateTime.utc(2025, 6, 1)),
     ];
-    int made(TrendRange range) => PlanFollowThrough.within(
-      plans,
-      range,
-      today: today,
-      offset: Duration.zero,
-    ).funnel.made;
-    expect(PlanFollowThrough.ranges.map(made), [1, 2, 2, 3]);
+    expect(followThrough(ended).result.isLocked, isTrue);
+    final enough = followThrough([...ended, plan({}, PlanStatus.done)]);
+    expect(enough.result.value.toString(), '2 of 3 done');
   });
 
-  test('the circle narrows to who you saw lately; groups count for all', () {
-    final circle = CircleFunnel.of(
-      [person('ani'), person('ben'), person('cleo'), person('dan')],
-      [
-        talk(daysAgo(2), {'ani', 'ben'}),
-        talk(daysAgo(20), {'cleo'}),
-        talk(daysAgo(60), {'dan', 'gone'}),
-      ],
-      today: today,
+  test('plans of the last 3 months; all of them when too few ended', () {
+    // 90 days with today, 12 December: from 14 September.
+    final recent = [
+      for (final day in [14, 20, 30])
+        plan({}, PlanStatus.done, createdAt: DateTime.utc(2026, 9, day)),
+    ];
+    final old = plan(
+      {},
+      PlanStatus.didntHappen,
+      createdAt: DateTime.utc(2026, 9, 13),
     );
-    expect(
-      (circle.people, circle.seen90, circle.seen30, circle.seen7),
-      (4, 4, 3, 2),
-    );
+    final lately = followThrough([...recent, old]);
+    expect(lately.range, TrendRange.threeMonths);
+    expect(lately.result.value.toString(), '3 of 3 done');
+
+    final all = followThrough([...recent.skip(1), old]);
+    expect(all.range, TrendRange.all);
+    expect(all.result.value.toString(), '2 of 3 done');
   });
 }

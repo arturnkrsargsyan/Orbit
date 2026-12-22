@@ -25,16 +25,18 @@ void main() {
 
     expect(find.text('Mood over time'), findsOneWidget);
     expect(
-      find.text('Last 3 months: 6.0 on average'),
+      find.text('Last week: 6.0 on average, about the same as before'),
       findsOneWidget,
-      reason: 'no moods in the 3 months before: nothing to compare',
     );
     expect(find.byType(LineChart), findsOneWidget);
 
-    // Switching range redraws from days instead of weeks.
     await tester.tap(find.widgetWithText(ChoiceChip, 'Month'));
     await tester.pumpAndSettle();
-    expect(find.text('Last month: 6.0 on average'), findsOneWidget);
+    expect(
+      find.text('Last month: 6.0 on average'),
+      findsOneWidget,
+      reason: 'no moods in the month before: nothing to compare',
+    );
 
     expect(find.text('This week vs last'), findsOneWidget);
     expect(find.text('Last week'), findsOneWidget);

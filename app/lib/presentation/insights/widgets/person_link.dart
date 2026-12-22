@@ -10,12 +10,16 @@ import 'package:orbit_core/orbit_core.dart';
 class PersonLink extends StatelessWidget {
   const PersonLink({
     required this.person,
+    this.subtitle,
     this.trailing,
     this.onOpen,
     super.key,
   });
 
   final Person person;
+
+  /// Under the name; wraps rather than being cut.
+  final String? subtitle;
 
   /// Next to the name, e.g. "+1.2".
   final Widget? trailing;
@@ -47,14 +51,26 @@ class PersonLink extends StatelessWidget {
             ),
             const SizedBox(width: OrbitSpacing.sm),
             Expanded(
-              child: Text(
-                person.name,
-                // The accent marks a name as a way to their page.
-                style: context.text.titleSmall?.copyWith(
-                  color: context.colors.accent,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    person.name,
+                    // The accent marks a name as a way to their page.
+                    style: context.text.titleSmall?.copyWith(
+                      color: context.colors.accent,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (subtitle case final subtitle?)
+                    Text(
+                      subtitle,
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
+                    ),
+                ],
               ),
             ),
             ?trailing,

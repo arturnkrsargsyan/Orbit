@@ -60,6 +60,21 @@ abstract final class InsightTexts {
       'You usually meet every ~${span(rhythm.usualGapDays)} · '
       'last time ${ago(rhythm.daysSinceLast)}';
 
+  /// Why someone is on the Reach out card. Both gaps in days, so they
+  /// compare at a glance: "Usually every 9 days, now 31".
+  static String reachOut(ReachOut item) => switch (item) {
+    ReachOutDrifting(:final rhythm) =>
+      rhythm.usualGapDays == 1
+          ? 'Usually every day, now ${rhythm.daysSinceLast} days'
+          : 'Usually every ${rhythm.usualGapDays} days, '
+                'now ${rhythm.daysSinceLast}',
+    ReachOutSeeingLess(:final frequency) =>
+      'You’d like to be closer · met ${frequency.recent}× in '
+          '${frequency.period} days',
+    ReachOutNotLogged(:final person) =>
+      'Closeness ${person.closeness.value} · nothing logged yet',
+  };
+
   /// "Just you two: +1.0 · In a group: +2.5" (Stage 08 answers).
   static String split<T>(Split<T> split, String Function(T) value) =>
       'Just you two: ${value(split.oneOnOne)} · '
