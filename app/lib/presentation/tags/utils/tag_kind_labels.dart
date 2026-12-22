@@ -14,6 +14,7 @@ abstract final class TagKindLabels {
         TagKind.feeling,
         TagKind.trait,
         TagKind.habit,
+        TagKind.appearance,
       ],
     ),
     ('Moods', [TagKind.mood]),
@@ -28,6 +29,7 @@ abstract final class TagKindLabels {
     TagKind.trait => 'Traits',
     // Stored as "habit"; what someone enjoys says more (vault: D052).
     TagKind.habit => 'Interests',
+    TagKind.appearance => 'Appearance',
     TagKind.mood => 'Mood tags',
     TagKind.interaction => 'Interaction tags',
     TagKind.mistake => 'Mistakes',
@@ -41,6 +43,7 @@ abstract final class TagKindLabels {
     TagKind.feeling => 'What do I feel around them?',
     TagKind.trait => 'What are they like?',
     TagKind.habit => 'What do they enjoy?',
+    TagKind.appearance => 'What do they look like?',
     TagKind.mood => 'How did I feel?',
     TagKind.interaction => 'What was it about?',
     TagKind.mistake => 'What would I do differently?',
@@ -57,6 +60,7 @@ abstract final class TagKindLabels {
     TagKind.feeling => 'Add feeling',
     TagKind.trait => 'Add trait',
     TagKind.habit => 'Add interest',
+    TagKind.appearance => 'Add look',
     TagKind.mood => 'Add mood tag',
     TagKind.interaction => 'Add tag',
     TagKind.mistake => 'Add mistake',
@@ -69,6 +73,7 @@ abstract final class TagKindLabels {
     TagKind.feeling => 'Love, admire, trust…',
     TagKind.trait => 'Kind, funny, stubborn, often stressed…',
     TagKind.habit => 'Gym, music, skiing…',
+    TagKind.appearance => 'Long hair, tall, glasses…',
     TagKind.mood => 'Tired, anxious, calm…',
     TagKind.interaction => 'Deep talk, argument, work…',
     TagKind.mistake => 'Got defensive, interrupted…',
@@ -81,7 +86,8 @@ abstract final class TagKindLabels {
     TagKind.role ||
     TagKind.feeling ||
     TagKind.trait ||
-    TagKind.habit => 'It comes off everyone who has it.',
+    TagKind.habit ||
+    TagKind.appearance => 'It comes off everyone who has it.',
     TagKind.mood => 'It comes off every mood that has it.',
     TagKind.interaction ||
     TagKind.mistake => 'It comes off every interaction that has it.',

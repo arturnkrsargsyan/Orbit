@@ -14,6 +14,7 @@ class FilterSection extends StatelessWidget {
     TagKind.feeling: 'How you feel',
     TagKind.trait: 'Traits',
     TagKind.habit: 'Interests',
+    TagKind.appearance: 'Appearance',
   };
 
   final String title;

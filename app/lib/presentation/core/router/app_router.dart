@@ -28,6 +28,7 @@ class AppRouter extends RootStackRouter {
       page: PersonTimelineRoute.page,
     ),
     AutoRoute(path: '/person-form', page: PersonFormRoute.page),
+    AutoRoute(path: '/fit-photo', page: PhotoFitRoute.page),
     AutoRoute(path: '/interaction-form', page: InteractionFormRoute.page),
     AutoRoute(path: '/plans', page: PlansRoute.page),
     AutoRoute(path: '/settings', page: SettingsRoute.page),

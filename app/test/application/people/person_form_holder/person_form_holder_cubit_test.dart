@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -111,5 +113,20 @@ void main() {
     expect(cubit.state.tagIds, {tag.id});
     cubit.toggleTag(tag.id);
     expect(cubit.state.tagIds, isEmpty);
+  });
+
+  test('a photo is an edit; taking back an unsaved one is none', () async {
+    await cubit.startEdit(anna);
+    cubit.setPhoto(Uint8List.fromList([1]));
+    expect(cubit.hasChanges, isTrue);
+    expect(cubit.state.toInput()!.photo, isA<PhotoSet>());
+
+    cubit.removePhoto(isSaved: false);
+    expect(cubit.hasChanges, isFalse);
+    expect(cubit.state.toInput()!.photo, isA<PhotoUnchanged>());
+
+    cubit.removePhoto(isSaved: true);
+    expect(cubit.hasChanges, isTrue);
+    expect(cubit.state.toInput()!.photo, isA<PhotoRemoved>());
   });
 }

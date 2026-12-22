@@ -61,6 +61,7 @@ abstract class PersonFormHolderState with _$PersonFormHolderState {
     @Default(DateDraft()) DateDraft metDate,
     @Default('') String howWeMet,
     @Default('') String notes,
+    @Default(PhotoUnchanged()) PhotoEdit photo,
 
     /// Everyone else's names, lower-cased, for the same-name hint.
     @Default(<String>{}) Set<String> otherNames,
@@ -94,6 +95,7 @@ abstract class PersonFormHolderState with _$PersonFormHolderState {
       birthday: birthday.toPartialDate(),
       metDate: metDate.toPartialDate(),
       tagIds: tagIds,
+      photo: photo,
     );
   }
 }

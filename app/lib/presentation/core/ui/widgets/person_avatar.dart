@@ -3,18 +3,21 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/photos/person_photos.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// A person's initials on a soft tone picked from their name, inside a ring
-/// that fills with closeness: 3 fills about a third, 10 closes it.
+/// A person's photo (vault: D059), or their initials on a soft tone picked
+/// from their name, inside a ring that fills with closeness: 3 fills about
+/// a third, 10 closes it.
 ///
 /// The ring shows "how much", in the accent colour, rather than a mood
 /// colour: low closeness isn't bad, and the mood scale means mood
-/// (Stage 04 answers). Photos may replace the initials after the MVP; the
-/// ring stays.
+/// (Stage 04 answers).
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({
     required this.name,
+    this.personId,
+    this.photo,
     this.closeness,
     this.size = defaultSize,
     super.key,
@@ -24,6 +27,12 @@ class PersonAvatar extends StatelessWidget {
   static const double defaultSize = 48;
 
   final String name;
+
+  /// Whose saved photo to show, if they have one.
+  final String? personId;
+
+  /// Shown instead of the saved one: a photo just chosen in the form.
+  final ImageProvider? photo;
 
   /// No ring when null (e.g. a person picker that doesn't need it).
   final Score? closeness;
@@ -35,9 +44,6 @@ class PersonAvatar extends StatelessWidget {
   /// ring keeps its proportions at every size (2.5 and 2 at the list size).
   static const double _ringShare = 0.052;
   static const double _gapShare = 0.042;
-
-  /// Initials take this share of the inner circle's height.
-  static const double _initialsShare = 0.4;
 
   /// "Anna Petrosyan" → "AP", "anna" → "A". The first and last word, so a
   /// middle name doesn't push out the surname.
@@ -54,21 +60,18 @@ class PersonAvatar extends StatelessWidget {
     final colors = context.colors;
     final ring = size * _ringShare;
     final inset = closeness == null ? 0.0 : ring + size * _gapShare;
-    final tone = colors.avatarTone(name);
+    final diameter = size - inset * 2;
+    final initials = _InitialsCircle(name: name, diameter: diameter);
+    final personId = this.personId;
+    final photo =
+        this.photo ??
+        (personId == null ? null : PersonPhotos.of(context, personId));
 
-    final circle = Container(
-      margin: EdgeInsets.all(inset),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
-      child: Text(
-        initialsOf(name),
-        maxLines: 1,
-        style: TextStyle(
-          fontSize: (size - inset * 2) * _initialsShare,
-          fontWeight: FontWeight.w600,
-          color: ColorContrast.textOn(tone),
-        ),
-      ),
+    final circle = Padding(
+      padding: EdgeInsets.all(inset),
+      child: photo == null
+          ? initials
+          : _PhotoCircle(photo: photo, diameter: diameter, instead: initials),
     );
 
     final score = closeness;
@@ -86,6 +89,71 @@ class PersonAvatar extends StatelessWidget {
                 ),
                 child: circle,
               ),
+      ),
+    );
+  }
+}
+
+class _InitialsCircle extends StatelessWidget {
+  const _InitialsCircle({required this.name, required this.diameter});
+
+  final String name;
+  final double diameter;
+
+  /// Initials take this share of the circle's height.
+  static const double _initialsShare = 0.4;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = context.colors.avatarTone(name);
+    return Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+      child: Text(
+        PersonAvatar.initialsOf(name),
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: diameter * _initialsShare,
+          fontWeight: FontWeight.w600,
+          color: ColorContrast.textOn(tone),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoCircle extends StatelessWidget {
+  const _PhotoCircle({
+    required this.photo,
+    required this.diameter,
+    required this.instead,
+  });
+
+  final ImageProvider photo;
+  final double diameter;
+
+  /// Shown until the photo is there, and if it can't be read.
+  final Widget instead;
+
+  @override
+  Widget build(BuildContext context) {
+    // Decoded at the size it shows: a list of faces stays light.
+    final pixels = (diameter * MediaQuery.devicePixelRatioOf(context)).ceil();
+    return ClipOval(
+      child: Image(
+        image: ResizeImage(
+          photo,
+          width: pixels,
+          height: pixels,
+          policy: ResizeImagePolicy.fit,
+        ),
+        width: diameter,
+        height: diameter,
+        fit: BoxFit.cover,
+        // A changed photo takes over from the old one without a blink.
+        gaplessPlayback: true,
+        frameBuilder: (_, child, frame, _) => frame == null ? instead : child,
+        errorBuilder: (_, _, _) => instead,
       ),
     );
   }

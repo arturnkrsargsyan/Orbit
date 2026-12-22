@@ -12,6 +12,7 @@ import 'package:orbit_core/src/infrastructure/database/tables/interactions.dart'
 import 'package:orbit_core/src/infrastructure/database/tables/links.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/mood_entries.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/people.dart';
+import 'package:orbit_core/src/infrastructure/database/tables/person_photos.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/plans.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/relations.dart';
 import 'package:orbit_core/src/infrastructure/database/tables/settings_entries.dart';
@@ -25,6 +26,7 @@ part 'orbit_database.g.dart';
 @DriftDatabase(
   tables: [
     People,
+    PersonPhotos,
     Tags,
     PersonTags,
     Interactions,
@@ -58,8 +60,10 @@ class OrbitDatabase extends _$OrbitDatabase {
   /// v2 (vault: D048 People groups): tags may be of kind `group`.
   /// v3 (vault: D049 Managing tags): tags have your order, `position`.
   /// v4 (vault: D050 Both-ways connections): tags have `mutual`.
+  /// v5 (vault: D058, D059): tags may be of kind `appearance`, and people
+  /// have a photo.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +84,16 @@ class OrbitDatabase extends _$OrbitDatabase {
       from2To3: (m, schema) => m.addColumn(schema.tags, schema.tags.position),
       // Null is one way: every existing label stays as it reads now.
       from3To4: (m, schema) => m.addColumn(schema.tags, schema.tags.mutual),
+      from4To5: (m, schema) async {
+        // The new kind needs the check rebuilt, as in v2.
+        await m.alterTable(TableMigration(schema.tags));
+        await m.createTable(schema.personPhotos);
+        for (final statement in ChangeTracking.triggers(
+          schema.personPhotos.actualTableName,
+        )) {
+          await customStatement(statement);
+        }
+      },
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

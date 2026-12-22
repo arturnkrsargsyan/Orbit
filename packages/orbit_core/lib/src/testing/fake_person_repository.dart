@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/src/domain/core/clock.dart';
@@ -7,6 +8,7 @@ import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/i_person_repository.dart';
 import 'package:orbit_core/src/domain/people/person.dart';
 import 'package:orbit_core/src/domain/people/person_input.dart';
+import 'package:orbit_core/src/domain/people/person_photo.dart';
 import 'package:orbit_core/src/testing/fake_clock.dart';
 import 'package:orbit_core/src/testing/fake_tag_repository.dart';
 import 'package:orbit_core/src/testing/fake_watch.dart';
@@ -19,15 +21,22 @@ class FakePersonRepository implements IPersonRepository {
     FakeTagRepository? tags,
     Clock? clock,
     List<Person> people = const [],
+    Map<String, Uint8List> photos = const {},
   }) : _tags = tags ?? FakeTagRepository(),
        _clock = clock ?? FakeClock(),
-       _people = [...people];
+       _people = [...people],
+       _photos = {
+         for (final MapEntry(:key, :value) in photos.entries)
+           key: (version: '0', jpeg: value),
+       };
 
   final FakeTagRepository _tags;
   final Clock _clock;
   final List<Person> _people;
+  final Map<String, ({String version, Uint8List jpeg})> _photos;
   final _changes = StreamController<void>.broadcast();
   var _nextId = 1;
+  var _nextPhotoVersion = 1;
 
   /// When set, the next write fails with it (and clears it).
   Failure? failNextWrite;
@@ -61,6 +70,7 @@ class FakePersonRepository implements IPersonRepository {
       createdAt: _clock.nowUtc(),
     );
     _people.add(person);
+    _savePhoto(person.id, input.photo);
     _changes.add(null);
     return Right(person);
   }
@@ -79,6 +89,7 @@ class FakePersonRepository implements IPersonRepository {
       archivedAt: old.archivedAt,
     );
     _people[index] = person;
+    _savePhoto(id, input.photo);
     _changes.add(null);
     return Right(person);
   }
@@ -97,6 +108,33 @@ class FakePersonRepository implements IPersonRepository {
     _people[index] = _people[index].copyWith(archivedAt: at);
     _changes.add(null);
     return const Right(unit);
+  }
+
+  @override
+  Stream<Result<Map<String, String>>> watchPhotoVersions() => fakeWatch(
+    _changes.stream,
+    () => {
+      for (final MapEntry(:key, :value) in _photos.entries) key: value.version,
+    },
+    failure: () => failWatch,
+  );
+
+  @override
+  FutureResult<Uint8List> loadPhoto(String personId) async =>
+      switch (_photos[personId]) {
+        final photo? => Right(photo.jpeg),
+        null => Left(NotFoundFailure('No photo of $personId')),
+      };
+
+  void _savePhoto(String id, PhotoEdit edit) {
+    switch (edit) {
+      case PhotoUnchanged():
+        break;
+      case PhotoSet(:final jpeg):
+        _photos[id] = (version: '${_nextPhotoVersion++}', jpeg: jpeg);
+      case PhotoRemoved():
+        _photos.remove(id);
+    }
   }
 
   Person _find(String id) => _people.firstWhere(

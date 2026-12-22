@@ -1,9 +1,12 @@
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
 import 'package:orbit/presentation/map/widgets/map_group_names.dart';
 import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
 import 'package:orbit/presentation/map/widgets/map_person_names.dart';
+import 'package:orbit/presentation/map/widgets/map_photos.dart';
 import 'package:orbit/presentation/map/widgets/map_selection.dart';
 import 'package:orbit/presentation/map/widgets/map_stars.dart';
 import 'package:orbit/presentation/map/widgets/map_style.dart';
@@ -23,6 +26,7 @@ class MapPainter extends CustomPainter {
     required this.camera,
     required this.style,
     required this.texts,
+    required this.photos,
     required this.areas,
     required this.stars,
     required this.selection,
@@ -57,6 +61,10 @@ class MapPainter extends CustomPainter {
   static const double _ringGap = 3;
   static const double _orbitWidth = 1;
 
+  /// Round a photo, this share of the dot's radius stays in its colour:
+  /// enough to tell who lifts you from who drains you at a glance.
+  static const double _photoRing = 0.2;
+
   /// Space between a dot and its name.
   static const double _nameGap = 4;
 
@@ -74,6 +82,7 @@ class MapPainter extends CustomPainter {
   final MapCamera camera;
   final MapStyle style;
   final MapTexts texts;
+  final MapPhotos photos;
   final MapAreas areas;
   final MapStars stars;
   final MapSelection selection;
@@ -135,7 +144,15 @@ class MapPainter extends CustomPainter {
       );
       // Stepped back, a dot is only a dot: its initials would be noise.
       if (isLit && radius >= initialsMinRadius) {
-        _paintScaled(canvas, texts.initials[person.id]!, centre, zoom);
+        if (photos[person.id] case final photo?) {
+          _paintPhoto(
+            canvas,
+            photo,
+            Rect.fromCircle(center: centre, radius: radius * (1 - _photoRing)),
+          );
+        } else {
+          _paintScaled(canvas, texts.initials[person.id]!, centre, zoom);
+        }
       }
       if (person.id == selection.personId) {
         canvas.drawCircle(
@@ -156,6 +173,21 @@ class MapPainter extends CustomPainter {
         : const <String, Rect>{};
     _paintNames(canvas, size, lit, pills.values);
     _paintGroupNames(canvas, onScreen, pills);
+  }
+
+  /// [photo] as a circle in [window]. At full strength like the initials:
+  /// only the circle around it fades with time (vault: D055).
+  void _paintPhoto(Canvas canvas, ui.Image photo, Rect window) {
+    canvas
+      ..save()
+      ..clipPath(Path()..addOval(window))
+      ..drawImageRect(
+        photo,
+        Offset.zero & Size(photo.width.toDouble(), photo.height.toDouble()),
+        window,
+        Paint()..filterQuality = FilterQuality.medium,
+      )
+      ..restore();
   }
 
   /// First names under the dots that stand out. Placed for everyone and
@@ -334,6 +366,7 @@ class MapPainter extends CustomPainter {
       oldDelegate.layout != layout ||
       oldDelegate.style != style ||
       oldDelegate.texts != texts ||
+      oldDelegate.photos != photos ||
       oldDelegate.areas != areas ||
       oldDelegate.selection != selection ||
       oldDelegate.matching != matching;

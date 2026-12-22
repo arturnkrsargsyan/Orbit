@@ -37,6 +37,7 @@ class PersonHeader extends StatelessWidget {
       children: [
         PersonAvatar(
           name: person.name,
+          personId: person.id,
           closeness: person.closeness,
           size: _avatarSize,
         ),

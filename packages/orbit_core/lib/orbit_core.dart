@@ -49,6 +49,7 @@ export 'src/domain/people/people_filter.dart';
 export 'src/domain/people/people_sort.dart';
 export 'src/domain/people/person.dart';
 export 'src/domain/people/person_input.dart';
+export 'src/domain/people/person_photo.dart';
 export 'src/domain/plans/i_plan_repository.dart';
 export 'src/domain/plans/plan.dart';
 export 'src/domain/plans/plan_status.dart';

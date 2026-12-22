@@ -6,8 +6,8 @@ import 'package:orbit/presentation/core/ui/widgets/tag_chip_group.dart';
 import 'package:orbit/presentation/tags/utils/tag_kind_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// One kind of person tag (groups, roles, feelings, traits or interests)
-/// as chips, wired to the form. Its words are the ones Settings uses.
+/// One kind of person tag (groups, roles, feelings, traits, interests or
+/// appearance) as chips, wired to the form. Its words are the ones Settings uses.
 class PersonTagField extends StatelessWidget {
   const PersonTagField({required this.kind, this.title, super.key});
 

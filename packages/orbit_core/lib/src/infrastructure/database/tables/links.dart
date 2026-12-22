@@ -9,7 +9,7 @@ import 'package:orbit_core/src/infrastructure/database/tables/tags.dart';
 // Link tables: the two IDs are the primary key. Removing a link sets
 // `deleted_at`; adding it again clears it.
 
-/// Roles, traits, habits and feelings of a person.
+/// Groups, roles, traits, habits, feelings and appearance of a person.
 @DataClassName('PersonTagRow')
 @TableIndex(name: 'person_tags_tag', columns: {#tagId})
 class PersonTags extends Table with SyncMetadata {

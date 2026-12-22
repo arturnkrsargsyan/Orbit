@@ -171,6 +171,7 @@ class _PersonOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final avatar = PersonAvatar(
       name: person.name,
+      personId: person.id,
       closeness: person.closeness,
       size: avatarSize,
     );

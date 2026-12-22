@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/src/infrastructure/sync/sync_repository_impl.dart';
 import 'package:test/test.dart';
@@ -80,6 +82,34 @@ void main() {
     expect((messages[1] as SyncChanges).length, 1);
     expect(messages[2], isA<SyncDone>());
     expect((await phoneToLaptop()).added, SyncRepositoryImpl.batchSize + 1);
+  });
+
+  test('photos come in batches by size, each arriving', () async {
+    const people = 10;
+    for (var i = 0; i < people; i++) {
+      (await phone.people.create(
+        PersonInput(
+          name: 'Person $i',
+          closeness: Score(5),
+          photo: PhotoSet(Uint8List(PersonPhoto.maxBytes)),
+        ),
+      )).orThrow();
+    }
+    final messages = (await phone.sync.changesFor(
+      await helloFrom(laptop, to: 'phone'),
+    )).orThrow();
+    // Base64 is a third longer than the bytes: two of the largest photos
+    // fit in one message.
+    expect(messages, hasLength(greaterThanOrEqualTo(people ~/ 2 + 1)));
+    for (final message in messages.whereType<SyncChanges>()) {
+      final photos = message.records['person_photos'] ?? const [];
+      expect(photos.length, lessThanOrEqualTo(2));
+    }
+    await phoneToLaptop();
+    expect(
+      await laptop.people.watchPhotoVersions().firstValue(),
+      hasLength(people),
+    );
   });
 
   test('a sync cut short saves nothing', () async {

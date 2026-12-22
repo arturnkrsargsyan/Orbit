@@ -3,6 +3,7 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
+import 'package:orbit/presentation/people/widgets/appearance_section.dart';
 import 'package:orbit/presentation/people/widgets/connections_section.dart';
 import 'package:orbit/presentation/people/widgets/how_its_going.dart';
 import 'package:orbit/presentation/people/widgets/person_header.dart';
@@ -45,6 +46,7 @@ class PersonDetails extends StatelessWidget {
     final feelings = person.tagsOf(TagKind.feeling);
     final traits = person.tagsOf(TagKind.trait);
     final interests = person.tagsOf(TagKind.habit);
+    final appearance = person.tagsOf(TagKind.appearance);
     final notes = person.notes;
     final howWeMet = person.howWeMet;
     final birthdayIn = PersonLabels.daysToBirthday(person.birthday, today);
@@ -88,6 +90,7 @@ class PersonDetails extends StatelessWidget {
             if (notes != null) PersonFact.text(label: 'Notes', text: notes),
           ],
         ),
+      if (appearance.isNotEmpty) AppearanceSection(tags: appearance),
       if (!person.birthday.isEmpty ||
           !person.metDate.isEmpty ||
           howWeMet != null)

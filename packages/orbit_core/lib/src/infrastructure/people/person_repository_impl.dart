@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
@@ -6,6 +8,7 @@ import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/people/i_person_repository.dart';
 import 'package:orbit_core/src/domain/people/person.dart';
 import 'package:orbit_core/src/domain/people/person_input.dart';
+import 'package:orbit_core/src/domain/people/person_photo.dart';
 import 'package:orbit_core/src/infrastructure/core/guard.dart';
 import 'package:orbit_core/src/infrastructure/core/text_cleaning.dart';
 import 'package:orbit_core/src/infrastructure/database/database_watch.dart';
@@ -63,6 +66,7 @@ class PersonRepositoryImpl implements IPersonRepository {
         input.tagIds,
         stamp.change,
       );
+      await _savePhoto(stamp.id, input.photo, stamp.change);
       return _load(stamp.id);
     }),
   );
@@ -78,6 +82,7 @@ class PersonRepositoryImpl implements IPersonRepository {
         PersonMapper.toUpdate(input, name: name, stamp: stamp),
       );
       await _links.setLinks(_db.personTagLinks, id, input.tagIds, stamp);
+      await _savePhoto(id, input.photo, stamp);
       return _load(id);
     }),
   );
@@ -106,6 +111,81 @@ class PersonRepositoryImpl implements IPersonRepository {
         );
         return unit;
       });
+
+  @override
+  Stream<Result<Map<String, String>>> watchPhotoVersions() =>
+      _db.watchLoad({_db.personPhotos}, 'load photos', () async {
+        // Without the photo column: it alone is nearly all of the data.
+        final id = _db.personPhotos.personId;
+        final version = _db.personPhotos.hlc;
+        final rows =
+            await (_db.selectOnly(_db.personPhotos)
+                  ..addColumns([id, version])
+                  ..where(_db.personPhotos.deletedAt.isNull()))
+                .get();
+        return {for (final row in rows) row.read(id)!: row.read(version)!};
+      });
+
+  @override
+  FutureResult<Uint8List> loadPhoto(String personId) =>
+      guard('load the photo', () async {
+        final row = await (_db.select(
+          _db.personPhotos,
+        )..where((p) => p.personId.equals(personId))).getSingleOrNull();
+        final photo = row?.photo;
+        if (photo == null) notFound('No photo of $personId');
+        return base64Decode(photo);
+      });
+
+  Future<void> _savePhoto(
+    String personId,
+    PhotoEdit edit,
+    ChangeStamp stamp,
+  ) async {
+    switch (edit) {
+      case PhotoUnchanged():
+        return;
+      case PhotoSet(:final jpeg):
+        if (jpeg.isEmpty || jpeg.length > PersonPhoto.maxBytes) {
+          invalid('A photo of ${jpeg.length} bytes can’t be saved');
+        }
+        final photo = Value(base64Encode(jpeg));
+        await _db
+            .into(_db.personPhotos)
+            .insert(
+              PersonPhotosCompanion.insert(
+                personId: personId,
+                photo: photo,
+                createdAt: stamp.updatedAt,
+                updatedAt: stamp.updatedAt,
+                hlc: stamp.hlc,
+                deviceId: stamp.deviceId,
+              ),
+              onConflict: DoUpdate(
+                (_) => PersonPhotosCompanion(
+                  photo: photo,
+                  updatedAt: Value(stamp.updatedAt),
+                  hlc: Value(stamp.hlc),
+                  deviceId: Value(stamp.deviceId),
+                  deletedAt: const Value(null),
+                ),
+              ),
+            );
+      case PhotoRemoved():
+        await (_db.update(
+              _db.personPhotos,
+            )..where((p) => p.personId.equals(personId) & p.deletedAt.isNull()))
+            .write(
+              PersonPhotosCompanion(
+                photo: const Value(null),
+                updatedAt: Value(stamp.updatedAt),
+                hlc: Value(stamp.hlc),
+                deviceId: Value(stamp.deviceId),
+                deletedAt: Value(stamp.updatedAt),
+              ),
+            );
+    }
+  }
 
   /// Checks what value objects can't, and returns the cleaned name.
   Future<String> _validate(PersonInput input) async {

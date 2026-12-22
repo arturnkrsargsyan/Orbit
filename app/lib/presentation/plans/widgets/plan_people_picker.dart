@@ -67,7 +67,11 @@ class PlanPeoplePicker extends StatelessWidget {
         for (final person in people)
           if (picked.contains(person.id))
             InputChip(
-              avatar: PersonAvatar(name: person.name, size: _avatarSize),
+              avatar: PersonAvatar(
+                name: person.name,
+                personId: person.id,
+                size: _avatarSize,
+              ),
               label: Text(person.name),
               deleteButtonTooltipMessage: 'Remove ${person.name}',
               onDeleted: () => form.togglePerson(person.id),

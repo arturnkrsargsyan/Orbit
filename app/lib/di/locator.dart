@@ -27,8 +27,10 @@ import 'package:orbit/application/moods/quick_mood_performer/quick_mood_performe
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
+import 'package:orbit/application/people/person_photos_watcher/person_photos_watcher_cubit.dart';
 import 'package:orbit/application/people/person_relations_watcher/person_relations_watcher_cubit.dart';
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
+import 'package:orbit/application/people/photo_picker.dart';
 import 'package:orbit/application/people/relation_form_holder/relation_form_holder_cubit.dart';
 import 'package:orbit/application/people/relation_performer/relation_performer_cubit.dart';
 import 'package:orbit/application/plans/interaction_plan_watcher/interaction_plan_watcher_cubit.dart';
@@ -62,6 +64,7 @@ abstract final class Locator {
   // Core services
   static Clock get clock => _getIt<Clock>();
   static BackupFiles get backupFiles => _getIt<BackupFiles>();
+  static PhotoPicker get photoPicker => _getIt<PhotoPicker>();
   static ISettingsRepository get settings => _getIt<ISettingsRepository>();
 
   // Navigation
@@ -117,6 +120,8 @@ abstract final class Locator {
       _getIt<PeopleWatcherCubit>();
   static PersonWatcherCubit get personWatcherCubit =>
       _getIt<PersonWatcherCubit>();
+  static PersonPhotosWatcherCubit get personPhotosWatcherCubit =>
+      _getIt<PersonPhotosWatcherCubit>();
   static PersonFormHolderCubit get personFormHolderCubit =>
       _getIt<PersonFormHolderCubit>();
   static PersonPerformerCubit get personPerformerCubit =>

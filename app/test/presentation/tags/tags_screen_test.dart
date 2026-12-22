@@ -52,6 +52,7 @@ void main() {
       find.descendant(of: settingsRow('Traits'), matching: find.text('None')),
       findsOneWidget,
     );
+    expect(settingsRow('Appearance'), findsOneWidget);
     expect(find.text('Roles'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Connection labels'),

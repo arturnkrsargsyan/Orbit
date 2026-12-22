@@ -59,6 +59,7 @@ class MapPersonCard extends StatelessWidget {
             children: [
               PersonAvatar(
                 name: person.person.name,
+                personId: person.person.id,
                 closeness: person.person.closeness,
               ),
               const SizedBox(width: OrbitSpacing.md),

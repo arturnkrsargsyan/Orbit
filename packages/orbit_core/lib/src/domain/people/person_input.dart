@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:orbit_core/src/domain/core/value_objects/partial_date.dart';
 import 'package:orbit_core/src/domain/core/value_objects/score.dart';
+import 'package:orbit_core/src/domain/people/person_photo.dart';
 import 'package:orbit_core/src/domain/tags/tag_kind.dart';
 
 part 'person_input.freezed.dart';
@@ -18,8 +19,9 @@ abstract class PersonInput with _$PersonInput {
     @Default(PartialDate.empty) PartialDate birthday,
     @Default(PartialDate.empty) PartialDate metDate,
 
-    /// IDs of group, role, trait, habit and feeling tags.
+    /// IDs of tags of the [allowedTagKinds].
     @Default(<String>{}) Set<String> tagIds,
+    @Default(PhotoUnchanged()) PhotoEdit photo,
   }) = _PersonInput;
 
   static const Set<TagKind> allowedTagKinds = {
@@ -28,5 +30,6 @@ abstract class PersonInput with _$PersonInput {
     TagKind.trait,
     TagKind.habit,
     TagKind.feeling,
+    TagKind.appearance,
   };
 }

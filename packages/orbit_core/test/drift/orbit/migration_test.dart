@@ -28,6 +28,7 @@ void main() {
     2: '9e10299b9afb04a8274b384e37b3f58160c59e89518d29acc0bb52e4ec69f4fc',
     3: '7f24dff053a74e7fd2e044e73cd98d28559891bdd8110f7176af10d1b8a828c1',
     4: '6289703a70621ec90a26b5ef7a3e89b7132947c4e819c7d7b2f1a67f455ee904',
+    5: 'c7b9b3937c290d3ac728d9610feadbe2053b12c3d5507fcd63fbec72dc7bacd3',
   };
 
   for (final MapEntry(key: version, value: fingerprint)
@@ -123,5 +124,63 @@ void main() {
     final tag = await db.select(db.tags).getSingle();
     expect((tag.id, tag.label, tag.kind), ('g1', 'LLL', TagKind.group));
     expect(tag.position, isNull);
+  });
+
+  test('v4 to v5 keeps people and tags, takes appearance tags, and numbers '
+      'photos for sync', () async {
+    final schema = await verifier.schemaAt(4);
+    final raw = schema.rawDatabase;
+    final db = OrbitDatabase(schema.newConnection());
+    addTearDown(db.close);
+    for (final statement in ChangeTracking.createStatements([
+      db.people,
+      db.tags,
+      db.personTags,
+    ])) {
+      raw.execute(statement);
+    }
+    const stamp = "1, 1, '0001', 'phone'";
+    raw
+      ..execute(
+        'INSERT INTO people (created_at, updated_at, hlc, device_id, id, '
+        "name, closeness) VALUES ($stamp, 'p1', 'Anna', 7)",
+      )
+      ..execute(
+        'INSERT INTO tags (created_at, updated_at, hlc, device_id, id, '
+        "label, kind, position) VALUES ($stamp, 't1', 'LLL', 'group', 3)",
+      )
+      ..execute(
+        'INSERT INTO tags (created_at, updated_at, hlc, device_id, id, '
+        "label, kind, mutual) VALUES ($stamp, 't2', 'friend', 'relation', 1)",
+      )
+      ..execute(
+        'INSERT INTO person_tags (created_at, updated_at, hlc, device_id, '
+        "person_id, tag_id) VALUES ($stamp, 'p1', 't1')",
+      );
+
+    await verifier.migrateAndValidate(db, db.schemaVersion);
+
+    final person = await db.select(db.people).getSingle();
+    expect((person.name, person.changeSeq), ('Anna', 1));
+    final tags = {for (final t in await db.select(db.tags).get()) t.id: t};
+    expect(tags['t1']!.position, 3);
+    expect(tags['t2']!.mutual, isTrue);
+    expect(tags['t2']!.changeSeq, 3, reason: 'the row keeps its place');
+    expect(await db.select(db.personTags).get(), hasLength(1));
+
+    await db.customStatement(
+      'INSERT INTO tags (created_at, updated_at, hlc, device_id, id, '
+      "label, kind) VALUES ($stamp, 't3', 'tall', 'appearance')",
+    );
+    await db.customStatement(
+      'INSERT INTO person_photos (created_at, updated_at, hlc, device_id, '
+      "person_id, photo) VALUES ($stamp, 'p1', 'AAAA')",
+    );
+    final photo = await db.select(db.personPhotos).getSingle();
+    expect(photo.changeSeq, 6, reason: 'the new table is tracked too');
+    await db.customStatement(
+      "UPDATE person_photos SET photo = NULL, hlc = '0002'",
+    );
+    expect((await db.select(db.personPhotos).getSingle()).changeSeq, 7);
   });
 }

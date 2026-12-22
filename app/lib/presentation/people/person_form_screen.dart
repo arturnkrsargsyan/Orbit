@@ -17,6 +17,7 @@ import 'package:orbit/presentation/people/utils/person_labels.dart';
 import 'package:orbit/presentation/people/widgets/closeness_field.dart';
 import 'package:orbit/presentation/people/widgets/date_draft_field.dart';
 import 'package:orbit/presentation/people/widgets/desired_closeness_field.dart';
+import 'package:orbit/presentation/people/widgets/person_photo_field.dart';
 import 'package:orbit/presentation/people/widgets/person_tag_fields.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -175,6 +176,8 @@ class _PersonFormViewState extends State<_PersonFormView> {
                       OrbitSpacing.xxxl,
                     ).readable(context),
                     children: [
+                      const PersonPhotoField(),
+                      const SizedBox(height: OrbitSpacing.lg),
                       TextField(
                         controller: _name,
                         autofocus: !form.isEditing,
@@ -198,7 +201,8 @@ class _PersonFormViewState extends State<_PersonFormView> {
                       MoreSection(
                         contents:
                             'Closeness you’d like, roles, how you feel, traits, '
-                            'interests, notes, birthday, how you met',
+                            'interests, appearance, notes, birthday, how you '
+                            'met',
                         startsOpen: widget.opensMore,
                         canClose:
                             form.birthdayError == null &&
@@ -216,6 +220,8 @@ class _PersonFormViewState extends State<_PersonFormView> {
                           const PersonTagField(kind: TagKind.trait),
                           const SizedBox(height: OrbitSpacing.lg),
                           const PersonTagField(kind: TagKind.habit),
+                          const SizedBox(height: OrbitSpacing.lg),
+                          const PersonTagField(kind: TagKind.appearance),
                           const SizedBox(height: OrbitSpacing.lg),
                           TextField(
                             controller: _notes,

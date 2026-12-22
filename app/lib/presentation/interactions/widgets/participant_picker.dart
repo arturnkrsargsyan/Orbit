@@ -31,7 +31,11 @@ class ParticipantPicker extends StatelessWidget {
           FilterChip(
             // The avatar stays when picked; the chip's fill shows the pick.
             showCheckmark: false,
-            avatar: PersonAvatar(name: person.name, size: _avatarSize),
+            avatar: PersonAvatar(
+              name: person.name,
+              personId: person.id,
+              size: _avatarSize,
+            ),
             label: Text(person.name),
             selected: picked.contains(person.id),
             onSelected: (_) => form.togglePerson(person.id),

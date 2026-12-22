@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:orbit_core/orbit_core.dart';
 import 'package:test/test.dart';
@@ -210,6 +211,24 @@ void main() {
     await sync(mine, pc);
     expect(await names(mine), ['Anna', 'Colleague']);
     expect(await names(work), ['Anna', 'Colleague']);
+  });
+
+  test('a photo goes over, its removal comes back', () async {
+    final phone = device('phone');
+    final pc = device('pc');
+    final photo = Uint8List.fromList([for (var i = 0; i < 300; i++) i % 256]);
+    PersonInput anna(PhotoEdit edit) =>
+        PersonInput(name: 'Anna', closeness: Score(5), photo: edit);
+    final id = (await phone.people.create(anna(PhotoSet(photo)))).orThrow().id;
+    await sync(phone, pc);
+    expect((await pc.people.loadPhoto(id)).orThrow(), photo);
+
+    pc.clock.advance(const Duration(minutes: 1));
+    (await pc.people.update(id, anna(const PhotoRemoved()))).orThrow();
+    await sync(phone, pc);
+    expect(await phone.people.watchPhotoVersions().firstValue(), isEmpty);
+    final row = await phone.db.select(phone.db.personPhotos).getSingle();
+    expect(row.photo, isNull, reason: 'the picture is gone here too');
   });
 
   test('after clearing data, the next sync brings it back', () async {

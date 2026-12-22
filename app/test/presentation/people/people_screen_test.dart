@@ -222,7 +222,7 @@ void main() {
     }
 
     await showMore();
-    expect(find.textContaining('interests, notes, birthday'), findsOneWidget);
+    expect(find.textContaining('interests, appearance, notes'), findsOneWidget);
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     expect(find.text('How close would you like to be?'), findsOneWidget);

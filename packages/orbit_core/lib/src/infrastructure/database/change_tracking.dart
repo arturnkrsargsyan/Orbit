@@ -17,10 +17,12 @@ abstract final class ChangeTracking {
     Iterable<TableInfo<Table, Object?>> tables,
   ) => [
     'INSERT INTO change_counter (id, value) VALUES ($counterRowId, 0)',
-    for (final table in tables) ..._triggers(table.actualTableName),
+    for (final table in tables) ...triggers(table.actualTableName),
   ];
 
-  static List<String> _triggers(String table) {
+  /// The triggers of one [table]; a migration that adds a synced table
+  /// needs them too.
+  static List<String> triggers(String table) {
     const stamp =
         'UPDATE change_counter SET value = value + 1 '
         'WHERE id = $counterRowId;';

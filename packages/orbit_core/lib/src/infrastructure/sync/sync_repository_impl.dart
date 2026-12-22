@@ -27,6 +27,11 @@ class SyncRepositoryImpl implements ISyncRepository {
   /// huge message (vault: D040).
   static const int batchSize = 500;
 
+  /// Text per [SyncChanges], in characters, when that comes first: 500
+  /// photos in one message could outlast the other side's patience on slow
+  /// Wi-Fi (vault: D059).
+  static const int batchLength = 1024 * 1024;
+
   /// Clocks further apart than this can't order edits safely: a device
   /// years ahead would win every conflict (vault: D040). Phones and PCs set
   /// their clocks themselves, so an hour only catches a clock set by hand.
@@ -71,8 +76,7 @@ class SyncRepositoryImpl implements ISyncRepository {
           }
         });
         return [
-          for (var start = 0; start < rows.length; start += batchSize)
-            SyncChanges(_group(rows.skip(start).take(batchSize))),
+          for (final batch in _batches(rows)) SyncChanges(_group(batch)),
           SyncDone(upTo: upTo),
         ];
       });
@@ -188,6 +192,33 @@ class SyncRepositoryImpl implements ISyncRepository {
       );
     }
   }
+
+  /// [rows] in order, cut wherever the next one would pass a limit. A row
+  /// longer than [batchLength] goes alone.
+  static Iterable<List<(String, Map<String, Object?>)>> _batches(
+    List<(String, Map<String, Object?>)> rows,
+  ) sync* {
+    var batch = <(String, Map<String, Object?>)>[];
+    var length = 0;
+    for (final row in rows) {
+      final rowLength = _lengthOf(row.$2);
+      if (batch.isNotEmpty &&
+          (batch.length == batchSize || length + rowLength > batchLength)) {
+        yield batch;
+        batch = [];
+        length = 0;
+      }
+      batch.add(row);
+      length += rowLength;
+    }
+    if (batch.isNotEmpty) yield batch;
+  }
+
+  /// Its text; numbers and column names are too little to count.
+  static int _lengthOf(Map<String, Object?> row) => row.values.fold(
+    0,
+    (sum, value) => value is String ? sum + value.length : sum,
+  );
 
   static RecordSet _group(Iterable<(String, Map<String, Object?>)> rows) {
     final grouped = <String, List<Map<String, Object?>>>{};

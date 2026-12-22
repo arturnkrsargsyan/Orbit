@@ -62,7 +62,7 @@ class InteractionRow extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PersonAvatarStack(names: names),
+              PersonAvatarStack(people: entry.people),
               const SizedBox(width: OrbitSpacing.sm),
               Expanded(child: Text(title, style: context.text.titleMedium)),
               if (isInOtherZone) OtherZoneMark(moment: interaction.moment),

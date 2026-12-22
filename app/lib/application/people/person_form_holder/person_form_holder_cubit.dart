@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -78,6 +80,17 @@ class PersonFormHolderCubit extends Cubit<PersonFormHolderState> {
     ),
   );
 
+  /// Gives them this photo, once saved.
+  void setPhoto(Uint8List jpeg) => emit(state.copyWith(photo: PhotoSet(jpeg)));
+
+  /// Takes the photo off. One only chosen here, with none saved before
+  /// ([isSaved]), leaves nothing to change.
+  void removePhoto({required bool isSaved}) => emit(
+    state.copyWith(
+      photo: isSaved ? const PhotoRemoved() : const PhotoUnchanged(),
+    ),
+  );
+
   void setCloseness(Score closeness) =>
       emit(state.copyWith(closeness: closeness));
 
@@ -112,8 +125,6 @@ class PersonFormHolderCubit extends Cubit<PersonFormHolderState> {
 
   void setNotes(String text) =>
       emit(state.copyWith(notes: _clamp(text, notesMaxLength)));
-
-  /// Null means no goal.
 
   static String _clamp(String text, int max) =>
       text.length > max ? text.substring(0, max) : text;

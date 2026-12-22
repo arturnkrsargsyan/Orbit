@@ -70,6 +70,7 @@ class PersonRow extends StatelessWidget {
                   opacity: person.isArchived ? 0.5 : 1,
                   child: PersonAvatar(
                     name: person.name,
+                    personId: person.id,
                     closeness: person.closeness,
                   ),
                 ),

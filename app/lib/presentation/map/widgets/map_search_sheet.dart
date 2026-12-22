@@ -115,6 +115,7 @@ class _MapSearchSheetState extends State<MapSearchSheet> {
                         return ListTile(
                           leading: PersonAvatar(
                             name: person.person.name,
+                            personId: person.person.id,
                             closeness: person.person.closeness,
                           ),
                           title: Text(person.person.name),

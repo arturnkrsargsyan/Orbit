@@ -9,6 +9,7 @@ import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/core/ui/photos/person_photos.dart';
 import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
@@ -19,6 +20,7 @@ import 'package:orbit/presentation/map/widgets/map_link_card.dart';
 import 'package:orbit/presentation/map/widgets/map_minimap.dart';
 import 'package:orbit/presentation/map/widgets/map_painter.dart';
 import 'package:orbit/presentation/map/widgets/map_person_card.dart';
+import 'package:orbit/presentation/map/widgets/map_photos.dart';
 import 'package:orbit/presentation/map/widgets/map_search_sheet.dart';
 import 'package:orbit/presentation/map/widgets/map_selection.dart';
 import 'package:orbit/presentation/map/widgets/map_stars.dart';
@@ -111,8 +113,13 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     duration: _settleDuration,
     value: 1,
   );
-  late final Listenable _repaint = Listenable.merge([_camera, _settle]);
+  late final Listenable _repaint = Listenable.merge([
+    _camera,
+    _settle,
+    _photos,
+  ]);
   final MapStars _stars = MapStars.generate();
+  final MapPhotos _photos = MapPhotos();
 
   /// Where dots were when the layout last changed.
   Map<String, MapSpot> _from = const {};
@@ -138,6 +145,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
       _style = style;
       _resetTexts();
     }
+    _showPhotos();
   }
 
   @override
@@ -149,6 +157,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
       _people = _peopleOf(widget.map);
       _groupOf = _groupsOf(widget.map);
       _selection = _stillThere(_selection);
+      _showPhotos();
     }
     if (oldWidget.layout != widget.layout) {
       _from = {
@@ -158,6 +167,14 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
       _settle.forward(from: 0);
     }
   }
+
+  /// The photos of everyone on the map, archived people left out.
+  void _showPhotos() => _photos.show({
+    for (final MapEntry(key: id, value: photo) in PersonPhotos.allOf(
+      context,
+    ).entries)
+      if (_people.containsKey(id)) id: photo,
+  });
 
   static Map<String, MapPerson> _peopleOf(PeopleMap map) => {
     for (final person in map.people) person.id: person,
@@ -396,6 +413,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
     _camera.dispose();
     _settle.dispose();
     _texts?.dispose();
+    _photos.dispose();
     super.dispose();
   }
 
@@ -447,6 +465,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                               camera: _camera,
                               style: _style!,
                               texts: _texts!,
+                              photos: _photos,
                               areas: _areas,
                               stars: _stars,
                               selection: _selection,

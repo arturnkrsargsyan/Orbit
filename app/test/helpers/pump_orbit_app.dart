@@ -28,8 +28,10 @@ import 'package:orbit/application/moods/quick_mood_performer/quick_mood_performe
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
+import 'package:orbit/application/people/person_photos_watcher/person_photos_watcher_cubit.dart';
 import 'package:orbit/application/people/person_relations_watcher/person_relations_watcher_cubit.dart';
 import 'package:orbit/application/people/person_watcher/person_watcher_cubit.dart';
+import 'package:orbit/application/people/photo_picker.dart';
 import 'package:orbit/application/people/relation_form_holder/relation_form_holder_cubit.dart';
 import 'package:orbit/application/people/relation_performer/relation_performer_cubit.dart';
 import 'package:orbit/application/plans/interaction_plan_watcher/interaction_plan_watcher_cubit.dart';
@@ -62,6 +64,7 @@ import 'package:orbit_core/testing.dart';
 
 import 'fake_backup_files.dart';
 import 'fake_mood_widget.dart';
+import 'fake_photo_picker.dart';
 import 'fake_reminder_notifications.dart';
 import 'fake_sync_device.dart';
 import 'fake_sync_discovery.dart';
@@ -81,6 +84,7 @@ Future<void> pumpOrbitApp(
   FakeDataResetRepository? dataReset,
   FakeBackupRepository? backup,
   FakeBackupFiles? backupFiles,
+  FakePhotoPicker? photoPicker,
   FakeSyncRepository? sync,
   FakeSyncHost? syncHost,
   FakeSyncClient? syncClient,
@@ -104,6 +108,10 @@ Future<void> pumpOrbitApp(
 }) async {
   final getIt = GetIt.instance;
   await getIt.reset();
+  // The image cache outlives a test: its photos would show up in the next.
+  PaintingBinding.instance.imageCache
+    ..clear()
+    ..clearLiveImages();
   final tagRepository = tags ?? FakeTagRepository();
   final testClock = clock ?? FakeClock();
   final moodRepository = moods ?? FakeMoodRepository(tags: tagRepository);
@@ -135,6 +143,7 @@ Future<void> pumpOrbitApp(
       backup ?? FakeBackupRepository(clock: testClock),
     )
     ..registerSingleton<BackupFiles>(backupFiles ?? FakeBackupFiles())
+    ..registerSingleton<PhotoPicker>(photoPicker ?? FakePhotoPicker())
     ..registerSingleton<ISyncRepository>(sync ?? FakeSyncRepository())
     ..registerSingleton<ISyncHost>(syncHost ?? FakeSyncHost())
     ..registerSingleton<ISyncClient>(syncClient ?? FakeSyncClient())
@@ -373,6 +382,9 @@ Future<void> pumpOrbitApp(
     )
     ..registerFactory<PersonWatcherCubit>(
       () => PersonWatcherCubit(getIt<IPersonRepository>()),
+    )
+    ..registerFactory<PersonPhotosWatcherCubit>(
+      () => PersonPhotosWatcherCubit(getIt<IPersonRepository>()),
     )
     ..registerFactory<PersonFormHolderCubit>(
       () => PersonFormHolderCubit(

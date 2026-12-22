@@ -21,7 +21,7 @@ abstract class Person with _$Person {
     @Default(PartialDate.empty) PartialDate metDate,
     DateTime? archivedAt,
 
-    /// Groups, roles, traits, habits and feelings.
+    /// Groups, roles, traits, habits, feelings and appearance.
     @Default(<Tag>[]) List<Tag> tags,
   }) = _Person;
 

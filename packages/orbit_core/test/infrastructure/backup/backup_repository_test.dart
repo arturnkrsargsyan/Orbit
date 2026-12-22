@@ -102,6 +102,23 @@ void main() {
     expect(mood.interactionId, talk.id);
   });
 
+  test('photos come back, protected or not', () async {
+    final photo = Uint8List.fromList([for (var i = 0; i < 300; i++) i % 256]);
+    final anna = (await phone.people.create(
+      PersonInput(name: 'Anna', closeness: Score(5), photo: PhotoSet(photo)),
+    )).orThrow();
+    final contents = await carry(phone, laptop, password: 'secret');
+    (await laptop.backup.merge(contents)).orThrow();
+    expect((await laptop.people.loadPhoto(anna.id)).orThrow(), photo);
+
+    // On the same device: export, clear, import.
+    final own = await carry(phone, phone);
+    (await phone.reset.clearAll()).orThrow();
+    expect(await phone.people.watchPhotoVersions().firstValue(), isEmpty);
+    (await phone.backup.merge(own)).orThrow();
+    expect((await phone.people.loadPhoto(anna.id)).orThrow(), photo);
+  });
+
   test('importing the same backup twice changes nothing', () async {
     await fill(phone);
     final bytes = (await phone.backup.export()).orThrow();

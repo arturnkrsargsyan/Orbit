@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:orbit_core/orbit_core.dart';
 import 'package:test/test.dart';
 
@@ -117,5 +119,54 @@ void main() {
       (await h.people.watch('nope').first).failure(),
       isA<NotFoundFailure>(),
     );
+  });
+
+  group('photo', () {
+    final first = Uint8List.fromList([1, 2, 3]);
+    final second = Uint8List.fromList([4, 5, 6]);
+    PersonInput anna(PhotoEdit photo) =>
+        PersonInput(name: 'Anna', closeness: Score(5), photo: photo);
+    Future<Map<String, String>> versions() =>
+        h.people.watchPhotoVersions().firstValue();
+
+    test('set, kept by other edits, replaced, removed, set again', () async {
+      final id = (await h.people.create(anna(PhotoSet(first)))).orThrow().id;
+      final version = (await versions())[id];
+      expect(version, isNotNull);
+      expect((await h.people.loadPhoto(id)).orThrow(), first);
+
+      (await h.people.update(id, anna(const PhotoUnchanged()))).orThrow();
+      expect((await versions())[id], version, reason: 'nothing to reload');
+
+      (await h.people.update(id, anna(PhotoSet(second)))).orThrow();
+      expect((await versions())[id], isNot(version));
+      expect((await h.people.loadPhoto(id)).orThrow(), second);
+
+      (await h.people.update(id, anna(const PhotoRemoved()))).orThrow();
+      expect(await versions(), isEmpty);
+      expect((await h.people.loadPhoto(id)).failure(), isA<NotFoundFailure>());
+      final row = await h.db.select(h.db.personPhotos).getSingle();
+      expect(row.photo, isNull, reason: 'wiped, not only marked');
+      expect(row.deletedAt, isNotNull);
+
+      (await h.people.update(id, anna(PhotoSet(first)))).orThrow();
+      expect((await h.people.loadPhoto(id)).orThrow(), first);
+      expect(await h.db.select(h.db.personPhotos).get(), hasLength(1));
+    });
+
+    test('removing none leaves nothing behind', () async {
+      (await h.people.create(anna(const PhotoRemoved()))).orThrow();
+      expect(await h.db.select(h.db.personPhotos).get(), isEmpty);
+    });
+
+    test('one too big or empty saves neither it nor the person', () async {
+      for (final length in [0, PersonPhoto.maxBytes + 1]) {
+        expect(
+          (await h.people.create(anna(PhotoSet(Uint8List(length))))).failure(),
+          isA<ValidationFailure>(),
+        );
+      }
+      expect(await h.people.watchAll().firstValue(), isEmpty);
+    });
   });
 }
