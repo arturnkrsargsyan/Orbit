@@ -18,7 +18,7 @@ class PersonSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: context.text.titleSmall),
+            Text(title, style: context.text.titleMedium),
             for (final child in children) ...[
               const SizedBox(height: OrbitSpacing.md),
               child,
@@ -65,7 +65,7 @@ class _FactText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: context.text.bodyMedium);
+      Text(text, style: context.text.bodyLarge);
 }
 
 /// Read-only tags as quiet chips.

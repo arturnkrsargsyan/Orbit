@@ -30,7 +30,7 @@ class PrivacyPoint extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: context.text.titleSmall?.copyWith(
+                  style: context.text.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),

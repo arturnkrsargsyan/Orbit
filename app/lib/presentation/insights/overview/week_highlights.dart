@@ -6,6 +6,7 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 import 'package:orbit/presentation/insights/utils/insight_colors.dart';
+import 'package:orbit/presentation/insights/widgets/color_dot.dart';
 import 'package:orbit/presentation/insights/widgets/person_link.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -95,18 +96,12 @@ class _DotValue extends StatelessWidget {
   final String text;
   final Color dot;
 
-  static const double _dot = 8;
-
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: _dot,
-          height: _dot,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: dot),
-        ),
+        ColorDot(color: dot),
         const SizedBox(width: OrbitSpacing.xs),
         Text(text, style: context.text.titleSmall),
       ],

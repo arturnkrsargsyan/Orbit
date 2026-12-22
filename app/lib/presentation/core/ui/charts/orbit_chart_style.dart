@@ -57,11 +57,21 @@ abstract final class OrbitChartStyle {
     ],
   );
 
+  /// A chart's labels share a fixed width, so they grow with the phone's
+  /// text size only this far: more and a week's seven names would run into
+  /// each other on a 320 phone. The same numbers are in the text around.
+  static const double _maxLabelScale = 1.3;
+
+  /// For the labels on a chart's axes.
+  static TextScaler labelScaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxLabelScale);
+
   /// "1, 4, 7, 10" on the left; nothing on the other sides.
   static FlTitlesData scoreTitles(BuildContext context) {
     final style = context.text.labelSmall?.copyWith(
       color: context.colors.textSecondary,
     );
+    final scaler = labelScaler(context);
     return FlTitlesData(
       topTitles: const AxisTitles(),
       rightTitles: const AxisTitles(),
@@ -73,7 +83,7 @@ abstract final class OrbitChartStyle {
           interval: 1,
           getTitlesWidget: (value, meta) =>
               scoreGuides.contains(value) && value == value.roundToDouble()
-              ? Text('${value.toInt()}', style: style)
+              ? Text('${value.toInt()}', style: style, textScaler: scaler)
               : const SizedBox.shrink(),
         ),
       ),

@@ -68,7 +68,7 @@ class InteractionTile extends StatelessWidget {
                         color: colors.textSecondary,
                       ),
                     ),
-                    Text(title, style: context.text.titleSmall),
+                    Text(title, style: context.text.titleMedium),
                     if (scores != null)
                       Text(
                         scores,
@@ -81,7 +81,7 @@ class InteractionTile extends StatelessWidget {
                         note,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: context.text.bodyMedium,
+                        style: context.text.bodyLarge,
                       ),
                   ],
                 ),

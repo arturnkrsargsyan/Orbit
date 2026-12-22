@@ -27,7 +27,7 @@ class HabitsTab extends StatelessWidget {
               'For each interaction tag on at least '
               '${InsightThresholds.tagMin} rated interactions: how you rated '
               'those on average, against your usual rating (the centre line). '
-              'Right and orange: rated higher than usual. Left and blue: '
+              'Right and yellow: rated higher than usual. Left and blue: '
               'lower.',
         ),
       ],

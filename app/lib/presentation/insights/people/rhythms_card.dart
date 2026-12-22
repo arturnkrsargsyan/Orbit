@@ -67,12 +67,7 @@ class RhythmsCard extends StatelessWidget {
                   PersonLink(
                     person: person,
                     trailing: rhythm.isDrifting
-                        ? Text(
-                            'drifting',
-                            style: context.text.labelMedium?.copyWith(
-                              color: tone,
-                            ),
-                          )
+                        ? Text('drifting', style: context.text.labelMedium)
                         : null,
                   ),
                   SegmentBar(

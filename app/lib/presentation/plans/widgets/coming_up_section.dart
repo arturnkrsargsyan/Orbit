@@ -47,7 +47,7 @@ class ComingUpSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Coming up', style: context.text.titleSmall),
+              Text('Coming up', style: context.text.titleMedium),
               if (shown.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: OrbitSpacing.sm),

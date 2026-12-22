@@ -3,8 +3,9 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Colours with a meaning on the Insights tabs, all taken from the mood
-/// scale so orange and blue always say "better" and "worse" (vault: D045
-/// Terracotta palette).
+/// scale so yellow and blue always say "better" and "worse" (vault: D053
+/// Sunrise mood scale). For dots, bars and icons only: numbers and words
+/// beside them keep the normal text colours, which are easier to read.
 abstract final class InsightColors {
   /// The mood score whose colour says "better" and "worse".
   static const int _good = 8;

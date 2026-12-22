@@ -28,7 +28,6 @@ class MapStyle {
   factory MapStyle.of(BuildContext context) {
     final colors = context.colors;
     final text = context.text;
-    final isLight = Theme.of(context).brightness == Brightness.light;
     return MapStyle(
       lifts: InsightColors.good(colors),
       drains: InsightColors.bad(colors),
@@ -49,28 +48,9 @@ class MapStyle {
         fontWeight: FontWeight.w600,
       ),
       surface: colors.surface,
-      groupTones: [
-        for (final hue in _groupHues)
-          HSLColor.fromAHSL(
-            1,
-            hue,
-            _groupSaturation,
-            isLight ? _groupLightnessLight : _groupLightnessDark,
-          ).toColor(),
-      ],
+      groupTones: colors.groupTones,
     );
   }
-
-  /// Group hues are greens, teals, violets and pinks: clear of the mood
-  /// scale's blues and oranges and of the clay accent, so an area never
-  /// reads as lift, drain or you.
-  static const List<double> _groupHues = [80, 115, 150, 175, 270, 295, 320];
-
-  /// Strong enough that a faint wash of it still shows; lighter on dark
-  /// so it doesn't sink into the background.
-  static const double _groupSaturation = 0.55;
-  static const double _groupLightnessLight = 0.5;
-  static const double _groupLightnessDark = 0.65;
 
   /// A group's area is a faint wash with a clearer edge: the edge does
   /// the separating, the wash only says "inside".
@@ -113,8 +93,8 @@ class MapStyle {
   /// One picked per group by [toneOf].
   final List<Color> groupTones;
 
-  /// The same colour for the same group every time. Neighbours may
-  /// share one; the space between groups still tells them apart.
+  /// The same colour for the same group every time. Two groups may share
+  /// one; the name on each area tells them apart.
   Color toneOf(String groupId) {
     // A hash of our own: String.hashCode may change between Dart
     // versions, and a group's colour shouldn't.

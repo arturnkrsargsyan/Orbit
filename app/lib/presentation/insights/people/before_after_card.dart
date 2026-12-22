@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
-import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/utils/locked_insight.dart';
 import 'package:orbit/presentation/insights/visuals/diverging_bar.dart';
@@ -84,11 +83,7 @@ class BeforeAfterCard extends StatelessWidget {
                 const SizedBox(width: OrbitSpacing.sm),
                 Text(
                   InsightTexts.signed(value.change),
-                  style: context.text.titleSmall?.copyWith(
-                    color: value.change >= 0
-                        ? InsightColors.good(colors)
-                        : InsightColors.bad(colors),
-                  ),
+                  style: context.text.titleSmall,
                 ),
               ] else
                 Expanded(

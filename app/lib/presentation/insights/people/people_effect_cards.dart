@@ -95,7 +95,7 @@ class _SteadyCard extends StatelessWidget {
         shape: const Border(),
         title: Text(
           'Steady · ${InsightTexts.count(rows.length, 'person', 'people')}',
-          style: context.text.titleSmall,
+          style: context.text.titleMedium,
         ),
         subtitle: Text(
           'About the same before and after',

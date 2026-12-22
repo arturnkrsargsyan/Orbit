@@ -1,39 +1,34 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
+import 'package:orbit/presentation/core/theme/theme.dart';
+import 'package:orbit/presentation/insights/widgets/color_dot.dart';
 
-/// One coloured part of a [LegendCaption].
+/// One part of a [LegendCaption] and its colour in the bar.
 typedef LegendPart = ({String text, Color color});
 
-/// A small line under a bar whose parts take the colours of what they
-/// name in it, so it reads as the bar's legend: "7 weeks since you met"
-/// in the bar's red, "usually ~10 days" in the grey of the usual part.
+/// A small line under a bar, each part after a dot in the colour of what it
+/// names there, so it reads as the bar's legend: "7 weeks since you met"
+/// by the bar's blue, "usually ~10 days" by the grey of the usual part.
 class LegendCaption extends StatelessWidget {
   const LegendCaption({required this.parts, super.key});
 
   final List<LegendPart> parts;
 
-  static const String _separator = '  ·  ';
-
   @override
   Widget build(BuildContext context) {
-    final base = context.text.bodySmall;
-    return Text.rich(
-      TextSpan(
-        children: [
-          for (final (i, part) in parts.indexed) ...[
-            if (i > 0)
-              TextSpan(
-                text: _separator,
-                style: TextStyle(color: context.colors.textSecondary),
-              ),
-            TextSpan(
-              text: part.text,
-              style: TextStyle(color: part.color, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ],
-      ),
-      style: base,
+    return Wrap(
+      spacing: OrbitSpacing.md,
+      children: [
+        for (final part in parts)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ColorDot(color: part.color),
+              const SizedBox(width: OrbitSpacing.xs),
+              Flexible(child: Text(part.text, style: context.text.bodySmall)),
+            ],
+          ),
+      ],
     );
   }
 }

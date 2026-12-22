@@ -70,7 +70,7 @@ class PersonTimelineScreen extends StatelessWidget implements AutoRouteWrapper {
               ),
               child: Text(
                 '${DateLabels.monthYear(year, month)} · ${list.length}',
-                style: context.text.titleSmall?.copyWith(
+                style: context.text.titleMedium?.copyWith(
                   color: context.colors.textSecondary,
                 ),
               ),

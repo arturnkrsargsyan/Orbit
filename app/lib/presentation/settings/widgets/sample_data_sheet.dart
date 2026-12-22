@@ -142,7 +142,7 @@ class _Label extends StatelessWidget {
         top: OrbitSpacing.lg,
         bottom: OrbitSpacing.sm,
       ),
-      child: Text(text, style: context.text.titleSmall),
+      child: Text(text, style: context.text.titleMedium),
     );
   }
 }

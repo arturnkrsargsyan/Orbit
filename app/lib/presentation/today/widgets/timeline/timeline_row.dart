@@ -43,6 +43,10 @@ class TimelineRow extends StatelessWidget {
   final VoidCallback onTap;
   final Widget content;
 
+  /// How much of a note shows before it's cut: enough for a thought, while
+  /// a day with several still fits a screen or two.
+  static const int noteLines = 3;
+
   /// Fits "12:45 PM" in the 12-hour style; 24-hour times use less.
   static const double _timeWidth = 76;
 
@@ -149,8 +153,8 @@ class _RailPainter extends CustomPainter {
   static const double _ringWidth = 3;
 
   /// Level with the time label: its top padding plus half its line height
-  /// (labelMedium is 16 high).
-  static const double _dotCenterY = OrbitSpacing.md + 8;
+  /// (labelMedium is 18 high).
+  static const double _dotCenterY = OrbitSpacing.md + 9;
 
   @override
   void paint(Canvas canvas, Size size) {

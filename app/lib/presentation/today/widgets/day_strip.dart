@@ -96,7 +96,7 @@ class _DayStripState extends State<DayStrip> {
           children: [
             Row(
               children: [
-                Text('Your day', style: context.text.titleSmall),
+                Text('Your day', style: context.text.titleMedium),
                 const Spacer(),
                 Flexible(
                   child: Text(

@@ -7,6 +7,14 @@ abstract final class OrbitTypography {
   static const String fontFamily = 'Inter';
 
   /// The type scale, without colours (the theme applies them).
+  ///
+  /// Who uses what, so text of one kind has one size (vault: D053):
+  /// - `titleMedium` (16): titles of cards, sections and timeline entries.
+  /// - `titleSmall` (14): names and values inside a card.
+  /// - `bodyLarge` (16): what you wrote yourself, and form fields.
+  /// - `bodyMedium` (14): Orbit's own sentences.
+  /// - `bodySmall`, `labelMedium` (13): secondary lines.
+  /// - `labelSmall` (12): the smallest, for charts and map names.
   static TextTheme get textTheme => const TextTheme(
     displaySmall: TextStyle(
       fontSize: 36,
@@ -53,8 +61,8 @@ abstract final class OrbitTypography {
       fontWeight: FontWeight.w400,
     ),
     bodySmall: TextStyle(
-      fontSize: 12,
-      height: 16 / 12,
+      fontSize: 13,
+      height: 18 / 13,
       fontWeight: FontWeight.w400,
     ),
     labelLarge: TextStyle(
@@ -63,13 +71,13 @@ abstract final class OrbitTypography {
       fontWeight: FontWeight.w600,
     ),
     labelMedium: TextStyle(
-      fontSize: 12,
-      height: 16 / 12,
+      fontSize: 13,
+      height: 18 / 13,
       fontWeight: FontWeight.w600,
     ),
     labelSmall: TextStyle(
-      fontSize: 11,
-      height: 16 / 11,
+      fontSize: 12,
+      height: 16 / 12,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.2,
     ),

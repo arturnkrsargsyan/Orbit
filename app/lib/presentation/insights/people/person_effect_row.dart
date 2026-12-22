@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
-import 'package:orbit/presentation/insights/utils/insight_colors.dart';
 import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit/presentation/insights/visuals/diverging_bar.dart';
 import 'package:orbit/presentation/insights/visuals/score_compare_bars.dart';
@@ -43,9 +42,6 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
     final secondary = context.text.bodySmall?.copyWith(
       color: colors.textSecondary,
     );
-    final tone = mood.change >= 0
-        ? InsightColors.good(colors)
-        : InsightColors.bad(colors);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +54,6 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
                 trailing: Text(
                   InsightTexts.signed(mood.change),
                   style: context.text.titleMedium?.copyWith(
-                    color: tone,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

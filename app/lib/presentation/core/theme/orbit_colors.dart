@@ -20,6 +20,7 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
     required this.accentSoft,
     required this.moodScale,
     required this.avatarTones,
+    required this.groupTones,
   });
 
   factory OrbitColors.from(OrbitPalette palette, Brightness brightness) {
@@ -36,6 +37,7 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
       accentSoft: scheme.accentSoft,
       moodScale: palette.moodScaleFor(brightness),
       avatarTones: _avatarTonesFor(brightness),
+      groupTones: palette.groupTonesFor(brightness),
     );
   }
 
@@ -74,6 +76,9 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
   /// Background tones for people's initials; see [avatarTone].
   final List<Color> avatarTones;
 
+  /// Colours for people's groups on the map.
+  final List<Color> groupTones;
+
   /// The same tone for the same [name] every time.
   Color avatarTone(String name) {
     // A simple hash of our own: String.hashCode may change between Dart
@@ -107,6 +112,7 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
     Color? accentSoft,
     List<Color>? moodScale,
     List<Color>? avatarTones,
+    List<Color>? groupTones,
   }) => OrbitColors(
     background: background ?? this.background,
     surface: surface ?? this.surface,
@@ -119,6 +125,7 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
     accentSoft: accentSoft ?? this.accentSoft,
     moodScale: moodScale ?? this.moodScale,
     avatarTones: avatarTones ?? this.avatarTones,
+    groupTones: groupTones ?? this.groupTones,
   );
 
   @override
@@ -142,6 +149,10 @@ class OrbitColors extends ThemeExtension<OrbitColors> {
       avatarTones: [
         for (var i = 0; i < avatarTones.length; i++)
           mix(avatarTones[i], other.avatarTones[i]),
+      ],
+      groupTones: [
+        for (var i = 0; i < groupTones.length; i++)
+          mix(groupTones[i], other.groupTones[i]),
       ],
     );
   }

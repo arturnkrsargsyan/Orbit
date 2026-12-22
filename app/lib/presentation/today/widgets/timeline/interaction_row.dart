@@ -64,7 +64,7 @@ class InteractionRow extends StatelessWidget {
             children: [
               PersonAvatarStack(names: names),
               const SizedBox(width: OrbitSpacing.sm),
-              Expanded(child: Text(title, style: context.text.titleSmall)),
+              Expanded(child: Text(title, style: context.text.titleMedium)),
               if (isInOtherZone) OtherZoneMark(moment: interaction.moment),
             ],
           ),
@@ -93,9 +93,9 @@ class InteractionRow extends StatelessWidget {
               padding: const EdgeInsets.only(top: OrbitSpacing.xxs),
               child: Text(
                 note,
-                maxLines: 2,
+                maxLines: TimelineRow.noteLines,
                 overflow: TextOverflow.ellipsis,
-                style: context.text.bodyMedium,
+                style: context.text.bodyLarge,
               ),
             ),
         ],

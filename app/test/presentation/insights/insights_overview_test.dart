@@ -56,11 +56,9 @@ void main() {
     await scrollToInsight(tester, find.text('Plan something'));
     expect(find.text('Worth a look'), findsOneWidget);
     expect(find.text('drifting'), findsOneWidget);
-    // The caption names the bar's parts in their colours.
-    expect(
-      find.text('usually ~10 days  ·  7 weeks since you met'),
-      findsOneWidget,
-    );
+    // The caption names the bar's parts.
+    expect(find.text('usually ~10 days'), findsOneWidget);
+    expect(find.text('7 weeks since you met'), findsOneWidget);
     await tester.tap(find.text('Plan something'));
     await tester.pumpAndSettle();
     expect(find.text('New plan'), findsOneWidget);

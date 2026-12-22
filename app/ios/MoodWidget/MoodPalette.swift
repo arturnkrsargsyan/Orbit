@@ -7,28 +7,28 @@ import SwiftUI
 enum MoodPalette {
   // GENERATED-PALETTE-START
   static let moodLight: [UInt32] = [
-    0xFF3F5A9C,
-    0xFF5674B0,
-    0xFF7591C4,
-    0xFF9CB2D8,
-    0xFFE3D2A6,
-    0xFFEBC584,
-    0xFFEEB56A,
-    0xFFEBA457,
-    0xFFE59248,
-    0xFFD9803A,
+    0xFF7263C4,
+    0xFF4672CC,
+    0xFF2F8CC0,
+    0xFF2BA3A2,
+    0xFF45B07C,
+    0xFF7DBB4F,
+    0xFFB4BC3A,
+    0xFFDDB52A,
+    0xFFF09A1E,
+    0xFFEA7614,
   ]
   static let moodDark: [UInt32] = [
-    0xFF5370B2,
-    0xFF6F8AC6,
-    0xFF8CA5D4,
-    0xFFAFC3E3,
-    0xFFEADBB2,
-    0xFFF0CD8E,
-    0xFFF3BE74,
-    0xFFF2AD62,
-    0xFFEE9B52,
-    0xFFE88A44,
+    0xFF9183D6,
+    0xFF6488DA,
+    0xFF4C9FCF,
+    0xFF46B5B4,
+    0xFF63C493,
+    0xFF9BCF74,
+    0xFFCBD35C,
+    0xFFF0CE4A,
+    0xFFFFB341,
+    0xFFFF9330,
   ]
   static let textOnLight: [UInt32] = [
     0xFFFFFFFF,
@@ -43,7 +43,7 @@ enum MoodPalette {
     0xFF1A1D21,
   ]
   static let textOnDark: [UInt32] = [
-    0xFFFFFFFF,
+    0xFF1A1D21,
     0xFF1A1D21,
     0xFF1A1D21,
     0xFF1A1D21,

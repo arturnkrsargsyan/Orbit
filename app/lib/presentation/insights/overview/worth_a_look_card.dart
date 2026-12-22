@@ -105,7 +105,7 @@ class _PersonItem extends StatelessWidget {
   final String tag;
   final Widget bar;
 
-  /// Coloured like the parts of [bar] it names.
+  /// Names the parts of [bar] by their colours.
   final List<LegendPart> caption;
 
   @override
@@ -124,10 +124,7 @@ class _PersonItem extends StatelessWidget {
               children: [
                 Icon(icon, size: _iconSize, color: tone),
                 const SizedBox(width: OrbitSpacing.xs),
-                Text(
-                  tag,
-                  style: context.text.labelMedium?.copyWith(color: tone),
-                ),
+                Text(tag, style: context.text.labelMedium),
               ],
             ),
           ),
@@ -173,7 +170,9 @@ class _MistakeItem extends StatelessWidget {
                   'again this week · '
                   '${InsightTexts.count(stat.recentCount, 'time')} in '
                   '${InsightThresholds.mistakeRecurringDays} days',
-                  style: context.text.bodySmall?.copyWith(color: tone),
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
                 ),
               ],
             ),

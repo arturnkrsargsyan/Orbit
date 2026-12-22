@@ -32,8 +32,11 @@ class ScoreBarChart extends StatelessWidget {
   static const double _narrowBar = 16;
   static const int _wideUpTo = 4;
 
-  /// Two lines under each bar: its label and its value.
-  static const double _labelsHeight = 36;
+  static const double _labelsGap = OrbitSpacing.xs;
+
+  /// Two lines under each bar, its label (labelSmall, 16 high) and its
+  /// value (labelMedium, 18 high), before the phone's text size.
+  static const double _labelsHeight = 16 + 18;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class ScoreBarChart extends StatelessWidget {
       color: colors.textSecondary,
     );
     final valueStyle = context.text.labelMedium;
+    final scaler = OrbitChartStyle.labelScaler(context);
 
     return Semantics(
       label: semanticsLabel,
@@ -85,20 +89,25 @@ class ScoreBarChart extends StatelessWidget {
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
-                  reservedSize: _labelsHeight,
+                  reservedSize: _labelsGap + scaler.scale(_labelsHeight),
                   getTitlesWidget: (value, meta) {
                     final bar = bars[value.toInt()];
                     final number = bar.value;
                     return SideTitleWidget(
                       meta: meta,
-                      space: OrbitSpacing.xs,
+                      space: _labelsGap,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(bar.label, style: labelStyle),
+                          Text(
+                            bar.label,
+                            style: labelStyle,
+                            textScaler: scaler,
+                          ),
                           Text(
                             number == null ? '–' : number.toStringAsFixed(1),
                             style: valueStyle,
+                            textScaler: scaler,
                           ),
                         ],
                       ),

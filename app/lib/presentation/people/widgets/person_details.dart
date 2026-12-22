@@ -206,7 +206,7 @@ class _NothingYet extends StatelessWidget {
             Text(
               'Nothing more about $name yet',
               textAlign: TextAlign.center,
-              style: context.text.titleSmall,
+              style: context.text.titleMedium,
             ),
             const SizedBox(height: OrbitSpacing.xs),
             Text(

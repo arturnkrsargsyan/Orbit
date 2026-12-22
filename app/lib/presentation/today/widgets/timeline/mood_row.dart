@@ -49,7 +49,7 @@ class MoodRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Mood $score', style: context.text.titleSmall),
+              Text('Mood $score', style: context.text.titleMedium),
               if (isInOtherZone) OtherZoneMark(moment: mood.moment),
             ],
           ),
@@ -68,9 +68,9 @@ class MoodRow extends StatelessWidget {
               padding: const EdgeInsets.only(top: OrbitSpacing.xxs),
               child: Text(
                 note,
-                maxLines: 2,
+                maxLines: TimelineRow.noteLines,
                 overflow: TextOverflow.ellipsis,
-                style: context.text.bodyMedium,
+                style: context.text.bodyLarge,
               ),
             ),
         ],

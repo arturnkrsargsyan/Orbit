@@ -128,7 +128,7 @@ class _Heading extends StatelessWidget {
     padding: const EdgeInsets.only(top: OrbitSpacing.lg),
     child: Text(
       text,
-      style: context.text.titleSmall?.copyWith(
+      style: context.text.titleMedium?.copyWith(
         color: context.colors.textSecondary,
       ),
     ),

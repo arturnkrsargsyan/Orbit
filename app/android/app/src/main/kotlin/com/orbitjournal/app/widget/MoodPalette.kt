@@ -11,29 +11,29 @@ object MoodPalette {
   // GENERATED-PALETTE-START
   val moodLight =
       listOf(
-          Color(0xFF3F5A9C),
-          Color(0xFF5674B0),
-          Color(0xFF7591C4),
-          Color(0xFF9CB2D8),
-          Color(0xFFE3D2A6),
-          Color(0xFFEBC584),
-          Color(0xFFEEB56A),
-          Color(0xFFEBA457),
-          Color(0xFFE59248),
-          Color(0xFFD9803A),
+          Color(0xFF7263C4),
+          Color(0xFF4672CC),
+          Color(0xFF2F8CC0),
+          Color(0xFF2BA3A2),
+          Color(0xFF45B07C),
+          Color(0xFF7DBB4F),
+          Color(0xFFB4BC3A),
+          Color(0xFFDDB52A),
+          Color(0xFFF09A1E),
+          Color(0xFFEA7614),
       )
   val moodDark =
       listOf(
-          Color(0xFF5370B2),
-          Color(0xFF6F8AC6),
-          Color(0xFF8CA5D4),
-          Color(0xFFAFC3E3),
-          Color(0xFFEADBB2),
-          Color(0xFFF0CD8E),
-          Color(0xFFF3BE74),
-          Color(0xFFF2AD62),
-          Color(0xFFEE9B52),
-          Color(0xFFE88A44),
+          Color(0xFF9183D6),
+          Color(0xFF6488DA),
+          Color(0xFF4C9FCF),
+          Color(0xFF46B5B4),
+          Color(0xFF63C493),
+          Color(0xFF9BCF74),
+          Color(0xFFCBD35C),
+          Color(0xFFF0CE4A),
+          Color(0xFFFFB341),
+          Color(0xFFFF9330),
       )
   val textOnLight =
       listOf(
@@ -50,7 +50,7 @@ object MoodPalette {
       )
   val textOnDark =
       listOf(
-          Color(0xFFFFFFFF),
+          Color(0xFF1A1D21),
           Color(0xFF1A1D21),
           Color(0xFF1A1D21),
           Color(0xFF1A1D21),

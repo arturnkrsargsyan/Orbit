@@ -43,7 +43,8 @@ class OrbitSchemeColors {
   final Color error;
 }
 
-/// A complete palette: light and dark colours plus the 1–10 mood scale.
+/// A complete palette: light and dark colours, the 1–10 mood scale and the
+/// colours of people's groups.
 @immutable
 class OrbitPalette {
   const OrbitPalette({
@@ -51,6 +52,8 @@ class OrbitPalette {
     required this.dark,
     required this.moodScale,
     required this.moodScaleDark,
+    required this.groupTones,
+    required this.groupTonesDark,
   });
 
   final OrbitSchemeColors light;
@@ -64,10 +67,22 @@ class OrbitPalette {
   /// ones they came out washed out on charcoal.
   final List<Color> moodScaleDark;
 
+  /// Colours for people's groups on the map in light mode. The moods take
+  /// most of the colour wheel, so these are the few left that never read
+  /// as a mood or as the accent (checked by a test).
+  final List<Color> groupTones;
+
+  /// The same for dark mode.
+  final List<Color> groupTonesDark;
+
   OrbitSchemeColors scheme(Brightness brightness) =>
       brightness == Brightness.light ? light : dark;
 
   /// The mood scale for [brightness].
   List<Color> moodScaleFor(Brightness brightness) =>
       brightness == Brightness.light ? moodScale : moodScaleDark;
+
+  /// The group colours for [brightness].
+  List<Color> groupTonesFor(Brightness brightness) =>
+      brightness == Brightness.light ? groupTones : groupTonesDark;
 }

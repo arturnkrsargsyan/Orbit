@@ -112,9 +112,6 @@ abstract final class _LitPlanet {
   static const Offset _lightOffset = Offset(8, -7);
   static const double _lightRadius = 17;
 
-  /// The light takes mood 8's amber: warm and bright on clay.
-  static const int _lightMood = 8;
-
   /// Steep, up to the right: more movement than a flat ring.
   static const double _ringTiltDegrees = -38;
 
@@ -131,7 +128,8 @@ abstract final class _LitPlanet {
   }) {
     const palette = OrbitPalettes.terracotta;
     final cream = mono ? Colors.white : palette.dark.textPrimary;
-    final amber = palette.moodScaleDark[_lightMood - 1];
+    // Warm and bright on clay.
+    const amber = OrbitPalettes.planetAmber;
     final ringPaint = Paint()
       ..color = cream
       ..style = PaintingStyle.stroke
