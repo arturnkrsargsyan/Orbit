@@ -14,7 +14,7 @@ void main() {
   Finder moodAfter(int value) =>
       find.bySemanticsLabel('Mood after $value of 10');
   Finder chip(String name) => find.widgetWithText(FilterChip, name);
-  Finder save() => find.widgetWithText(TextButton, 'Save');
+  Finder save() => find.widgetWithText(FilledButton, 'Save');
 
   /// The page's list; its text fields scroll too, so "the" scrollable
   /// must be named.
@@ -92,7 +92,7 @@ void main() {
     await pump(tester, data);
     await openForm(tester);
 
-    expect(tester.widget<TextButton>(save()).onPressed, isNull);
+    expect(tester.widget<FilledButton>(save()).onPressed, isNull);
     // Archived people aren't offered as chips.
     expect(chip('Olga'), findsNothing);
     await tester.tap(chip('Ani'));
@@ -142,6 +142,13 @@ void main() {
     expect(find.text('Call with Maya'), findsOneWidget);
   });
 
+  /// Scrolls the form until [target] can be tapped.
+  Future<void> reveal(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(target, 200, scrollable: page());
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('a mood after shows inside the row, and stays after delete', (
     tester,
   ) async {
@@ -150,6 +157,16 @@ void main() {
     await openForm(tester);
 
     await tester.tap(chip('Ben'));
+    await reveal(tester, moodAfter(6));
+    expect(find.text('How do you feel now?'), findsOneWidget);
+    await tester.tap(moodAfter(6));
+    await reveal(
+      tester,
+      find.widgetWithText(
+        TextField,
+        'What would you do differently next time?',
+      ),
+    );
     await tester.enterText(
       find.widgetWithText(
         TextField,
@@ -157,22 +174,6 @@ void main() {
       ),
       'Ask about his trip',
     );
-    await tester.scrollUntilVisible(
-      find.text('Add mood after'),
-      200,
-      scrollable: page(),
-    );
-    await tester.ensureVisible(find.text('Add mood after'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add mood after'));
-    await tester.pumpAndSettle();
-    // The scale opens just below the visible part of the form.
-    await tester.scrollUntilVisible(
-      find.text('How did you feel afterwards?'),
-      200,
-      scrollable: page(),
-    );
-    await tester.tap(moodAfter(6).first);
     await tester.tap(save());
     await tester.pumpAndSettle();
 
@@ -206,6 +207,97 @@ void main() {
     expect(find.text('Met Ben'), findsNothing);
     expect(find.text('Mood 6'), findsOneWidget);
     expect(data.moods.entries.single.interactionId, isNull);
+  });
+
+  testWidgets('a mood logged just before is used, not doubled', (tester) async {
+    final data = seeded();
+    await pump(tester, data, size: const Size(320, 640));
+    await tester.tap(find.bySemanticsLabel('Mood 7 of 10'));
+    await tester.pumpAndSettle();
+
+    await openForm(tester);
+    await tester.tap(chip('Ani'));
+    final offer = find.textContaining('Use your 7 from ');
+    // The form reads the day's moods once; the fake's stream closes on the
+    // real event loop, outside the test's time.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pumpAndSettle();
+    await reveal(tester, offer);
+    await tester.tap(offer);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Using your 7 from '), findsOneWidget);
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+
+    final mood = data.moods.entries.single;
+    expect(mood.score, Score(7));
+    expect(mood.interactionId, data.interactions.interactions.single.id);
+    expect(find.text('Mood after 7'), findsOneWidget);
+  });
+
+  testWidgets('an edit opens More when it holds something, and keeps the '
+      'mood’s tags and note', (tester) async {
+    final data = seeded();
+    final calm = (await data.tags.findOrCreate(
+      TagKind.mood,
+      'calm',
+    )).getOrElse((f) => throw StateError('$f'));
+    await data.interactions.create(
+      InteractionInput(
+        moment: LocalMoment.fromLocal(DateTime(2026, 12, 12, 9), Duration.zero),
+        participantIds: {'ani'},
+        wentWell: 'Listened',
+        moodAfter: MoodAfterInput(
+          score: Score(5),
+          note: 'Lighter',
+          tagIds: {calm.id},
+        ),
+      ),
+    );
+    await pump(tester, data, size: const Size(320, 640));
+    await tester.tap(find.text('Met Ani'));
+    await tester.pumpAndSettle();
+
+    await reveal(tester, moodAfter(8));
+    expect(find.text('How did you feel afterwards?'), findsOneWidget);
+    await tester.tap(moodAfter(8));
+    await reveal(tester, find.text('Listened'));
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+
+    var mood = data.moods.entries.single;
+    expect(mood.score, Score(8));
+    expect(mood.note, 'Lighter');
+    expect(mood.tags.single.label, 'calm');
+
+    // The mood's own sheet is where its note is changed.
+    await tester.tap(find.text('Met Ani'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.text('Tags and note'));
+    await tester.tap(find.text('Tags and note'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit mood'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Calmer');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+    mood = data.moods.entries.single;
+    expect(mood.note, 'Calmer');
+    expect(mood.interactionId, isNotNull);
+  });
+
+  testWidgets('Save stays above the keyboard', (tester) async {
+    await pump(tester, seeded());
+    await openForm(tester);
+    const keyboard = 300.0;
+    tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(save()).dy,
+      lessThanOrEqualTo(tester.view.physicalSize.height - keyboard),
+    );
   });
 
   testWidgets('logging from a person page picks them; it shows there', (
@@ -291,21 +383,13 @@ void main() {
     expect(find.text('Messages with Ani and Ben'), findsOneWidget);
 
     await openForm(tester);
-    await tester.scrollUntilVisible(
-      find.text('Add mood after'),
-      200,
-      scrollable: page(),
-    );
-    await tester.ensureVisible(find.text('Add mood after'));
+    await reveal(tester, find.text('More'));
+    expect(find.text('What went well, mistakes, tags'), findsOneWidget);
+    expect(find.text('Mistakes'), findsNothing);
+    await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add mood after'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.widgetWithText(TextField, 'Mood note'),
-      200,
-      scrollable: page(),
-    );
+    await reveal(tester, find.text('Add tag'));
     // Overflow anywhere above would have failed the test.
-    expect(find.text('Mood tags'), findsOneWidget);
+    expect(find.text('Mistakes'), findsOneWidget);
   });
 }

@@ -122,6 +122,88 @@ void main() {
     expect(edited.moodAfter!.moment, at(11, 10));
   });
 
+  group('a mood logged just before becomes the mood after', () {
+    Future<MoodEntry> logged(LocalMoment moment, {Set<String>? tagIds}) async =>
+        (await h.moods.create(
+          MoodInput(
+            moment: moment,
+            score: Score(7),
+            note: 'Nice evening',
+            tagIds: tagIds ?? const {},
+          ),
+        )).orThrow();
+
+    test('linked at the interaction’s time, saying the same', () async {
+      final calm = await h.tag(TagKind.mood, 'calm');
+      final mood = await logged(at(11, 18), tagIds: {calm.id});
+
+      final saved = (await h.interactions.create(
+        InteractionInput(
+          moment: at(11, 19),
+          participantIds: {anna.id},
+          moodAfter: MoodAfterInput.existing(mood.id),
+        ),
+      )).orThrow();
+
+      final after = saved.moodAfter!;
+      expect(after.id, mood.id);
+      expect(after.moment, at(11, 19));
+      expect(after.score, Score(7));
+      expect(after.note, 'Nice evening');
+      expect(after.tags.single.label, 'calm');
+      expect(await h.moods.watchAll().firstValue(), hasLength(1));
+    });
+
+    test('replaces the one the interaction had, which stays', () async {
+      final saved = (await h.interactions.create(
+        InteractionInput(
+          moment: at(11, 9),
+          participantIds: {anna.id},
+          moodAfter: MoodAfterInput(score: Score(4)),
+        ),
+      )).orThrow();
+      final mood = await logged(at(11, 10));
+      final edited = (await h.interactions.update(
+        saved.id,
+        InteractionInput(
+          moment: at(11, 9),
+          participantIds: {anna.id},
+          moodAfter: MoodAfterInput.existing(mood.id),
+        ),
+      )).orThrow();
+      expect(edited.moodAfter!.id, mood.id);
+      final earlier = await h.moods.watch(saved.moodAfter!.id).firstValue();
+      expect(earlier.interactionId, isNull);
+    });
+
+    test('not when it is gone or another interaction’s: nothing is '
+        'saved', () async {
+      final theirs = (await h.interactions.create(
+        InteractionInput(
+          moment: at(11, 9),
+          participantIds: {ben.id},
+          moodAfter: MoodAfterInput(score: Score(4)),
+        ),
+      )).orThrow();
+      final gone = await logged(at(11, 10));
+      (await h.moods.delete(gone.id)).orThrow();
+
+      Future<Failure> failureOf(String moodId) async =>
+          (await h.interactions.create(
+            InteractionInput(
+              moment: at(11, 11),
+              participantIds: {anna.id},
+              moodAfter: MoodAfterInput.existing(moodId),
+            ),
+          )).failure();
+      expect(await failureOf(theirs.moodAfter!.id), isA<ValidationFailure>());
+      expect(await failureOf(gone.id), isA<NotFoundFailure>());
+      final all = await h.interactions.watchAll().firstValue();
+      expect(all.single.id, theirs.id);
+      expect(all.single.moodAfter!.score, Score(4));
+    });
+  });
+
   test('delete keeps the mood after, unlinked', () async {
     final saved = (await h.interactions.create(
       InteractionInput(

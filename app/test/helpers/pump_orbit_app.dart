@@ -23,6 +23,7 @@ import 'package:orbit/application/mood_widget/widget_setup_holder/widget_setup_h
 import 'package:orbit/application/moods/mood_form_holder/mood_form_holder_cubit.dart';
 import 'package:orbit/application/moods/mood_performer/mood_performer_cubit.dart';
 import 'package:orbit/application/moods/mood_tags_watcher/mood_tags_watcher_cubit.dart';
+import 'package:orbit/application/moods/quick_mood_performer/quick_mood_performer_cubit.dart';
 import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
@@ -275,6 +276,7 @@ Future<void> pumpOrbitApp(
       () => InteractionFormHolderCubit(
         getIt<IPersonRepository>(),
         getIt<ITagRepository>(),
+        getIt<IMoodRepository>(),
         getIt<Clock>(),
       ),
     )
@@ -350,6 +352,9 @@ Future<void> pumpOrbitApp(
     )
     ..registerFactory<MoodPerformerCubit>(
       () => MoodPerformerCubit(getIt<IMoodRepository>()),
+    )
+    ..registerFactory<QuickMoodPerformerCubit>(
+      () => QuickMoodPerformerCubit(getIt<IMoodRepository>(), getIt<Clock>()),
     )
     ..registerFactory<MoodTagsWatcherCubit>(
       () => MoodTagsWatcherCubit(getIt<ITagRepository>()),

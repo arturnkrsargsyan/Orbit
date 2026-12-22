@@ -44,7 +44,7 @@ class PersonDetails extends StatelessWidget {
     final roles = person.tagsOf(TagKind.role);
     final feelings = person.tagsOf(TagKind.feeling);
     final traits = person.tagsOf(TagKind.trait);
-    final habits = person.tagsOf(TagKind.habit);
+    final interests = person.tagsOf(TagKind.habit);
     final notes = person.notes;
     final howWeMet = person.howWeMet;
     final birthdayIn = PersonLabels.daysToBirthday(person.birthday, today);
@@ -71,7 +71,7 @@ class PersonDetails extends StatelessWidget {
               ),
           ],
         ),
-      if (traits.isNotEmpty || habits.isNotEmpty || notes != null)
+      if (traits.isNotEmpty || interests.isNotEmpty || notes != null)
         PersonSection(
           title: 'Character',
           children: [
@@ -80,10 +80,10 @@ class PersonDetails extends StatelessWidget {
                 label: 'Traits',
                 child: TagList(tags: traits),
               ),
-            if (habits.isNotEmpty)
+            if (interests.isNotEmpty)
               PersonFact(
-                label: 'Habits',
-                child: TagList(tags: habits),
+                label: 'Interests',
+                child: TagList(tags: interests),
               ),
             if (notes != null) PersonFact.text(label: 'Notes', text: notes),
           ],

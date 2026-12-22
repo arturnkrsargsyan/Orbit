@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/breakpoints.dart';
@@ -44,11 +46,15 @@ class HomeShellScreen extends StatelessWidget {
             ],
             transitionBuilder: (context, child, animation) =>
                 FadeTransition(opacity: animation, child: child),
-            // Reminders inside the tabs: a tapped one switches to Today.
-            builder: (context, child) => RemindersHost(
-              child: PageShortcuts(
-                shortcuts: _shortcuts(context, AutoTabsRouter.of(context)),
-                child: _shell(context, child),
+            // Above both: a mood tapped in a reminder shows on Today.
+            builder: (context, child) => BlocProvider(
+              create: (_) => Locator.quickMoodPerformerCubit,
+              // Reminders inside the tabs: a tapped one switches to Today.
+              child: RemindersHost(
+                child: PageShortcuts(
+                  shortcuts: _shortcuts(context, AutoTabsRouter.of(context)),
+                  child: _shell(context, child),
+                ),
               ),
             ),
           ),

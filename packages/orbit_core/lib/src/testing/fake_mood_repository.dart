@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:orbit_core/src/domain/core/failure.dart';
 import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
+import 'package:orbit_core/src/domain/core/value_objects/local_moment.dart';
 import 'package:orbit_core/src/domain/moods/i_mood_repository.dart';
 import 'package:orbit_core/src/domain/moods/mood_entry.dart';
 import 'package:orbit_core/src/domain/moods/mood_input.dart';
@@ -49,6 +50,17 @@ class FakeMoodRepository implements IMoodRepository {
     index < 0 ? _entries.add(entry) : _entries[index] = entry;
     _changes.add(null);
     return entry;
+  }
+
+  /// Makes a mood logged on its own [interactionId]'s mood after, moved to
+  /// its [moment] (vault: D052).
+  void link(String moodId, String interactionId, LocalMoment moment) {
+    final index = _entries.indexWhere((e) => e.id == moodId);
+    _entries[index] = _entries[index].copyWith(
+      interactionId: interactionId,
+      moment: moment,
+    );
+    _changes.add(null);
   }
 
   /// Keeps [interactionId]'s mood after but unlinks it (vault: Mood log).

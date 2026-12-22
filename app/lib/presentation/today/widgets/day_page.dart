@@ -22,7 +22,7 @@ class DayPage extends StatelessWidget {
     required this.state,
     required this.rowKeys,
     required this.highlightedId,
-    required this.onPicked,
+    required this.onPickedPastDay,
     required this.onTapMood,
     required this.onTapInteraction,
     required this.onBackToToday,
@@ -38,7 +38,7 @@ class DayPage extends StatelessWidget {
 
   /// The entry that just got saved; its row glows briefly.
   final String? highlightedId;
-  final ValueChanged<Score> onPicked;
+  final ValueChanged<Score> onPickedPastDay;
   final ValueChanged<MoodEntry> onTapMood;
   final ValueChanged<Interaction> onTapInteraction;
   final VoidCallback onBackToToday;
@@ -122,7 +122,11 @@ class DayPage extends StatelessWidget {
               ),
             ),
           ),
-        QuickMoodLogger(isToday: state.isToday, onPicked: onPicked),
+        QuickMoodLogger(
+          isToday: state.isToday,
+          onPickedPastDay: onPickedPastDay,
+          onAddDetails: onTapMood,
+        ),
         const SizedBox(height: OrbitSpacing.lg),
         // Nothing to lose yet without a single mood.
         if (state.isToday && state.hasAnyMood) const BackupReminderCard(),

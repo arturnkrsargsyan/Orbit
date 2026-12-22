@@ -31,7 +31,7 @@ abstract final class MoodMapper {
 
   /// A "mood after", saved at the interaction's [moment] and linked to it.
   static MoodEntriesCompanion moodAfterToInsert(
-    MoodAfterInput mood, {
+    WrittenMoodAfter mood, {
     required String interactionId,
     required LocalMoment moment,
     required NewRecordStamp stamp,
@@ -44,10 +44,25 @@ abstract final class MoodMapper {
 
   /// A "mood after", moved along with the interaction's [moment].
   static MoodEntriesCompanion moodAfterToUpdate(
-    MoodAfterInput mood, {
+    WrittenMoodAfter mood, {
     required LocalMoment moment,
     required ChangeStamp stamp,
   }) => _update(moment, mood.score, mood.note, stamp);
+
+  /// A mood logged on its own becoming a "mood after": linked, and moved to
+  /// the interaction's [moment]. What it says stays untouched.
+  static MoodEntriesCompanion existingMoodAfterToUpdate({
+    required String interactionId,
+    required LocalMoment moment,
+    required ChangeStamp stamp,
+  }) => MoodEntriesCompanion(
+    interactionId: Value(interactionId),
+    occurredAt: Value(moment.utcMillis),
+    utcOffsetMinutes: Value(moment.offsetMinutes),
+    updatedAt: Value(stamp.updatedAt),
+    hlc: Value(stamp.hlc),
+    deviceId: Value(stamp.deviceId),
+  );
 
   static MoodEntriesCompanion _insert(
     LocalMoment moment,

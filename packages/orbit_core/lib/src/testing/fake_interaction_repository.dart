@@ -155,29 +155,39 @@ class FakeInteractionRepository implements IInteractionRepository {
     return const Right(unit);
   }
 
-  Failure? _validate(InteractionInput input) => input.participantIds.isEmpty
-      ? const ValidationFailure('Pick at least one person')
-      : null;
+  Failure? _validate(InteractionInput input) {
+    if (input.participantIds.isEmpty) {
+      return const ValidationFailure('Pick at least one person');
+    }
+    if (input.moodAfter case ExistingMoodAfter(:final moodId)) {
+      final exists = _moods.entries.any((m) => m.id == moodId);
+      if (!exists) return NotFoundFailure('No mood $moodId');
+    }
+    return null;
+  }
 
   /// Removing the mood after only unlinks it; changing it edits the same
   /// mood (like the real repository).
   void _saveMoodAfter(String interactionId, InteractionInput input) {
     final existing = _linkedMood(interactionId);
-    final moodAfter = input.moodAfter;
-    if (moodAfter == null) {
-      if (existing != null) _moods.unlinkFrom(interactionId);
-      return;
+    switch (input.moodAfter) {
+      case null:
+        if (existing != null) _moods.unlinkFrom(interactionId);
+      case WrittenMoodAfter(:final score, :final note, :final tagIds):
+        _moods.saveLinked(
+          existingId: existing?.id,
+          interactionId: interactionId,
+          input: MoodInput(
+            moment: input.moment,
+            score: score,
+            note: note,
+            tagIds: tagIds,
+          ),
+        );
+      case ExistingMoodAfter(:final moodId):
+        if (existing != null) _moods.unlinkFrom(interactionId);
+        _moods.link(moodId, interactionId, input.moment);
     }
-    _moods.saveLinked(
-      existingId: existing?.id,
-      interactionId: interactionId,
-      input: MoodInput(
-        moment: input.moment,
-        score: moodAfter.score,
-        note: moodAfter.note,
-        tagIds: moodAfter.tagIds,
-      ),
-    );
   }
 
   Interaction _withMood(Interaction interaction) =>

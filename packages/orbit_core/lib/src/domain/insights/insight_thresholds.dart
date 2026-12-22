@@ -5,6 +5,15 @@ abstract final class InsightThresholds {
   /// How far from an interaction a mood still says something about it.
   static const Duration moodWindow = Duration(hours: 6);
 
+  /// With no mood just before an interaction, it is compared with your
+  /// usual mood: the average of this many days before it (vault: D052).
+  /// A month follows how you've been lately without hanging on one week.
+  static const int usualMoodDays = 30;
+
+  /// Moods in those days before there is a "usual"; fewer would mostly be
+  /// chance.
+  static const int usualMoodMin = 10;
+
   /// Interactions with a mood before and after, to show an effect (as an
   /// early sign) and to call it a finding (Stage 06 answers).
   static const int effectMin = 3;

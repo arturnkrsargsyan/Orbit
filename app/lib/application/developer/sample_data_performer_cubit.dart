@@ -258,7 +258,7 @@ class SampleDataPerformerCubit extends Cubit<SampleDataPerformerState> {
     TagKind.role: ['friend', 'family', 'colleague', 'neighbour', 'mentor'],
     TagKind.feeling: ['love', 'admire', 'trust', 'grateful', 'wary'],
     TagKind.trait: ['kind', 'direct', 'curious', 'funny', 'ambitious'],
-    TagKind.habit: ['early riser', 'always late', 'runs daily', 'reads a lot'],
+    TagKind.habit: ['gym', 'music', 'hiking', 'cooking', 'board games'],
   };
   static const _howWeMet = [
     'At university, same study group',

@@ -76,10 +76,7 @@ class _PersonEffectRowState extends State<PersonEffectRow> {
           spacing: OrbitSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              InsightTexts.basis(mood.count, group: mood.groupCount),
-              style: secondary,
-            ),
+            Text(InsightTexts.effectBasis(mood), style: secondary),
             ConfidenceMeter(insight: effect.mood),
           ],
         ),

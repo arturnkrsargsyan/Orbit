@@ -7,10 +7,10 @@ import 'package:orbit/presentation/core/ui/widgets/score_picker.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Closeness now (always set, 5 to start) and the closeness you'd like
-/// (optional), on the accent scale, with a line on the gap (D028).
-class ClosenessFields extends StatelessWidget {
-  const ClosenessFields({super.key});
+/// The closeness you'd like (optional), with a line on the gap to how it
+/// is now (D028).
+class DesiredClosenessField extends StatelessWidget {
+  const DesiredClosenessField({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,30 +22,18 @@ class ClosenessFields extends StatelessWidget {
       (cubit) => cubit.state.desiredCloseness,
     );
     final gap = PersonLabels.closenessGap(closeness, desired);
-    final labelStyle = context.text.labelLarge?.copyWith(
-      color: context.colors.textSecondary,
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('How close are you now?', style: labelStyle),
-        const SizedBox(height: OrbitSpacing.xs),
-        ScorePicker(
-          selected: closeness,
-          palette: ScorePalette.accent,
-          name: 'Closeness',
-          lowLabel: 'Distant',
-          highLabel: 'Very close',
-          onPicked: form.setCloseness,
-        ),
-        const SizedBox(height: OrbitSpacing.lg),
         Row(
           children: [
             Expanded(
               child: Text(
-                'How close would you like to be? (optional)',
-                style: labelStyle,
+                'How close would you like to be?',
+                style: context.text.labelLarge?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
               ),
             ),
             if (desired != null)
@@ -55,6 +43,7 @@ class ClosenessFields extends StatelessWidget {
               ),
           ],
         ),
+        const SizedBox(height: OrbitSpacing.xs),
         ScorePicker(
           selected: desired,
           palette: ScorePalette.accent,

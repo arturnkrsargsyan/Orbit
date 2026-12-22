@@ -150,7 +150,7 @@ void main() {
     });
 
     test('a mood after is linked on insert and keeps its link on update', () {
-      final mood = MoodAfterInput(score: Score(8), note: 'better');
+      final mood = WrittenMoodAfter(score: Score(8), note: 'better');
 
       final inserted = MoodMapper.moodAfterToInsert(
         mood,

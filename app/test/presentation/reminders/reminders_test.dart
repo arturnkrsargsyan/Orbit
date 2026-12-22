@@ -28,30 +28,52 @@ void main() {
   }
 
   group('a tapped reminder', () {
-    testWidgets('opens a new mood on Today', (tester) async {
+    Finder number(int value) => find.bySemanticsLabel('Mood $value of 10');
+
+    testWidgets('asks for a number, saves it, and Today says so', (
+      tester,
+    ) async {
       final notifications = FakeReminderNotifications();
+      final moods = FakeMoodRepository();
       await pumpOrbitApp(
         tester,
         clock: clock(),
+        moods: moods,
         reminderNotifications: notifications,
+        size: const Size(320, 640),
       );
-      await tester.tap(find.byTooltip('Settings'));
+      // On a past day of Today, then on another tab.
+      await tester.tap(find.byTooltip('Previous day'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('People'));
       await tester.pumpAndSettle();
 
       notifications.tap();
       await tester.pumpAndSettle();
+      expect(find.text('New mood'), findsNothing, reason: 'only the numbers');
+      await tester.tap(number(7).last);
+      await tester.pumpAndSettle();
 
-      expect(find.text('New mood'), findsOneWidget);
+      expect(moods.entries.single.score, Score(7));
+      expect(find.textContaining('Saved 7 at '), findsOneWidget);
+
+      // A second reminder is a second mood, however soon.
+      notifications.tap();
+      await tester.pumpAndSettle();
+      await tester.tap(number(5).last);
+      await tester.pumpAndSettle();
+      expect(moods.entries.map((m) => m.score.value), [7, 5]);
     });
 
-    testWidgets('that started Orbit opens a new mood too', (tester) async {
+    testWidgets('that started Orbit asks too', (tester) async {
       await pumpOrbitApp(
         tester,
         clock: clock(),
         reminderNotifications: FakeReminderNotifications(launchedByTap: true),
       );
 
-      expect(find.text('New mood'), findsOneWidget);
+      expect(find.text('How are you feeling?'), findsNWidgets(2));
+      expect(number(7), findsNWidgets(2), reason: 'the sheet over Today');
     });
   });
 

@@ -32,7 +32,7 @@ abstract final class PeopleEffectCards {
             title: 'Who lifts and drains you',
             needs:
                 'Needs ${InsightThresholds.effectMin} interactions with '
-                'someone, each with a mood logged before and after',
+                'someone, each with ${InsightTexts.effectNeeds}',
           ),
         ),
       ];
@@ -130,7 +130,7 @@ class _LockedPeopleLine extends StatelessWidget {
         title: InsightTexts.count(count, 'more person', 'more people'),
         needs:
             'Show once ${InsightThresholds.effectMin} interactions with '
-            'each have a mood logged before and after',
+            'each have ${InsightTexts.effectNeeds}',
       ),
     );
   }

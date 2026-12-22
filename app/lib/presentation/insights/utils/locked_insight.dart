@@ -60,8 +60,8 @@ final class LockedInsight {
         insight,
         title: title,
         needs:
-            'Needs ${InsightThresholds.effectMin} interactions with a mood '
-            'logged before and after (${insight.count} so far)',
+            'Needs ${InsightThresholds.effectMin} interactions with '
+            '${InsightTexts.effectNeeds} (${insight.count} so far)',
       );
 
   static LockedInsight followThrough(Insight<FollowThrough> insight) =>

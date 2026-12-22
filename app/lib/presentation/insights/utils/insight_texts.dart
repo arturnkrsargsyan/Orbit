@@ -26,6 +26,23 @@ abstract final class InsightTexts {
   static String basis(int n, {String noun = 'interaction', int group = 0}) =>
       'Based on ${count(n, noun)}${group > 0 ? ' · $group in a group' : ''}';
 
+  /// [basis] for a mood effect, with how many had no mood before: "3 of 7
+  /// compared with your usual mood" (vault: D052).
+  static String effectBasis(MoodEffect effect) => [
+    basis(effect.count, group: effect.groupCount),
+    ?usualShare(effect),
+  ].join(' · ');
+
+  /// Null when every interaction had a mood just before it.
+  static String? usualShare(MoodEffect effect) => effect.usualCount == 0
+      ? null
+      : '${effect.usualCount} of ${effect.count} compared with your usual '
+            'mood';
+
+  /// What an interaction needs to count towards a mood effect.
+  static const String effectNeeds =
+      'a mood after, and one before or your usual mood to compare';
+
   /// "10 days", "5 weeks".
   static String span(int days) => days <= _daysUpTo
       ? count(days, 'day')

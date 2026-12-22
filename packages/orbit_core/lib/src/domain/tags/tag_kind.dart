@@ -16,7 +16,8 @@ enum TagKind {
   /// What a person is like: direct, ambitious.
   trait,
 
-  /// What a person does: early riser, always late.
+  /// What a person enjoys: gym, music, skiing. The app calls them interests;
+  /// the stored name stays, so existing data needs no change (vault: D052).
   habit,
 
   /// How you feel about a person: love, admire, trust.

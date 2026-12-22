@@ -53,7 +53,7 @@ class BeforeAfterCard extends StatelessWidget {
       title: 'Mood before and after',
       subtitle: 'Time with people, all kinds',
       trailing: [ChangeChip(change: effect.change)],
-      basis: InsightTexts.basis(effect.count, group: effect.groupCount),
+      basis: InsightTexts.effectBasis(effect),
       children: [
         ScoreCompareBars(
           rows: [

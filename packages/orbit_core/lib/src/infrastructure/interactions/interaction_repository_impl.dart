@@ -162,9 +162,13 @@ class InteractionRepositoryImpl implements IInteractionRepository {
           .into(_db.interactions)
           .insert(InteractionMapper.toInsert(input, stamp));
       await _writeLinks(stamp.id, input, stamp.change);
-      final moodAfter = input.moodAfter;
-      if (moodAfter != null) {
-        await _insertMoodAfter(stamp.id, input.moment, moodAfter);
+      switch (input.moodAfter) {
+        case null:
+          break;
+        case final WrittenMoodAfter mood:
+          await _insertMoodAfter(stamp.id, input.moment, mood);
+        case ExistingMoodAfter(:final moodId):
+          await _linkMood(moodId, stamp.id, input.moment);
       }
       return _load(stamp.id);
     }),
@@ -183,13 +187,17 @@ class InteractionRepositoryImpl implements IInteractionRepository {
       await _writeLinks(id, input, stamp);
 
       final existing = await _linkedMoods(id);
-      final moodAfter = input.moodAfter;
-      if (moodAfter == null) {
-        await _unlinkMoods(id, stamp);
-      } else if (existing.isEmpty) {
-        await _insertMoodAfter(id, input.moment, moodAfter);
-      } else {
-        await _updateMoodAfter(existing.first.id, input.moment, moodAfter);
+      switch (input.moodAfter) {
+        case null:
+          await _unlinkMoods(id, stamp);
+        case final WrittenMoodAfter mood when existing.isEmpty:
+          await _insertMoodAfter(id, input.moment, mood);
+        case final WrittenMoodAfter mood:
+          await _updateMoodAfter(existing.first.id, input.moment, mood);
+        case ExistingMoodAfter(:final moodId):
+          // An interaction has one mood after: an earlier one steps aside.
+          await _unlinkMoods(id, stamp);
+          await _linkMood(moodId, id, input.moment);
       }
       return _load(id);
     }),
@@ -222,9 +230,8 @@ class InteractionRepositoryImpl implements IInteractionRepository {
     final found = await _db.activeIds(_db.people, input.participantIds);
     if (found.length != input.participantIds.length) invalid('Unknown person');
     await _db.requireTags(input.tagIds, _tagKinds);
-    final moodAfter = input.moodAfter;
-    if (moodAfter != null) {
-      await _db.requireTags(moodAfter.tagIds, const {TagKind.mood});
+    if (input.moodAfter case WrittenMoodAfter(:final tagIds)) {
+      await _db.requireTags(tagIds, const {TagKind.mood});
     }
   }
 
@@ -245,7 +252,7 @@ class InteractionRepositoryImpl implements IInteractionRepository {
   Future<void> _insertMoodAfter(
     String interactionId,
     LocalMoment moment,
-    MoodAfterInput mood,
+    WrittenMoodAfter mood,
   ) async {
     final stamp = _stamper.forInsert();
     await _db
@@ -269,7 +276,7 @@ class InteractionRepositoryImpl implements IInteractionRepository {
   Future<void> _updateMoodAfter(
     String moodId,
     LocalMoment moment,
-    MoodAfterInput mood,
+    WrittenMoodAfter mood,
   ) async {
     final stamp = _stamper.forChange();
     await (_db.update(
@@ -278,6 +285,28 @@ class InteractionRepositoryImpl implements IInteractionRepository {
       MoodMapper.moodAfterToUpdate(mood, moment: moment, stamp: stamp),
     );
     await _links.setLinks(_db.moodTagLinks, moodId, mood.tagIds, stamp);
+  }
+
+  /// Turns a mood logged on its own into the interaction's mood after. One
+  /// that already belongs to another interaction is refused: taking it
+  /// would quietly change that one.
+  Future<void> _linkMood(
+    String moodId,
+    String interactionId,
+    LocalMoment moment,
+  ) async {
+    await _db.requireActive(_db.moodEntries, moodId, 'mood');
+    final linked =
+        await (_db.update(
+          _db.moodEntries,
+        )..where((e) => e.id.equals(moodId) & e.interactionId.isNull())).write(
+          MoodMapper.existingMoodAfterToUpdate(
+            interactionId: interactionId,
+            moment: moment,
+            stamp: _stamper.forChange(),
+          ),
+        );
+    if (linked == 0) invalid('This mood belongs to another interaction');
   }
 
   /// Keeps the moods but removes their link to the interaction.

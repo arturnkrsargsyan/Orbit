@@ -56,17 +56,29 @@ void main() {
     expect(find.text('Welcome to Orbit'), findsNothing);
   });
 
-  testWidgets('tapping a number opens the sheet and saves the mood', (
+  /// "Saved 7 at …": the test device writes times its own way.
+  Finder savedLine(int value) => find.textContaining('Saved $value at ');
+
+  testWidgets('a tap on a number saves the mood; details can follow', (
     tester,
   ) async {
     final moods = FakeMoodRepository();
     await pumpOrbitApp(tester, clock: clock(), moods: moods);
+    expect(find.text('Low'), findsOneWidget);
 
-    await tester.tap(scale(7).first);
+    await tester.tap(scale(7));
     await tester.pumpAndSettle();
-    expect(find.text('New mood'), findsOneWidget);
+    expect(find.text('New mood'), findsNothing);
+    expect(moods.entries.single.score, Score(7));
     expect(
-      tester.getSemantics(scale(7).last),
+      moods.entries.single.moment,
+      LocalMoment.fromLocal(DateTime(2026, 12, 12, 15, 30), offset),
+    );
+    expect(savedLine(7), findsOneWidget);
+    expect(find.text('Low'), findsNothing, reason: 'the line replaces it');
+    expect(find.text('Mood 7'), findsOneWidget);
+    expect(
+      tester.getSemantics(scale(7)),
       matchesSemantics(
         label: 'Mood 7 of 10',
         isButton: true,
@@ -75,15 +87,91 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.byType(TextField), 'Good coffee');
-    await tester.tap(find.text('Save mood'));
+    await tester.tap(find.text('Add details'));
     await tester.pumpAndSettle();
-
-    expect(find.text('New mood'), findsNothing);
-    expect(moods.entries.single.score, Score(7));
+    expect(find.text('Edit mood'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Good coffee');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
     expect(moods.entries.single.note, 'Good coffee');
-    expect(find.text('Mood 7'), findsOneWidget);
     expect(find.text('Good coffee'), findsOneWidget);
+  });
+
+  testWidgets('a slip is fixed by tapping again, or undone; at 320 wide', (
+    tester,
+  ) async {
+    final moods = FakeMoodRepository();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      moods: moods,
+      size: const Size(320, 640),
+    );
+    await tester.tap(scale(7));
+    await tester.pumpAndSettle();
+    await tester.tap(scale(8));
+    await tester.pumpAndSettle();
+    expect(moods.entries.single.score, Score(8));
+    expect(savedLine(8), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(moods.entries, isEmpty);
+    expect(savedLine(8), findsNothing);
+    expect(find.text('Low'), findsOneWidget);
+  });
+
+  testWidgets('after a minute, or after leaving Today, a tap is a new mood', (
+    tester,
+  ) async {
+    final moods = FakeMoodRepository();
+    await pumpOrbitApp(tester, clock: clock(), moods: moods);
+    await tester.tap(scale(7));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(savedLine(7), findsNothing);
+
+    // Another tab, another page, another day.
+    final waysOut = <Future<void> Function()>[
+      () async {
+        await tester.tap(find.text('People'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Today').last);
+      },
+      () async {
+        await tester.tap(find.byTooltip('Settings'));
+        await tester.pumpAndSettle();
+        await tester.pageBack();
+      },
+      () async {
+        await tester.tap(find.byTooltip('Previous day'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Back to today'));
+      },
+    ];
+    for (final (index, leaveAndReturn) in waysOut.indexed) {
+      await tester.tap(scale(6));
+      await tester.pumpAndSettle();
+      expect(savedLine(6), findsOneWidget, reason: 'before way $index');
+      await leaveAndReturn();
+      await tester.pumpAndSettle();
+      expect(savedLine(6), findsNothing, reason: 'after way $index');
+    }
+    expect(moods.entries.map((m) => m.score.value), [7, 6, 6, 6]);
+  });
+
+  testWidgets('a tap that couldn’t be saved says so', (tester) async {
+    final moods = FakeMoodRepository()
+      ..failNextWrite = const ValidationFailure('no');
+    await pumpOrbitApp(tester, clock: clock(), moods: moods);
+    await tester.tap(scale(7));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Couldn’t save this mood. Please try again.'),
+      findsOneWidget,
+    );
+    expect(savedLine(7), findsNothing);
   });
 
   testWidgets('a new tag can be added from the sheet', (tester) async {
@@ -91,7 +179,9 @@ void main() {
     final moods = FakeMoodRepository(tags: tags);
     await pumpOrbitApp(tester, clock: clock(), tags: tags, moods: moods);
 
-    await tester.tap(scale(5).first);
+    await tester.tap(scale(5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add details'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add tag'));
     await tester.pumpAndSettle();
@@ -100,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(FilterChip, 'calm'), findsOneWidget);
-    await tester.tap(find.text('Save mood'));
+    await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(moods.entries.single.tags.single.label, 'calm');
   });

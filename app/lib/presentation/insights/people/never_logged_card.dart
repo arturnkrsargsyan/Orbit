@@ -28,6 +28,15 @@ class NeverLoggedCard extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Show people this close and up'),
+        // Less margin than usual: ten numbers in a row need the width on a
+        // phone.
+        insetPadding: const EdgeInsets.all(OrbitSpacing.lg),
+        contentPadding: const EdgeInsets.fromLTRB(
+          OrbitSpacing.md,
+          OrbitSpacing.lg,
+          OrbitSpacing.md,
+          OrbitSpacing.xl,
+        ),
         content: SizedBox(
           width: double.maxFinite,
           child: ScorePicker(

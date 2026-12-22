@@ -23,13 +23,20 @@ abstract class InteractionInput with _$InteractionInput {
   }) = _InteractionInput;
 }
 
-/// The optional "mood after". Saved as a normal mood entry at the
+/// The optional "mood after". Always ends up as a normal mood entry at the
 /// interaction's time, linked to it.
 @freezed
-abstract class MoodAfterInput with _$MoodAfterInput {
+sealed class MoodAfterInput with _$MoodAfterInput {
+  /// Written with the interaction: a new mood, or new values for the one
+  /// it already has.
   const factory MoodAfterInput({
     required Score score,
     String? note,
     @Default(<String>{}) Set<String> tagIds,
-  }) = _MoodAfterInput;
+  }) = WrittenMoodAfter;
+
+  /// A mood logged on its own just before the interaction was (vault: D052).
+  /// It keeps its score, tags and note; only its time and link change, so
+  /// it stops counting as the mood *before*.
+  const factory MoodAfterInput.existing(String moodId) = ExistingMoodAfter;
 }

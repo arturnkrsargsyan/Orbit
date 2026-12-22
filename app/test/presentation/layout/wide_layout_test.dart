@@ -8,6 +8,13 @@ void main() {
   const wide = Size(1200, 800);
   const phone = Size(320, 640);
 
+  /// The mood sheet, on the mood just tapped.
+  Future<void> openMoodSheet(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Mood 7 of 10'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add details'));
+  }
+
   testWidgets('wide: Today reads in the middle, sheets open as dialogs', (
     tester,
   ) async {
@@ -21,7 +28,7 @@ void main() {
     expect(logger.left, greaterThanOrEqualTo(columnLeft));
     expect(logger.left, lessThan(columnLeft + 40));
 
-    await tester.tap(find.bySemanticsLabel('Mood 7 of 10'));
+    await openMoodSheet(tester);
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing);
@@ -45,7 +52,7 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.byTooltip('Settings'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Mood 7 of 10'));
+    await openMoodSheet(tester);
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);

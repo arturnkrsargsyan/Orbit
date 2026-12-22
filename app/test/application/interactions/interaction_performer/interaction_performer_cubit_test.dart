@@ -16,7 +16,6 @@ void main() {
     moment: moment,
     participantIds: const {'ani'},
     rating: Score(7),
-    showsMoodAfter: true,
     moodScore: Score(6),
   );
 

@@ -26,7 +26,8 @@ abstract final class TagKindLabels {
     TagKind.role => 'Roles',
     TagKind.feeling => 'How you feel',
     TagKind.trait => 'Traits',
-    TagKind.habit => 'Habits',
+    // Stored as "habit"; what someone enjoys says more (vault: D052).
+    TagKind.habit => 'Interests',
     TagKind.mood => 'Mood tags',
     TagKind.interaction => 'Interaction tags',
     TagKind.mistake => 'Mistakes',
@@ -39,7 +40,7 @@ abstract final class TagKindLabels {
     TagKind.role => 'Add role',
     TagKind.feeling => 'Add feeling',
     TagKind.trait => 'Add trait',
-    TagKind.habit => 'Add habit',
+    TagKind.habit => 'Add interest',
     TagKind.mood => 'Add mood tag',
     TagKind.interaction => 'Add tag',
     TagKind.mistake => 'Add mistake',
@@ -47,11 +48,11 @@ abstract final class TagKindLabels {
   };
 
   static String hint(TagKind kind) => switch (kind) {
-    TagKind.group => 'LLL, work, book club…',
+    TagKind.group => 'LLL, work, gym…',
     TagKind.role => 'Friend, family, colleague…',
     TagKind.feeling => 'Love, admire, trust…',
-    TagKind.trait => 'Kind, direct, curious…',
-    TagKind.habit => 'Early riser, always late…',
+    TagKind.trait => 'Kind, funny, stubborn, often stressed…',
+    TagKind.habit => 'Gym, music, skiing…',
     TagKind.mood => 'Tired, anxious, calm…',
     TagKind.interaction => 'Deep talk, argument, work…',
     TagKind.mistake => 'Got defensive, interrupted…',

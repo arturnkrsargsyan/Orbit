@@ -12,12 +12,14 @@ void main() {
   );
   late FakeTagRepository tags;
   late FakePersonRepository people;
+  late FakeMoodRepository moods;
   late InteractionFormHolderCubit cubit;
 
   setUp(() {
     tags = FakeTagRepository();
     people = FakePersonRepository(tags: tags, clock: clock);
-    cubit = InteractionFormHolderCubit(people, tags, clock);
+    moods = FakeMoodRepository(tags: tags);
+    cubit = InteractionFormHolderCubit(people, tags, moods, clock);
   });
 
   tearDown(() => cubit.close());
@@ -53,23 +55,112 @@ void main() {
     expect(cubit.state.rating, isNull);
   });
 
-  test('a mood after is saved only once it has a score', () {
+  test('the mood after is a number; tapping it again clears it', () {
     cubit
       ..startNew()
       ..togglePerson('ani')
-      ..showMoodAfter()
-      ..setMoodNote('  lighter  ');
-    expect(cubit.state.toInput()!.moodAfter, isNull);
+      ..setMoodScore(Score(8));
+    expect(cubit.state.toInput()!.moodAfter, MoodAfterInput(score: Score(8)));
 
     cubit.setMoodScore(Score(8));
-    final moodAfter = cubit.state.toInput()!.moodAfter!;
-    expect(moodAfter.score, Score(8));
-    expect(moodAfter.note, 'lighter');
-
-    cubit.removeMoodAfter();
-    expect(cubit.state.showsMoodAfter, isFalse);
-    expect(cubit.state.moodNote, isEmpty);
     expect(cubit.state.toInput()!.moodAfter, isNull);
+  });
+
+  test('asks how you feel now only on today', () {
+    cubit.startNew();
+    expect(cubit.state.asksAboutNow, isTrue);
+    cubit.setWallTime(DateTime(2026, 12, 12, 9));
+    expect(cubit.state.asksAboutNow, isTrue, reason: 'earlier today');
+    cubit.setWallTime(DateTime(2026, 12, 11, 9));
+    expect(cubit.state.asksAboutNow, isFalse);
+    cubit.startNew(day: LocalDate(2026, 12, 10));
+    expect(cubit.state.asksAboutNow, isFalse);
+  });
+
+  group('a mood logged just before', () {
+    /// Logged this many minutes before now, 15:30.
+    Future<MoodEntry> logged(int minutesAgo, {int score = 7}) async =>
+        (await moods.create(
+          MoodInput(
+            moment: LocalMoment(
+              utc: clock.nowUtc().subtract(Duration(minutes: minutesAgo)),
+              offset: offset,
+            ),
+            score: Score(score),
+            note: 'Tea',
+          ),
+        )).getOrElse((f) => throw StateError('$f'));
+
+    Future<void> start({LocalDate? day}) async {
+      cubit
+        ..startNew(day: day)
+        ..togglePerson('ani');
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    test('is offered, and used instead of a second mood', () async {
+      await logged(40, score: 5);
+      final mood = await logged(20);
+      await start();
+      expect(cubit.state.offersRecentMood, isTrue);
+      expect(cubit.state.recentMood?.id, mood.id, reason: 'the newest');
+      expect(cubit.state.toInput()!.moodAfter, isNull, reason: 'only offered');
+
+      cubit.useRecentMood();
+      expect(cubit.state.offersRecentMood, isFalse);
+      expect(cubit.state.shownMoodScore, Score(7));
+      expect(
+        cubit.state.toInput()!.moodAfter,
+        MoodAfterInput.existing(mood.id),
+      );
+    });
+
+    test('finding it is not a change of yours', () async {
+      await logged(20);
+      cubit.startNew();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.offersRecentMood, isTrue);
+      expect(cubit.hasChanges, isFalse);
+    });
+
+    test('another number is a new mood; the same one lets go', () async {
+      await logged(20);
+      await start();
+      cubit
+        ..useRecentMood()
+        ..setMoodScore(Score(8));
+      expect(cubit.state.toInput()!.moodAfter, MoodAfterInput(score: Score(8)));
+      cubit
+        ..setMoodScore(Score(8))
+        ..useRecentMood()
+        ..setMoodScore(Score(7));
+      expect(cubit.state.toInput()!.moodAfter, isNull);
+      expect(cubit.state.offersRecentMood, isTrue, reason: 'offered again');
+    });
+
+    test('60 minutes is the limit', () async {
+      await logged(61);
+      await start();
+      expect(cubit.state.offersRecentMood, isFalse);
+      await logged(60);
+      await start();
+      expect(cubit.state.offersRecentMood, isTrue);
+    });
+
+    test('not at another time, on a past day, or when it is another '
+        'interaction’s', () async {
+      final mood = await logged(20);
+      await start();
+      cubit.setWallTime(DateTime(2026, 12, 12, 9));
+      expect(cubit.state.offersRecentMood, isFalse);
+
+      await start(day: LocalDate(2026, 12, 11));
+      expect(cubit.state.offersRecentMood, isFalse);
+
+      moods.link(mood.id, 'other', mood.moment);
+      await start();
+      expect(cubit.state.offersRecentMood, isFalse);
+    });
   });
 
   test('editing fills everything in, mood after included', () async {
@@ -95,6 +186,7 @@ void main() {
           id: 'm1',
           moment: moment,
           score: Score(7),
+          note: 'Lighter',
           tags: [calm],
         ),
       ),
@@ -102,9 +194,29 @@ void main() {
     expect(cubit.state.isEditing, isTrue);
     expect(cubit.state.type, InteractionType.call);
     expect(cubit.state.tagIds, {work.id});
-    expect(cubit.state.showsMoodAfter, isTrue);
-    expect(cubit.state.moodScore, Score(7));
-    expect(cubit.state.moodTagIds, {calm.id});
+    expect(cubit.state.shownMoodScore, Score(7));
+    expect(cubit.state.hasMoreDetails, isTrue);
+    expect(cubit.hasSavedMood, isTrue);
+    expect(cubit.hasChanges, isFalse);
+
+    // The form shows only the number; the rest of the mood must survive.
+    cubit.setMoodScore(Score(8));
+    expect(
+      cubit.state.toInput()!.moodAfter,
+      MoodAfterInput(score: Score(8), note: 'Lighter', tagIds: {calm.id}),
+    );
+
+    // Edited, then deleted, in its own sheet: stored already.
+    final saved = cubit.state.savedMood!;
+    cubit.savedMoodChanged(saved.copyWith(note: 'Calmer', tags: []));
+    expect(cubit.hasChanges, isFalse);
+    expect(
+      cubit.state.toInput()!.moodAfter,
+      MoodAfterInput(score: Score(7), note: 'Calmer'),
+    );
+    cubit.savedMoodChanged(null);
+    expect(cubit.state.toInput()!.moodAfter, isNull);
+    expect(cubit.hasSavedMood, isFalse);
     expect(cubit.hasChanges, isFalse);
 
     cubit.setDoDifferently('Listen more, talk less');
@@ -126,11 +238,8 @@ void main() {
   test('tags are created with their kind and picked', () async {
     cubit.startNew();
     await cubit.addTag(TagKind.mistake, 'Interrupted');
-    await cubit.addMoodTag('relieved');
     final mistake = tags.tags.firstWhere((t) => t.kind == TagKind.mistake);
-    final mood = tags.tags.firstWhere((t) => t.kind == TagKind.mood);
     expect(cubit.state.tagIds, {mistake.id});
-    expect(cubit.state.moodTagIds, {mood.id});
     expect(await cubit.addTag(TagKind.mistake, '   '), isFalse);
   });
 

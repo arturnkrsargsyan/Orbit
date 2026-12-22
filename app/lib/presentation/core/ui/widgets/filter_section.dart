@@ -13,7 +13,7 @@ class FilterSection extends StatelessWidget {
     TagKind.role: 'Roles',
     TagKind.feeling: 'How you feel',
     TagKind.trait: 'Traits',
-    TagKind.habit: 'Habits',
+    TagKind.habit: 'Interests',
   };
 
   final String title;

@@ -32,7 +32,7 @@ enum LastContactFilter {
 @freezed
 abstract class PeopleFilter with _$PeopleFilter {
   const factory PeopleFilter({
-    /// Role, trait, habit and feeling tags. Tags of the same kind widen the
+    /// Role, trait, interest and feeling tags. Tags of the same kind widen the
     /// list (friend OR colleague); different kinds narrow it (… AND kind).
     @Default(<Tag>{}) Set<Tag> tags,
     @Default(Score.min) int minCloseness,

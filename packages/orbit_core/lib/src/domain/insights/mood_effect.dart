@@ -7,7 +7,9 @@ import 'package:orbit_core/src/domain/moods/mood_entry.dart';
 /// one against the mood just after (vault: D014 Insight rules).
 ///
 /// For one interaction:
-/// - **before** is the latest mood in the [window] before it;
+/// - **before** is the latest mood in the [window] before it, else your
+///   usual mood in the month before it (vault: D052); [usualCount] says how
+///   many used that;
 /// - **after** is its own "mood after", else the earliest mood in the
 ///   [window] after it;
 /// - without both, it gives no data point.
@@ -19,6 +21,7 @@ final class MoodEffect {
   const MoodEffect._({
     required this.count,
     required this.groupCount,
+    required this.usualCount,
     required this.averageBefore,
     required this.averageAfter,
   });
@@ -33,11 +36,16 @@ final class MoodEffect {
   /// sign.
   static const int confidentCount = InsightThresholds.effectConfident;
 
-  /// Interactions that had a mood both before and after.
+  /// Interactions with a mood after, and a mood before or a usual mood to
+  /// compare it with.
   final int count;
 
   /// How many of [count] had more than one person in them.
   final int groupCount;
+
+  /// How many of [count] had no mood just before them and were compared
+  /// with your usual mood instead.
+  final int usualCount;
   final double averageBefore;
   final double averageAfter;
 
@@ -51,7 +59,8 @@ final class MoodEffect {
   @override
   String toString() =>
       'MoodEffect(${averageBefore.toStringAsFixed(1)} → '
-      '${averageAfter.toStringAsFixed(1)}, $count, $groupCount in a group)';
+      '${averageAfter.toStringAsFixed(1)}, $count, $groupCount in a group, '
+      '$usualCount from usual)';
 
   /// Pairs [interactions] with the [moods] around them. [moods] may hold
   /// any moods; only those near an interaction are used.
@@ -73,20 +82,27 @@ final class MoodEffect {
   ) {
     var count = 0;
     var groupCount = 0;
-    var before = 0;
+    var usualCount = 0;
+    var before = 0.0;
     var after = 0;
     for (final interaction in interactions) {
-      final moodBefore = _before(interaction.moment, sorted);
       final moodAfter = interaction.moodAfter ?? _after(interaction, sorted);
-      if (moodBefore == null || moodAfter == null) continue;
+      if (moodAfter == null) continue;
+      final moodBefore = _before(interaction.moment, sorted);
+      final compared =
+          moodBefore?.score.value.toDouble() ??
+          _usual(interaction.moment, sorted);
+      if (compared == null) continue;
       count++;
       if (interaction.participantIds.length > 1) groupCount++;
-      before += moodBefore.score.value;
+      if (moodBefore == null) usualCount++;
+      before += compared;
       after += moodAfter.score.value;
     }
     return MoodEffect._(
       count: count,
       groupCount: groupCount,
+      usualCount: usualCount,
       averageBefore: count == 0 ? 0 : before / count,
       averageAfter: count == 0 ? 0 : after / count,
     );
@@ -105,6 +121,25 @@ final class MoodEffect {
       found = sorted[i];
     }
     return found;
+  }
+
+  /// Your average mood in the days before [moment], or null with too few
+  /// moods to call it usual. Only looks back: moods that came later can't
+  /// have been your usual then.
+  static double? _usual(LocalMoment moment, List<MoodEntry> sorted) {
+    const days = Duration(days: InsightThresholds.usualMoodDays);
+    var count = 0;
+    var sum = 0;
+    for (
+      var i = _firstFrom(sorted, moment.utc.subtract(days));
+      i < sorted.length;
+      i++
+    ) {
+      if (!sorted[i].moment.utc.isBefore(moment.utc)) break;
+      count++;
+      sum += sorted[i].score.value;
+    }
+    return count < InsightThresholds.usualMoodMin ? null : sum / count;
   }
 
   /// The earliest mood strictly after the interaction, within the window.

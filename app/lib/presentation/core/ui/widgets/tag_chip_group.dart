@@ -4,7 +4,7 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Tags of one kind as chips, plus an inline field to add a new one. Used
-/// for mood tags and for a person's roles, traits, habits and feelings.
+/// for mood tags and for a person's roles, traits, interests and feelings.
 ///
 /// Only draws: the caller says which tags exist and are picked, and what
 /// toggling and adding do.

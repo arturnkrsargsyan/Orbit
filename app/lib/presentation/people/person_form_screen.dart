@@ -5,21 +5,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/people/person_performer/person_performer_cubit.dart';
 import 'package:orbit/di/locator.dart';
-import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/discard_changes_dialog.dart';
+import 'package:orbit/presentation/core/ui/widgets/form_save_bar.dart';
 import 'package:orbit/presentation/core/ui/widgets/form_section_title.dart';
+import 'package:orbit/presentation/core/ui/widgets/more_section.dart';
 import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/people/utils/person_labels.dart';
-import 'package:orbit/presentation/people/widgets/closeness_fields.dart';
+import 'package:orbit/presentation/people/widgets/closeness_field.dart';
 import 'package:orbit/presentation/people/widgets/date_draft_field.dart';
+import 'package:orbit/presentation/people/widgets/desired_closeness_field.dart';
 import 'package:orbit/presentation/people/widgets/person_tag_fields.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Add or edit a person. Only the name is needed (closeness starts at 5);
-/// everything else is optional and can come later.
+/// everything else is optional and can come later, most of it under More
+/// (vault: D052).
 @RoutePage()
 class PersonFormScreen extends StatelessWidget implements AutoRouteWrapper {
   const PersonFormScreen({this.person, super.key});
@@ -49,14 +52,31 @@ class PersonFormScreen extends StatelessWidget implements AutoRouteWrapper {
     );
   }
 
+  /// Whether anything that waits under More is filled in for [person].
+  static bool _hasMoreDetails(Person person) =>
+      person.desiredCloseness != null ||
+      person.tags.any((tag) => tag.kind != TagKind.group) ||
+      person.notes != null ||
+      !person.birthday.isEmpty ||
+      !person.metDate.isEmpty ||
+      person.howWeMet != null;
+
   @override
-  Widget build(BuildContext context) => const _PersonFormView();
+  Widget build(BuildContext context) {
+    final editing = person;
+    return _PersonFormView(
+      opensMore: editing != null && _hasMoreDetails(editing),
+    );
+  }
 }
 
 /// Stateful for the text fields' controllers, which keep the cursor where
 /// it is while the cubit holds the values.
 class _PersonFormView extends StatefulWidget {
-  const _PersonFormView();
+  const _PersonFormView({required this.opensMore});
+
+  /// Whether More starts open.
+  final bool opensMore;
 
   @override
   State<_PersonFormView> createState() => _PersonFormViewState();
@@ -79,6 +99,10 @@ class _PersonFormViewState extends State<_PersonFormView> {
     _notes.dispose();
     super.dispose();
   }
+
+  /// Saves the form as it is now, not as of the last rebuild: text typed
+  /// just before tapping counts.
+  void _save() => context.read<PersonPerformerCubit>().save(_form.state);
 
   Future<void> _leave() async {
     if (_form.hasChanges && !await showDiscardChangesDialog(context)) return;
@@ -114,6 +138,7 @@ class _PersonFormViewState extends State<_PersonFormView> {
       orElse: () => false,
     );
     final error = performer.whenOrNull(failure: (message) => message);
+    final onSave = form.canSave && !isBusy ? _save : null;
     final today = LocalMoment.now(Locator.clock).date;
 
     return BlocListener<PersonPerformerCubit, PersonPerformerState>(
@@ -127,11 +152,8 @@ class _PersonFormViewState extends State<_PersonFormView> {
         child: PageShortcuts(
           // Ctrl+S saves, like the Save button (D039).
           shortcuts: {
-            const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
-              if (form.canSave && !isBusy) {
-                context.read<PersonPerformerCubit>().save(_form.state);
-              }
-            },
+            const SingleActivator(LogicalKeyboardKey.keyS, control: true): () =>
+                onSave?.call(),
           },
           child: Scaffold(
             appBar: AppBar(
@@ -141,144 +163,123 @@ class _PersonFormViewState extends State<_PersonFormView> {
                 onPressed: _leave,
               ),
               title: Text(form.isEditing ? 'Edit person' : 'New person'),
-              actions: [
-                TextButton(
-                  onPressed: form.canSave && !isBusy
-                      // The form as it is now, not as of the last rebuild:
-                      // text typed just before tapping counts.
-                      ? () => context.read<PersonPerformerCubit>().save(
-                          _form.state,
-                        )
-                      : null,
-                  child: const Text('Save'),
-                ),
-                const SizedBox(width: OrbitSpacing.sm),
-              ],
             ),
-            body: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                OrbitSpacing.screen,
-                OrbitSpacing.sm,
-                OrbitSpacing.screen,
-                OrbitSpacing.xxxl,
-              ).readable(context),
+            body: Column(
               children: [
-                if (error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: OrbitSpacing.md),
-                    child: Text(
-                      error,
-                      style: context.text.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      OrbitSpacing.screen,
+                      OrbitSpacing.sm,
+                      OrbitSpacing.screen,
+                      OrbitSpacing.xxxl,
+                    ).readable(context),
+                    children: [
+                      TextField(
+                        controller: _name,
+                        autofocus: !form.isEditing,
+                        textCapitalization: TextCapitalization.words,
+                        maxLength: PersonFormHolderCubit.nameMaxLength,
+                        onChanged: _form.setName,
+                        decoration: InputDecoration(
+                          labelText: 'Name',
+                          counterText: '',
+                          helperText: form.hasSameNameAsSomeone
+                              ? 'You already have someone called ${form.name.trim()}'
+                              : null,
+                        ),
                       ),
-                    ),
-                  ),
-                TextField(
-                  controller: _name,
-                  autofocus: !form.isEditing,
-                  textCapitalization: TextCapitalization.words,
-                  maxLength: PersonFormHolderCubit.nameMaxLength,
-                  onChanged: _form.setName,
-                  decoration: InputDecoration(
-                    labelText: 'Name',
-                    counterText: '',
-                    helperText: form.hasSameNameAsSomeone
-                        ? 'You already have someone called ${form.name.trim()}'
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: OrbitSpacing.xl),
-                const ClosenessFields(),
-                const FormSectionTitle('Who they are to you'),
-                // Each group is an island on the map (vault: D048).
-                const PersonTagField(
-                  kind: TagKind.group,
-                  title: 'Groups',
-                  addLabel: 'Add group',
-                  hint: 'LLL, work, book club…',
-                ),
-                const SizedBox(height: OrbitSpacing.lg),
-                const PersonTagField(
-                  kind: TagKind.role,
-                  title: 'Roles',
-                  addLabel: 'Add role',
-                  hint: 'Friend, family, colleague…',
-                ),
-                const SizedBox(height: OrbitSpacing.lg),
-                const PersonTagField(
-                  kind: TagKind.feeling,
-                  title: 'How you feel about them',
-                  addLabel: 'Add feeling',
-                  hint: 'Love, admire, trust…',
-                ),
-                const FormSectionTitle('Character'),
-                const PersonTagField(
-                  kind: TagKind.trait,
-                  title: 'Traits',
-                  addLabel: 'Add trait',
-                  hint: 'Kind, direct, curious…',
-                ),
-                const SizedBox(height: OrbitSpacing.lg),
-                const PersonTagField(
-                  kind: TagKind.habit,
-                  title: 'Habits',
-                  addLabel: 'Add habit',
-                  hint: 'Early riser, always late…',
-                ),
-                const SizedBox(height: OrbitSpacing.lg),
-                TextField(
-                  controller: _notes,
-                  minLines: 2,
-                  maxLines: 6,
-                  maxLength: PersonFormHolderCubit.notesMaxLength,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: _form.setNotes,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes',
-                    alignLabelWithHint: true,
-                    counterText: '',
-                  ),
-                ),
-                const FormSectionTitle('Your history'),
-                DateDraftField(
-                  label: 'Birthday',
-                  draft: form.birthday,
-                  error: form.birthdayError,
-                  preview: form.birthdayError == null && !form.birthday.isEmpty
-                      ? PersonLabels.birthday(
-                          form.birthday.toPartialDate(),
-                          today,
-                        )
-                      : null,
-                  onChanged: _form.setBirthday,
-                ),
-                const SizedBox(height: OrbitSpacing.lg),
-                DateDraftField(
-                  label: 'When you met',
-                  draft: form.metDate,
-                  error: form.metDateError,
-                  preview: form.metDateError == null && !form.metDate.isEmpty
-                      ? PersonLabels.metDate(
-                          form.metDate.toPartialDate(),
-                          today,
-                        )
-                      : null,
-                  onChanged: _form.setMetDate,
-                ),
-                const SizedBox(height: OrbitSpacing.lg),
-                TextField(
-                  controller: _howWeMet,
-                  minLines: 2,
-                  maxLines: 5,
-                  maxLength: PersonFormHolderCubit.howWeMetMaxLength,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: _form.setHowWeMet,
-                  decoration: const InputDecoration(
-                    labelText: 'How you met',
-                    alignLabelWithHint: true,
-                    counterText: '',
+                      const SizedBox(height: OrbitSpacing.xl),
+                      const ClosenessField(),
+                      const SizedBox(height: OrbitSpacing.xl),
+                      // Each group is an island on the map (vault: D048).
+                      const PersonTagField(kind: TagKind.group),
+                      const SizedBox(height: OrbitSpacing.md),
+                      MoreSection(
+                        contents:
+                            'Closeness you’d like, roles, how you feel, traits, '
+                            'interests, notes, birthday, how you met',
+                        startsOpen: widget.opensMore,
+                        canClose:
+                            form.birthdayError == null &&
+                            form.metDateError == null,
+                        children: [
+                          const DesiredClosenessField(),
+                          const SizedBox(height: OrbitSpacing.lg),
+                          const PersonTagField(kind: TagKind.role),
+                          const SizedBox(height: OrbitSpacing.lg),
+                          const PersonTagField(
+                            kind: TagKind.feeling,
+                            title: 'How you feel about them',
+                          ),
+                          const FormSectionTitle('Character'),
+                          const PersonTagField(kind: TagKind.trait),
+                          const SizedBox(height: OrbitSpacing.lg),
+                          const PersonTagField(kind: TagKind.habit),
+                          const SizedBox(height: OrbitSpacing.lg),
+                          TextField(
+                            controller: _notes,
+                            minLines: 2,
+                            maxLines: 6,
+                            maxLength: PersonFormHolderCubit.notesMaxLength,
+                            textCapitalization: TextCapitalization.sentences,
+                            onChanged: _form.setNotes,
+                            decoration: const InputDecoration(
+                              labelText: 'Notes',
+                              alignLabelWithHint: true,
+                              counterText: '',
+                            ),
+                          ),
+                          const FormSectionTitle('Your history'),
+                          DateDraftField(
+                            label: 'Birthday',
+                            draft: form.birthday,
+                            error: form.birthdayError,
+                            preview:
+                                form.birthdayError == null &&
+                                    !form.birthday.isEmpty
+                                ? PersonLabels.birthday(
+                                    form.birthday.toPartialDate(),
+                                    today,
+                                  )
+                                : null,
+                            onChanged: _form.setBirthday,
+                          ),
+                          const SizedBox(height: OrbitSpacing.lg),
+                          DateDraftField(
+                            label: 'When you met',
+                            draft: form.metDate,
+                            error: form.metDateError,
+                            preview:
+                                form.metDateError == null &&
+                                    !form.metDate.isEmpty
+                                ? PersonLabels.metDate(
+                                    form.metDate.toPartialDate(),
+                                    today,
+                                  )
+                                : null,
+                            onChanged: _form.setMetDate,
+                          ),
+                          const SizedBox(height: OrbitSpacing.lg),
+                          TextField(
+                            controller: _howWeMet,
+                            minLines: 2,
+                            maxLines: 5,
+                            maxLength: PersonFormHolderCubit.howWeMetMaxLength,
+                            textCapitalization: TextCapitalization.sentences,
+                            onChanged: _form.setHowWeMet,
+                            decoration: const InputDecoration(
+                              labelText: 'How you met',
+                              alignLabelWithHint: true,
+                              counterText: '',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
+                FormSaveBar(onSave: onSave, error: error),
               ],
             ),
           ),

@@ -57,14 +57,17 @@ void main() {
     expect(find.text('New person'), findsOneWidget);
     expect(
       tester
-          .widget<TextButton>(find.widgetWithText(TextButton, 'Save'))
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
           .onPressed,
       isNull,
     );
+    // The short form: the rest waits under More.
+    expect(find.text('Groups'), findsOneWidget);
+    expect(find.text('Roles'), findsNothing);
 
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Maya');
     await tester.pump();
-    await tester.tap(find.widgetWithText(TextButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(people.people.single.name, 'Maya');
@@ -174,13 +177,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Edit person'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Ani P.');
-    await tester.tap(find.widgetWithText(TextButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     // Back on the page, still scrolled down to the facts.
     await tester.scrollUntilVisible(find.text('Ani P.'), -200);
     expect(find.text('Ani P.'), findsOneWidget);
     expect(data.people.people.first.name, 'Ani P.');
+  });
+
+  testWidgets('More stays open while a date in it needs fixing', (
+    tester,
+  ) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+      size: const Size(320, 640),
+    );
+    await openPeople(tester);
+    await tester.tap(find.text('Add person'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sam');
+
+    final list = find.byType(ListView).last;
+    Future<void> showMore() async {
+      await tester.dragUntilVisible(
+        find.text('More'),
+        list,
+        const Offset(0, -100),
+      );
+      await tester.ensureVisible(find.text('More'));
+      await tester.pumpAndSettle();
+    }
+
+    await showMore();
+    expect(find.textContaining('interests, notes, birthday'), findsOneWidget);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('How close would you like to be?'), findsOneWidget);
+
+    final year = find.widgetWithText(TextField, 'Year').first;
+    await tester.dragUntilVisible(year, list, const Offset(0, -200));
+    await tester.ensureVisible(year);
+    await tester.enterText(year, '19');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'))
+          .onPressed,
+      isNull,
+    );
+    await tester.dragUntilVisible(
+      find.text('More'),
+      list,
+      const Offset(0, 200),
+    );
+    await tester.ensureVisible(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('How close would you like to be?'), findsOneWidget);
   });
 
   testWidgets('closing the form with edits asks first', (tester) async {
@@ -267,6 +326,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
+    // More is open: Ani has details in it.
     await tester.dragUntilVisible(
       find.text('How you met'),
       find.byType(ListView),

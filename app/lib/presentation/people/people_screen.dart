@@ -93,8 +93,8 @@ class PeopleScreen extends StatelessWidget implements AutoRouteWrapper {
                 icon: Icons.people_outline,
                 title: 'No one here yet',
                 message:
-                    'Add the people who matter to you: their character, your '
-                    'history together, and how often you’d like to talk.',
+                    'Add the people who matter to you: their character and '
+                    'your history together.',
                 action: FilledButton.icon(
                   onPressed: () => _addPerson(context),
                   icon: const Icon(Icons.person_add_alt_1_outlined),

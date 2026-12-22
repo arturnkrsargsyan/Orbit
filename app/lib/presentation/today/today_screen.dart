@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/application/moods/quick_mood_performer/quick_mood_performer_cubit.dart';
 import 'package:orbit/application/today/day_watcher/day_watcher_cubit.dart';
 import 'package:orbit/di/locator.dart';
 import 'package:orbit/presentation/core/router/app_router.gr.dart';
@@ -35,7 +36,8 @@ class TodayScreen extends StatelessWidget implements AutoRouteWrapper {
 
 /// Stateful for what only the screen cares about: which way the last day
 /// change went (for the slide), the row to highlight after saving, the row
-/// keys for scrolling to it, and the app-resume listener.
+/// keys for scrolling to it, and the listeners for the app coming back and
+/// for leaving Today.
 class _TodayView extends StatefulWidget {
   const _TodayView();
 
@@ -62,6 +64,16 @@ class _TodayViewState extends State<_TodayView> {
   /// Which way the last day change went: -1 back in time, 1 forward.
   int _direction = 0;
 
+  late final RootStackRouter _router = context.router.root;
+
+  /// Every way out of Today: the router itself reports pages opening over
+  /// it, its history the tab changes.
+  late final Listenable _navigation = Listenable.merge([
+    _router,
+    _router.navigationHistory,
+  ]);
+  late final QuickMoodPerformerCubit _quickMood = context.read();
+
   DayWatcherCubit get _cubit => context.read<DayWatcherCubit>();
 
   @override
@@ -69,12 +81,26 @@ class _TodayViewState extends State<_TodayView> {
     super.initState();
     // Coming back after midnight should show the new today, not yesterday.
     _lifecycle = AppLifecycleListener(onResume: () => _cubit.refreshToday());
+    _navigation.addListener(_forgetQuickMoodElsewhere);
   }
 
   @override
   void dispose() {
+    _navigation.removeListener(_forgetQuickMoodElsewhere);
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// Once Today is left, the last quick mood is settled: coming back, a tap
+  /// means a new one (vault: D052).
+  void _forgetQuickMoodElsewhere() {
+    if (_router.topRoute.name != TodayRoute.name) _quickMood.forget();
+  }
+
+  void _onQuickMood(BuildContext context, QuickMoodPerformerState state) {
+    if (state.failure case final message?) _say(message);
+    // Answered from a reminder while a past day was open.
+    if (state.saved != null) _showDay(_cubit.state.today);
   }
 
   void _go(int direction) {
@@ -175,82 +201,101 @@ class _TodayViewState extends State<_TodayView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<DayWatcherCubit, DayWatcherState>(
-      // A saved entry reaches the list a moment after the form closes;
-      // scroll to it once it is there.
-      listenWhen: (previous, current) =>
-          previous.moods != current.moods ||
-          previous.interactions != current.interactions,
-      listener: (context, state) {
-        if (state.entries.any((e) => e.id == _highlightId)) {
-          _scrollToHighlight();
-        }
-      },
-      builder: (context, state) => PageShortcuts(
-        // ← / → step through days, like the arrows in the header (D039).
-        shortcuts: {
-          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-1),
-          const SingleActivator(LogicalKeyboardKey.arrowRight): () {
-            if (!state.isToday) _go(1);
+    return MultiBlocListener(
+      listeners: [
+        // A saved entry reaches the list a moment after the form closes;
+        // scroll to it once it is there.
+        BlocListener<DayWatcherCubit, DayWatcherState>(
+          listenWhen: (previous, current) =>
+              previous.moods != current.moods ||
+              previous.interactions != current.interactions,
+          listener: (context, state) {
+            if (state.entries.any((e) => e.id == _highlightId)) {
+              _scrollToHighlight();
+            }
           },
-        },
-        child: Scaffold(
-          appBar: TodayHeader(
-            day: state.day,
-            today: state.today,
-            onPickDay: () => _pickDay(state),
-            onPreviousDay: () => _go(-1),
-            onNextDay: () => _go(1),
-          ),
-          floatingActionButton: FloatingActionButton.extended(
-            // No flight between pages: the tabs stay alive side by side, and
-            // several buttons sharing the default hero tag would clash.
-            heroTag: null,
-            onPressed: () => _logInteraction(state.day),
-            icon: const Icon(Icons.forum_outlined),
-            label: const Text('Log interaction'),
-          ),
-          body: GestureDetector(
-            // A sideways swipe moves between days.
-            onHorizontalDragEnd: (details) {
-              final velocity = details.primaryVelocity ?? 0;
-              if (velocity > _swipeVelocity) {
-                _go(-1);
-              } else if (velocity < -_swipeVelocity && !state.isToday) {
-                _go(1);
-              }
+        ),
+        // Going to another day leaves today too.
+        BlocListener<DayWatcherCubit, DayWatcherState>(
+          listenWhen: (previous, current) =>
+              previous.isToday && !current.isToday,
+          listener: (context, state) => _quickMood.forget(),
+        ),
+        BlocListener<QuickMoodPerformerCubit, QuickMoodPerformerState>(
+          listenWhen: (previous, current) =>
+              (current.failure != null &&
+                  previous.failure != current.failure) ||
+              (previous.saved == null && current.saved != null),
+          listener: _onQuickMood,
+        ),
+      ],
+      child: BlocBuilder<DayWatcherCubit, DayWatcherState>(
+        builder: (context, state) => PageShortcuts(
+          // ← / → step through days, like the arrows in the header (D039).
+          shortcuts: {
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-1),
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () {
+              if (!state.isToday) _go(1);
             },
-            child: AnimatedSwitcher(
-              duration: _dayChangeDuration,
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              // Going back in time, the new day comes in from the left and the
-              // old one leaves to the right; forward is the mirror image.
-              transitionBuilder: (child, animation) {
-                final isIncoming = child.key == ValueKey(state.day);
-                final share = isIncoming ? _slideShare : -_slideShare;
-                final from = Offset(share * _direction, 0);
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween(
-                      begin: from,
-                      end: Offset.zero,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                );
+          },
+          child: Scaffold(
+            appBar: TodayHeader(
+              day: state.day,
+              today: state.today,
+              onPickDay: () => _pickDay(state),
+              onPreviousDay: () => _go(-1),
+              onNextDay: () => _go(1),
+            ),
+            floatingActionButton: FloatingActionButton.extended(
+              // No flight between pages: the tabs stay alive side by side, and
+              // several buttons sharing the default hero tag would clash.
+              heroTag: null,
+              onPressed: () => _logInteraction(state.day),
+              icon: const Icon(Icons.forum_outlined),
+              label: const Text('Log interaction'),
+            ),
+            body: GestureDetector(
+              // A sideways swipe moves between days.
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+                if (velocity > _swipeVelocity) {
+                  _go(-1);
+                } else if (velocity < -_swipeVelocity && !state.isToday) {
+                  _go(1);
+                }
               },
-              child: DayPage(
-                key: ValueKey(state.day),
-                state: state,
-                rowKeys: _rowKeys,
-                highlightedId: _highlightId,
-                onPicked: (score) => _openNew(score, state.day),
-                onTapMood: _openEdit,
-                onTapInteraction: _openInteraction,
-                onBackToToday: () => _showDay(state.today),
-                onRetry: _cubit.retry,
+              child: AnimatedSwitcher(
+                duration: _dayChangeDuration,
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                // Going back in time, the new day comes in from the left and the
+                // old one leaves to the right; forward is the mirror image.
+                transitionBuilder: (child, animation) {
+                  final isIncoming = child.key == ValueKey(state.day);
+                  final share = isIncoming ? _slideShare : -_slideShare;
+                  final from = Offset(share * _direction, 0);
+                  return FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: from,
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  );
+                },
+                child: DayPage(
+                  key: ValueKey(state.day),
+                  state: state,
+                  rowKeys: _rowKeys,
+                  highlightedId: _highlightId,
+                  onPickedPastDay: (score) => _openNew(score, state.day),
+                  onTapMood: _openEdit,
+                  onTapInteraction: _openInteraction,
+                  onBackToToday: () => _showDay(state.today),
+                  onRetry: _cubit.retry,
+                ),
               ),
             ),
           ),

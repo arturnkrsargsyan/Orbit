@@ -3,25 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit/application/people/person_form_holder/person_form_holder_cubit.dart';
 import 'package:orbit/application/tags/tags_watcher/tags_watcher_cubit.dart';
 import 'package:orbit/presentation/core/ui/widgets/tag_chip_group.dart';
+import 'package:orbit/presentation/tags/utils/tag_kind_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// One kind of person tag (roles, feelings, traits or habits) as chips,
-/// wired to the form.
+/// One kind of person tag (groups, roles, feelings, traits or interests)
+/// as chips, wired to the form. Its words are the ones Settings uses.
 class PersonTagField extends StatelessWidget {
-  const PersonTagField({
-    required this.kind,
-    required this.title,
-    required this.addLabel,
-    required this.hint,
-    super.key,
-  });
+  const PersonTagField({required this.kind, this.title, super.key});
 
   final TagKind kind;
-  final String title;
-  final String addLabel;
 
-  /// Examples, shown while this kind has no tags yet.
-  final String hint;
+  /// Instead of the kind's own name, where the form has room for more.
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +29,13 @@ class PersonTagField extends StatelessWidget {
     );
     final form = context.read<PersonFormHolderCubit>();
     return TagChipGroup(
-      title: title,
+      title: title ?? TagKindLabels.title(kind),
       tags: tags,
       selectedIds: selected,
       onToggle: form.toggleTag,
       onAdd: (label) => form.addTag(kind, label),
-      addLabel: addLabel,
-      emptyHint: hint,
+      addLabel: TagKindLabels.add(kind),
+      emptyHint: TagKindLabels.hint(kind),
     );
   }
 }

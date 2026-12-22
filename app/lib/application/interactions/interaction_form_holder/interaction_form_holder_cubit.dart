@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -11,12 +13,17 @@ part 'interaction_form_holder_state.dart';
 /// (vault: Log an interaction).
 @injectable
 class InteractionFormHolderCubit extends Cubit<InteractionFormHolderState> {
-  InteractionFormHolderCubit(this._people, this._tags, this._clock)
+  InteractionFormHolderCubit(this._people, this._tags, this._moods, this._clock)
     : super(InteractionFormHolderState(moment: LocalMoment.now(_clock)));
 
   final IPersonRepository _people;
   final ITagRepository _tags;
+  final IMoodRepository _moods;
   final Clock _clock;
+
+  /// A mood logged this shortly before an interaction may be the one felt
+  /// after it, just logged first (vault: D052).
+  static const Duration recentMoodWindow = Duration(minutes: 60);
 
   /// Room for a few honest sentences, the same as a mood note.
   static const int textMaxLength = 800;
@@ -31,6 +38,10 @@ class InteractionFormHolderCubit extends Cubit<InteractionFormHolderState> {
   /// Whether leaving now would lose something the user did.
   bool get hasChanges => state != _baseline;
 
+  /// Whether the interaction being edited has a mood after saved with it,
+  /// whatever the form says now.
+  bool get hasSavedMood => _baseline.savedMood != null;
+
   /// A new interaction, now (or on a past [day]), optionally with
   /// [personId] already picked (logging from a person's page).
   /// [personIds] are picked from the start too (logging a plan).
@@ -38,12 +49,44 @@ class InteractionFormHolderCubit extends Cubit<InteractionFormHolderState> {
     String? personId,
     Set<String> personIds = const {},
     LocalDate? day,
-  }) => _start(
-    InteractionFormHolderState(
-      moment: startMoment(_clock, day: day),
-      participantIds: {?personId, ...personIds},
-    ),
-  );
+  }) {
+    final isToday = day == null || day == LocalMoment.now(_clock).date;
+    _start(
+      InteractionFormHolderState(
+        moment: startMoment(_clock, day: day),
+        participantIds: {?personId, ...personIds},
+        isNow: isToday,
+        isToday: isToday,
+      ),
+    );
+    if (isToday) unawaited(_findRecentMood());
+  }
+
+  /// Looks for the newest mood of the last [recentMoodWindow] that belongs
+  /// to no interaction. Finding one isn't an edit by the user, so it joins
+  /// the baseline too.
+  Future<void> _findRecentMood() async {
+    final now = LocalMoment.now(_clock);
+    final since = LocalMoment(
+      utc: now.utc.subtract(recentMoodWindow),
+      offset: now.offset,
+    );
+    // From the day the window starts on: just after midnight that is
+    // yesterday.
+    final result = await _moods.watchDays(since.date, now.date).first;
+    final recent = result
+        .getOrElse((_) => const [])
+        .where(
+          (mood) =>
+              mood.interactionId == null &&
+              !mood.moment.utc.isBefore(since.utc) &&
+              !mood.moment.utc.isAfter(now.utc),
+        )
+        .lastOrNull;
+    if (recent == null || isClosed) return;
+    _baseline = _baseline.copyWith(recentMood: recent);
+    emit(state.copyWith(recentMood: recent));
+  }
 
   void startEdit(Interaction interaction) {
     final mood = interaction.moodAfter;
@@ -57,10 +100,10 @@ class InteractionFormHolderCubit extends Cubit<InteractionFormHolderState> {
         wentWell: interaction.wentWell ?? '',
         doDifferently: interaction.doDifferently ?? '',
         tagIds: {for (final tag in interaction.tags) tag.id},
-        showsMoodAfter: mood != null,
         moodScore: mood?.score,
-        moodTagIds: {for (final tag in mood?.tags ?? const <Tag>[]) tag.id},
-        moodNote: mood?.note ?? '',
+        savedMood: mood,
+        isNow: false,
+        isToday: interaction.moment.date == LocalMoment.now(_clock).date,
       ),
     );
   }
@@ -118,39 +161,38 @@ class InteractionFormHolderCubit extends Cubit<InteractionFormHolderState> {
   bool setWallTime(DateTime wall) {
     final moment = LocalMoment.fromLocal(wall, state.moment.offset);
     if (moment.utc.isAfter(_clock.nowUtc())) return false;
-    emit(state.copyWith(moment: moment));
+    emit(
+      state.copyWith(
+        moment: moment,
+        isNow: false,
+        isToday: moment.date == LocalMoment.now(_clock).date,
+      ),
+    );
     return true;
   }
 
-  void showMoodAfter() => emit(state.copyWith(showsMoodAfter: true));
-
-  /// Closes the section and forgets what was in it. When editing, saving
-  /// then unlinks the mood (it stays on the timeline; vault: Mood log).
-  void removeMoodAfter() => emit(
+  /// Tapping the shown number again clears it. When editing, saving then
+  /// unlinks the mood (it stays on the timeline; vault: Mood log).
+  ///
+  /// Another number than the recent mood's lets go of that one: it was true
+  /// when it was logged, and this is how it feels now.
+  void setMoodScore(Score score) => emit(
     state.copyWith(
-      showsMoodAfter: false,
-      moodScore: null,
-      moodTagIds: const {},
-      moodNote: '',
+      moodScore: score == state.shownMoodScore ? null : score,
+      usesRecentMood: false,
     ),
   );
 
-  void setMoodScore(Score score) => emit(state.copyWith(moodScore: score));
+  /// Takes the recent mood as the mood after, instead of a second one.
+  void useRecentMood() =>
+      emit(state.copyWith(usesRecentMood: true, moodScore: null));
 
-  void toggleMoodTag(String tagId) =>
-      emit(state.copyWith(moodTagIds: _toggled(state.moodTagIds, tagId)));
-
-  Future<bool> addMoodTag(String label) async {
-    final tag = await _findOrCreate(TagKind.mood, label);
-    if (tag == null) return false;
-    if (!isClosed) {
-      emit(state.copyWith(moodTagIds: {...state.moodTagIds, tag.id}));
-    }
-    return true;
+  /// The saved mood was edited (or with null, deleted) in its own sheet.
+  /// That is stored already, so it is no unsaved change here.
+  void savedMoodChanged(MoodEntry? mood) {
+    _baseline = _baseline.copyWith(savedMood: mood, moodScore: mood?.score);
+    emit(state.copyWith(savedMood: mood, moodScore: mood?.score));
   }
-
-  void setMoodNote(String note) =>
-      emit(state.copyWith(moodNote: _capped(note)));
 
   Future<Tag?> _findOrCreate(TagKind kind, String label) async {
     if (TagLabel.normalise(label).isEmpty) return null;

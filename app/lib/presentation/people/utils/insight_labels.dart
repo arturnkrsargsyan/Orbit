@@ -1,4 +1,5 @@
 import 'package:orbit/presentation/core/utils/date_labels.dart';
+import 'package:orbit/presentation/insights/utils/insight_texts.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Words for the profile's "How it's going": trend summaries and the effect
@@ -75,14 +76,16 @@ abstract final class InsightLabels {
 
   /// "All time · based on 6 interactions · 4 in a group" (Stage 08
   /// answers: group interactions count fully, and say so).
-  static String effectBasis(MoodEffect effect) =>
-      'All time · based on ${effect.count} '
-      '${effect.count == 1 ? 'interaction' : 'interactions'}'
-      '${effect.groupCount > 0 ? ' · ${effect.groupCount} in a group' : ''}';
+  static String effectBasis(MoodEffect effect) => [
+    'All time',
+    'based on ${InsightTexts.count(effect.count, 'interaction')}',
+    if (effect.groupCount > 0) '${effect.groupCount} in a group',
+    ?InsightTexts.usualShare(effect),
+  ].join(' · ');
 
   static String effectNotYet(int count) =>
-      'Shows once ${MoodEffect.minCount} interactions have a mood logged '
-      'before and after ($count so far).';
+      'Shows once ${MoodEffect.minCount} interactions have '
+      '${InsightTexts.effectNeeds} ($count so far).';
 
   /// One decimal, the way averages read naturally: "7.2", "6.0".
   static String number(double value) => value.toStringAsFixed(1);
