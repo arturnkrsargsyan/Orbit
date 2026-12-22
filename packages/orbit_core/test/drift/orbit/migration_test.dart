@@ -26,6 +26,7 @@ void main() {
   const frozenSchemas = {
     1: '1034b3456a302da137a2cafcd6fdef57de73e4a8a2b8a880dbfb90d5b9e1a433',
     2: '9e10299b9afb04a8274b384e37b3f58160c59e89518d29acc0bb52e4ec69f4fc',
+    3: '7f24dff053a74e7fd2e044e73cd98d28559891bdd8110f7176af10d1b8a828c1',
   };
 
   for (final MapEntry(key: version, value: fingerprint)
@@ -89,7 +90,7 @@ void main() {
         "person_id, tag_id) VALUES ($stamp, 'p1', 't1')",
       );
 
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
 
     final tag = await db.select(db.tags).getSingle();
     expect((tag.id, tag.label, tag.kind), ('t1', 'friend', TagKind.role));
@@ -105,5 +106,21 @@ void main() {
     )..where((t) => t.id.equals('t2'))).getSingle();
     expect(group.kind, TagKind.group);
     expect(group.changeSeq, 2, reason: 'the insert trigger is back');
+  });
+
+  test('v2 to v3 keeps tags, unplaced', () async {
+    final schema = await verifier.schemaAt(2);
+    final db = OrbitDatabase(schema.newConnection());
+    addTearDown(db.close);
+    schema.rawDatabase.execute(
+      'INSERT INTO tags (created_at, updated_at, hlc, device_id, id, label, '
+      "kind) VALUES (1, 1, '0001', 'phone', 'g1', 'LLL', 'group')",
+    );
+
+    await verifier.migrateAndValidate(db, 3);
+
+    final tag = await db.select(db.tags).getSingle();
+    expect((tag.id, tag.label, tag.kind), ('g1', 'LLL', TagKind.group));
+    expect(tag.position, isNull);
   });
 }

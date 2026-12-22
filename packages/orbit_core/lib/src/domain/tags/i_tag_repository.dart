@@ -4,7 +4,8 @@ import 'package:orbit_core/src/domain/tags/tag.dart';
 import 'package:orbit_core/src/domain/tags/tag_kind.dart';
 
 abstract interface class ITagRepository {
-  /// Tags of [kind], most used first, then by label. For autocomplete.
+  /// Tags of [kind] in your order (vault: D049); those you haven't placed
+  /// after, most used first, then by label.
   Stream<Result<List<Tag>>> watchByKind(TagKind kind);
 
   /// The existing tag with this label (ignoring case and extra spaces), or
@@ -16,4 +17,9 @@ abstract interface class ITagRepository {
 
   /// Removes the tag and its links. Fails while relations use it as label.
   FutureResult<Unit> delete(String id);
+
+  /// Puts the tags of [kind] in the order of [ids], first to last. [ids]
+  /// must be every active tag of that kind, so nothing is left unplaced
+  /// by accident.
+  FutureResult<Unit> reorder(TagKind kind, List<String> ids);
 }

@@ -10,6 +10,7 @@ import 'package:orbit_core/src/infrastructure/database/database_watch.dart';
 import 'package:orbit_core/src/infrastructure/database/link_writer.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 import 'package:orbit_core/src/infrastructure/database/record_stamper.dart';
+import 'package:orbit_core/src/infrastructure/database/tag_loading.dart';
 import 'package:orbit_core/src/infrastructure/tags/tag_mapper.dart';
 
 @LazySingleton(as: ITagRepository)
@@ -43,7 +44,8 @@ class TagRepositoryImpl implements ITagRepository {
           .customSelect(
             'SELECT t.id AS id, t.label AS label, $_usesSql AS uses FROM tags t '
             'WHERE t.kind = ? AND t.deleted_at IS NULL '
-            'ORDER BY uses DESC, t.label COLLATE NOCASE',
+            'ORDER BY ${TagLoading.orderSql}, uses DESC, '
+            't.label COLLATE NOCASE',
             variables: [Variable.withString(kind.name)],
           )
           .get();
@@ -119,6 +121,36 @@ class TagRepositoryImpl implements ITagRepository {
         _db.moodTagLinks,
       ]) {
         await _links.deleteAllWhere(link, 'tag_id', id, stamp);
+      }
+      return unit;
+    }),
+  );
+
+  @override
+  FutureResult<Unit> reorder(TagKind kind, List<String> ids) => guard(
+    'reorder the tags',
+    () => _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.tags,
+      )..where((t) => t.kind.equalsValue(kind) & t.deletedAt.isNull())).get();
+      final byId = {for (final row in rows) row.id: row};
+      if (ids.length != byId.length ||
+          ids.toSet().length != ids.length ||
+          !ids.every(byId.containsKey)) {
+        invalid('The order must list every ${kind.name} tag once');
+      }
+      final stamp = _stamper.forChange();
+      for (final (position, id) in ids.indexed) {
+        // Only moved tags get a new clock, so sync sends just those.
+        if (byId[id]!.position == position) continue;
+        await (_db.update(_db.tags)..where((t) => t.id.equals(id))).write(
+          TagsCompanion(
+            position: Value(position),
+            updatedAt: Value(stamp.updatedAt),
+            hlc: Value(stamp.hlc),
+            deviceId: Value(stamp.deviceId),
+          ),
+        );
       }
       return unit;
     }),

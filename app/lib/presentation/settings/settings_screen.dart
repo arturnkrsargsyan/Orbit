@@ -19,8 +19,9 @@ import 'package:orbit/presentation/settings/widgets/sample_data_tile.dart';
 import 'package:orbit/presentation/sync/widgets/sync_tiles.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Appearance, sync, the widget, reminders, backup, your data, about, and
-/// the developer tools (vault: Basic screens, D038, D047).
+/// Appearance, sync, the widget, reminders, backup, your data (tags, clear
+/// all), about, and the developer tools (vault: Basic screens, D038, D047,
+/// D049).
 @RoutePage()
 class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
   const SettingsScreen({super.key});
@@ -77,6 +78,16 @@ class SettingsScreen extends StatelessWidget implements AutoRouteWrapper {
           const SectionLabel('Backup'),
           const BackupTiles(),
           const SectionLabel('Your data'),
+          ListTile(
+            leading: const Icon(Icons.sell_outlined),
+            title: const Text('Tags'),
+            subtitle: const Text(
+              'Groups, roles, traits and more: order, add, '
+              'rename, remove',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.router.push(const TagsRoute()),
+          ),
           const ClearAllTile(),
           const SectionLabel('About'),
           ListTile(

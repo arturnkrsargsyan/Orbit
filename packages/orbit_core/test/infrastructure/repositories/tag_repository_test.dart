@@ -80,4 +80,62 @@ void main() {
       isA<ValidationFailure>(),
     );
   });
+
+  group('your order (D049)', () {
+    Future<List<String>> labels(TagKind kind) async => [
+      for (final tag in await h.tags.watchByKind(kind).firstValue()) tag.label,
+    ];
+
+    test('reorder sets the order; a new tag comes after', () async {
+      final a = await h.tag(TagKind.role, 'friend');
+      final b = await h.tag(TagKind.role, 'colleague');
+      final c = await h.tag(TagKind.role, 'mentor');
+      (await h.tags.reorder(TagKind.role, [c.id, a.id, b.id])).orThrow();
+      await h.tag(TagKind.role, 'aunt');
+      expect(await labels(TagKind.role), [
+        'mentor',
+        'friend',
+        'colleague',
+        'aunt',
+      ]);
+    });
+
+    test("a person's tags follow the order", () async {
+      final a = await h.tag(TagKind.trait, 'calm');
+      final b = await h.tag(TagKind.trait, 'witty');
+      final person = await h.person('Ani', tagIds: {a.id, b.id});
+      (await h.tags.reorder(TagKind.trait, [b.id, a.id])).orThrow();
+      final loaded = await h.people.watch(person.id).firstValue();
+      expect(loaded.tags.map((t) => t.label), ['witty', 'calm']);
+    });
+
+    test('the order must list every tag of the kind once', () async {
+      final a = await h.tag(TagKind.habit, 'runs');
+      await h.tag(TagKind.habit, 'reads');
+      expect(
+        (await h.tags.reorder(TagKind.habit, [a.id])).failure(),
+        isA<ValidationFailure>(),
+      );
+      expect(
+        (await h.tags.reorder(TagKind.habit, [a.id, a.id])).failure(),
+        isA<ValidationFailure>(),
+      );
+    });
+
+    test('only moved tags get a new clock, so sync sends just those', () async {
+      final a = await h.tag(TagKind.feeling, 'trust');
+      final b = await h.tag(TagKind.feeling, 'admire');
+      (await h.tags.reorder(TagKind.feeling, [a.id, b.id])).orThrow();
+      Future<Map<String, String>> clocks() async => {
+        for (final row in await h.db.select(h.db.tags).get()) row.id: row.hlc,
+      };
+      final before = await clocks();
+      final c = await h.tag(TagKind.feeling, 'love');
+      (await h.tags.reorder(TagKind.feeling, [a.id, b.id, c.id])).orThrow();
+      final after = await clocks();
+      expect(after[a.id], before[a.id]);
+      expect(after[b.id], before[b.id]);
+      expect(after[c.id], isNot(isNull));
+    });
+  });
 }

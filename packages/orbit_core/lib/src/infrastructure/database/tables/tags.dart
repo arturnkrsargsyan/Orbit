@@ -17,6 +17,11 @@ class Tags extends Table with SyncMetadata {
     kind.isIn([for (final value in TagKind.values) value.name]),
   )();
 
+  /// Where you put it among its kind in Settings → Tags (vault: D049),
+  /// from 0. Null until you order the kind: those come after, most used
+  /// first. Synced, so every device shows your order. Added in schema v3.
+  IntColumn get position => integer().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

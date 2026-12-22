@@ -56,8 +56,9 @@ class OrbitDatabase extends _$OrbitDatabase {
   static const int busyWaitMillis = 5000;
 
   /// v2 (vault: D048 People groups): tags may be of kind `group`.
+  /// v3 (vault: D049 Managing tags): tags have your order, `position`.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -74,6 +75,8 @@ class OrbitDatabase extends _$OrbitDatabase {
       // the new list of kinds. Drift copies every row and puts the index
       // and the change_seq triggers back.
       from1To2: (m, schema) => m.alterTable(TableMigration(schema.tags)),
+      // A new nullable column: existing tags simply have no place yet.
+      from2To3: (m, schema) => m.addColumn(schema.tags, schema.tags.position),
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

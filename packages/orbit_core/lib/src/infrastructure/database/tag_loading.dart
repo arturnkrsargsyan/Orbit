@@ -6,6 +6,10 @@ import 'package:orbit_core/src/infrastructure/database/link_writer.dart';
 import 'package:orbit_core/src/infrastructure/database/orbit_database.dart';
 
 extension TagLoading on OrbitDatabase {
+  /// Your order first (vault: D049); tags you haven't placed come after.
+  /// `IS NULL` sorts false (0) first, so placed tags lead.
+  static const orderSql = 't.position IS NULL, t.position';
+
   /// Active tags linked to each of [ownerIds] through [link], by label.
   Future<Map<String, List<Tag>>> linkedTags(
     LinkTable link,
@@ -18,7 +22,7 @@ extension TagLoading on OrbitDatabase {
       't.label AS label FROM "${link.name}" l JOIN tags t ON t.id = l.tag_id '
       'WHERE l.deleted_at IS NULL AND t.deleted_at IS NULL '
       'AND l.${link.ownerColumn} IN (${List.filled(ids.length, '?').join(', ')}) '
-      'ORDER BY t.label COLLATE NOCASE',
+      'ORDER BY ${TagLoading.orderSql}, t.label COLLATE NOCASE',
       variables: [for (final id in ids) Variable.withString(id)],
     ).get();
     final result = <String, List<Tag>>{};
