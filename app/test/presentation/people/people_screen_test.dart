@@ -1,12 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/people/widgets/people_collapsed_bar.dart';
+import 'package:orbit/presentation/people/widgets/people_view_switch.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
+import '../../helpers/load_inter.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
+  // The slim bar is a close fit; the test font is far wider than Inter.
+  setUpAll(loadInter);
+
   const friend = Tag(id: 'friend', kind: TagKind.role, label: 'friend');
   const kind = Tag(id: 'kind', kind: TagKind.trait, label: 'kind');
   // Midday on 12 December 2026.
@@ -42,8 +48,7 @@ void main() {
   }
 
   Future<void> openPeople(WidgetTester tester) async {
-    await tester.tap(find.text('People'));
-    await tester.pumpAndSettle();
+    await openPeopleList(tester);
   }
 
   testWidgets('adding the first person opens their page', (tester) async {
@@ -76,8 +81,11 @@ void main() {
     expect(find.text('Closeness 5 of 10'), findsOneWidget);
     expect(find.text('Nothing more about Maya yet'), findsOneWidget);
 
+    // Back on the map, with Maya on it.
     await tester.pageBack();
     await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Map of 1 person around you'), findsOneWidget);
+    await showPeopleAs(tester, PeopleView.list);
     expect(find.text('Maya'), findsOneWidget);
     expect(find.text('No contact yet'), findsOneWidget);
   });
@@ -428,6 +436,8 @@ void main() {
         of: find.byType(CustomScrollView),
         matching: find.text('People'),
       ),
+      // The title lets the tap through to the page: that's the point.
+      warnIfMissed: false,
     );
     await tester.pump();
     expect(focused(), isFalse);

@@ -94,14 +94,30 @@ void main() {
     expect(names(), ['Ani']);
   });
 
-  test('last contact: "not in" options include people never contacted', () {
-    cubit.setFilter(
-      const PeopleFilter(lastContact: LastContactFilter.notInTwoWeeks),
-    );
-    expect(names(), ['Ani', 'cleo']);
+  test('last seen: "not in" options include people never met', () {
+    cubit.setFilter(const PeopleFilter(lastSeen: LastSeenFilter.lastMonth));
+    expect(names(), ['Ben', 'cleo']);
 
-    cubit.setFilter(const PeopleFilter(lastContact: LastContactFilter.never));
+    cubit.setFilter(const PeopleFilter(lastSeen: LastSeenFilter.notInAMonth));
     expect(names(), ['Ani']);
+    cubit.setFilter(const PeopleFilter(lastSeen: LastSeenFilter.never));
+    expect(names(), ['Ani']);
+  });
+
+  test('the map: search and filters pick who stands out, archived aside', () {
+    expect(cubit.state.standingOut, isNull);
+
+    cubit.setQuery('e');
+    expect(cubit.state.standingOut, {'ben', 'cleo'});
+    cubit.setFilter(const PeopleFilter(desiredGap: DesiredGapFilter.closer));
+    expect(cubit.state.standingOut, {'ben'});
+
+    // The list shows only archived people; on the map that means nothing.
+    cubit
+      ..setQuery('')
+      ..setFilter(const PeopleFilter(showArchived: true));
+    expect(names(), ['Olga']);
+    expect(cubit.state.standingOut, isNull);
   });
 
   test('archived people show on their own when asked', () {

@@ -87,6 +87,9 @@ void main() {
     expect(find.text('Cleo'), findsOneWidget);
     expect(find.text('Dan'), findsNothing);
 
+    // Built just below the edge counts as found: bring it fully in.
+    await tester.ensureVisible(find.byTooltip('Closeness filter'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Closeness filter'));
     await tester.pumpAndSettle();
     await tester.tap(

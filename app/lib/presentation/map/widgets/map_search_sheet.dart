@@ -5,20 +5,37 @@ import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/core/ui/widgets/person_avatar.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Find someone on the map by name (vault: D037). Completes with their id,
-/// or null when closed.
+/// Find someone on the map by name (vault: D037). It's the same search as
+/// the list's (D054): it opens with [query] and [onQueryChanged] hears every
+/// change, so closing the sheet leaves the matches standing out. Completes
+/// with the id of the person picked, or null when closed.
 Future<String?> showMapSearchSheet(
-  BuildContext context,
-  List<MapPerson> people,
-) => OrbitSheet.show<String>(
+  BuildContext context, {
+  required List<MapPerson> people,
+  required String query,
+  required ValueChanged<String> onQueryChanged,
+}) => OrbitSheet.show<String>(
   context: context,
-  builder: (_) => MapSearchSheet(people: people),
+  builder: (_) => MapSearchSheet(
+    people: people,
+    query: query,
+    onQueryChanged: onQueryChanged,
+  ),
 );
 
 class MapSearchSheet extends StatefulWidget {
-  const MapSearchSheet({required this.people, super.key});
+  const MapSearchSheet({
+    required this.people,
+    required this.query,
+    required this.onQueryChanged,
+    super.key,
+  });
 
   final List<MapPerson> people;
+
+  /// What was searched for already, here or on the list.
+  final String query;
+  final ValueChanged<String> onQueryChanged;
 
   @override
   State<MapSearchSheet> createState() => _MapSearchSheetState();
@@ -29,20 +46,20 @@ class _MapSearchSheetState extends State<MapSearchSheet> {
   /// shows a strip of the map behind it.
   static const double _heightShare = 0.75;
 
-  String _query = '';
+  late final _query = TextEditingController(text: widget.query);
 
-  /// Anyone with a word starting with what's typed, ignoring case:
-  /// "be" finds "Ben Hart" and "Anna Bell".
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  /// Anyone with what's typed in their name, ignoring case, as on the list.
   List<MapPerson> get _matches {
-    final query = _query.trim().toLowerCase();
+    final query = _query.text.trim().toLowerCase();
     final matches = [
       for (final person in widget.people)
-        if (query.isEmpty ||
-            person.person.name
-                .toLowerCase()
-                .split(RegExp(r'\s+'))
-                .any((word) => word.startsWith(query)))
-          person,
+        if (person.person.name.toLowerCase().contains(query)) person,
     ]..sort((a, b) => a.person.name.compareTo(b.person.name));
     return matches;
   }
@@ -62,13 +79,17 @@ class _MapSearchSheetState extends State<MapSearchSheet> {
                 horizontal: OrbitSpacing.screen,
               ),
               child: TextField(
+                controller: _query,
                 autofocus: true,
                 decoration: const InputDecoration(
                   hintText: 'Find someone on the map',
                   prefixIcon: Icon(Icons.search),
                 ),
                 textInputAction: TextInputAction.search,
-                onChanged: (query) => setState(() => _query = query),
+                onChanged: (query) {
+                  setState(() {});
+                  widget.onQueryChanged(query);
+                },
                 onSubmitted: (_) {
                   if (matches.isNotEmpty) {
                     Navigator.pop(context, matches.first.id);

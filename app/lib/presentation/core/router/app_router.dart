@@ -18,7 +18,6 @@ class AppRouter extends RootStackRouter {
         AutoRoute(path: 'today', page: TodayRoute.page, initial: true),
         AutoRoute(path: 'people', page: PeopleRoute.page),
         AutoRoute(path: 'insights', page: InsightsRoute.page),
-        AutoRoute(path: 'map', page: MapRoute.page),
       ],
     ),
     // Above the tabs, so the bottom bar steps aside for a person's page and

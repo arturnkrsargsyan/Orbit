@@ -2,62 +2,6 @@ part of 'people_watcher_cubit.dart';
 
 enum PeopleStatus { inProgress, success, failure }
 
-/// "Desired closeness" as a filter: the gap between how close you are and
-/// how close you'd like to be says more than the number itself (D028).
-enum DesiredGapFilter {
-  /// Desired closeness above closeness.
-  closer,
-
-  /// Desired closeness below closeness.
-  distance,
-
-  /// Desired closeness set and equal to closeness.
-  content,
-}
-
-/// Time since you last spoke. Each option includes people you've never
-/// spoken to, except [never], which shows only them.
-enum LastContactFilter {
-  notInTwoWeeks(days: 14),
-  notInAMonth(days: 30),
-  never(days: null);
-
-  const LastContactFilter({required this.days});
-
-  /// More days than this since the last contact; null for [never].
-  final int? days;
-}
-
-/// What the People list is narrowed to. Empty means everyone not archived.
-@freezed
-abstract class PeopleFilter with _$PeopleFilter {
-  const factory PeopleFilter({
-    /// Role, trait, interest and feeling tags. Tags of the same kind widen the
-    /// list (friend OR colleague); different kinds narrow it (… AND kind).
-    @Default(<Tag>{}) Set<Tag> tags,
-    @Default(Score.min) int minCloseness,
-    @Default(Score.max) int maxCloseness,
-    DesiredGapFilter? desiredGap,
-    LastContactFilter? lastContact,
-    @Default(false) bool showArchived,
-  }) = _PeopleFilter;
-
-  const PeopleFilter._();
-
-  bool get hasClosenessRange =>
-      minCloseness != Score.min || maxCloseness != Score.max;
-
-  /// How many filters are on, for the badge on the filter button.
-  int get activeCount =>
-      tags.length +
-      (hasClosenessRange ? 1 : 0) +
-      (desiredGap == null ? 0 : 1) +
-      (lastContact == null ? 0 : 1) +
-      (showArchived ? 1 : 0);
-
-  bool get isEmpty => activeCount == 0;
-}
-
 @freezed
 abstract class PeopleWatcherState with _$PeopleWatcherState {
   const factory PeopleWatcherState({
@@ -99,14 +43,42 @@ abstract class PeopleWatcherState with _$PeopleWatcherState {
   /// Whether anyone was ever added (archived people count).
   bool get hasAnyone => people.isNotEmpty;
 
+  bool get _isSearching => query.trim().isNotEmpty;
+
+  /// Who stands out on the map: the same search and filters as [visible],
+  /// less the archived part. Null without any, when everyone does.
+  Set<String>? get standingOut {
+    if (!_isSearching && filter.onMap.isEmpty) return null;
+    return {
+      for (final person in people)
+        if (_passes(person, filter.onMap)) person.id,
+    };
+  }
+
+  /// The tags people have, by kind, A to Z, for the filter sheet: no chip
+  /// that would match nobody.
+  Map<TagKind, List<Tag>> get usedTags {
+    final byKind = <TagKind, Set<Tag>>{};
+    for (final person in people) {
+      for (final tag in person.tags) {
+        (byKind[tag.kind] ??= {}).add(tag);
+      }
+    }
+    return {
+      for (final MapEntry(key: kind, value: tags) in byKind.entries)
+        kind: tags.toList()
+          ..sort(
+            (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+          ),
+    };
+  }
+
   /// The list as shown: searched, filtered and sorted. Done in memory, which
   /// stays instant for the few hundred people anyone tracks.
   List<Person> get visible {
-    final search = query.trim().toLowerCase();
     final shown = [
       for (final person in people)
-        if (person.name.toLowerCase().contains(search) && _passes(person))
-          person,
+        if (_passes(person, filter)) person,
     ];
     int byName(Person a, Person b) =>
         a.name.toLowerCase().compareTo(b.name.toLowerCase());
@@ -129,42 +101,11 @@ abstract class PeopleWatcherState with _$PeopleWatcherState {
     });
   }
 
-  bool _passes(Person person) {
-    if (person.isArchived != filter.showArchived) return false;
-
-    final closeness = person.closeness.value;
-    if (closeness < filter.minCloseness || closeness > filter.maxCloseness) {
-      return false;
-    }
-
-    final gap = filter.desiredGap;
-    if (gap != null) {
-      final desired = person.desiredCloseness?.value;
-      if (desired == null) return false;
-      final matches = switch (gap) {
-        DesiredGapFilter.closer => desired > closeness,
-        DesiredGapFilter.distance => desired < closeness,
-        DesiredGapFilter.content => desired == closeness,
-      };
-      if (!matches) return false;
-    }
-
-    final contactFilter = filter.lastContact;
-    if (contactFilter != null) {
-      final last = lastContacts[person.id];
-      final days = contactFilter.days;
-      final matches = days == null
-          ? last == null
-          : last == null || last.date.daysUntil(today) > days;
-      if (!matches) return false;
-    }
-
-    // Same kind: any of them. Different kinds: all of them.
-    final personTagIds = {for (final tag in person.tags) tag.id};
-    final byKind = <TagKind, Set<String>>{};
-    for (final tag in filter.tags) {
-      (byKind[tag.kind] ??= {}).add(tag.id);
-    }
-    return byKind.values.every((ids) => ids.any(personTagIds.contains));
-  }
+  bool _passes(Person person, PeopleFilter filter) =>
+      person.name.toLowerCase().contains(query.trim().toLowerCase()) &&
+      filter.matches(
+        person,
+        lastSeen: lastContacts[person.id]?.date,
+        today: today,
+      );
 }

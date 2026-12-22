@@ -3,6 +3,7 @@ import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
 import 'package:orbit/presentation/map/widgets/map_group_names.dart';
 import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
+import 'package:orbit/presentation/map/widgets/map_person_names.dart';
 import 'package:orbit/presentation/map/widgets/map_selection.dart';
 import 'package:orbit/presentation/map/widgets/map_stars.dart';
 import 'package:orbit/presentation/map/widgets/map_style.dart';
@@ -10,8 +11,8 @@ import 'package:orbit/presentation/map/widgets/map_texts.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// Draws the map as the camera sees it (vault: D037): the star field,
-/// faint orbits, group areas, relation lines, you, the dots, and the
-/// labels each zoom level shows. With Connections on, everyone but the
+/// faint orbits, group areas, relation lines, you, the dots, first names
+/// and group names, each on top of the last. With Connections on, everyone but the
 /// focused person and those they're related to steps back; with a filter
 /// on, everyone it leaves out does.
 class MapPainter extends CustomPainter {
@@ -37,10 +38,8 @@ class MapPainter extends CustomPainter {
   /// two letters can't be read.
   static const double initialsMinRadius = 9;
 
-  /// Full names show from this zoom in; further out they'd overlap.
-  static const double namesZoom = 1.4;
-
-  static const double _lineWidth = 1;
+  /// A thread, not a stroke: who knows whom at a glance, behind everyone.
+  static const double _lineWidth = 0.7;
 
   /// A picked line, or the focused person's lines: wider, in the accent.
   static const double _litLineWidth = 2;
@@ -122,7 +121,6 @@ class MapPainter extends CustomPainter {
     _paintLines(canvas, visible, lit);
     _paintYou(canvas);
 
-    final showNames = zoom >= namesZoom;
     for (final person in map.people) {
       final spot = spotOf(person.id);
       if (!visible.contains(Offset(spot.x, spot.y))) continue;
@@ -149,17 +147,52 @@ class MapPainter extends CustomPainter {
             ..strokeWidth = _ringWidth,
         );
       }
-      // With Connections on, the people in focus are named at any zoom,
-      // so you can see who to hop to.
-      if (isLit && (showNames || lit != null)) {
-        final name = texts.names[person.id]!;
-        name.paint(canvas, centre + Offset(-name.width / 2, radius + _nameGap));
-      }
     }
 
-    // Last, so names stay on top of dots and lines. With Connections on
-    // the focus is people, not groups.
-    if (lit == null) _paintGroupNames(canvas, size, onScreen);
+    // After every dot, so names stay on top of dots and lines. With
+    // Connections on the focus is people, not groups.
+    final pills = lit == null
+        ? _placeGroupNames(size, onScreen)
+        : const <String, Rect>{};
+    _paintNames(canvas, size, lit, pills.values);
+    _paintGroupNames(canvas, onScreen, pills);
+  }
+
+  /// First names under the dots that stand out. Placed for everyone and
+  /// not only for those in view, so panning never makes a name come or go.
+  void _paintNames(
+    Canvas canvas,
+    Size size,
+    Set<String>? lit,
+    Iterable<Rect> pills,
+  ) {
+    final candidates = [
+      for (final person in map.people)
+        if (_stands(person.id, lit))
+          PersonNameCandidate(
+            id: person.id,
+            closeness: person.closeness,
+            rect: _nameRect(person.id),
+            isPicked: person.id == selection.personId,
+          ),
+    ];
+    final shown = MapPersonNames.place(candidates);
+    final screen = Offset.zero & size;
+    for (final name in candidates) {
+      if (!shown.contains(name.id) || !name.rect.overlaps(screen)) continue;
+      // Half a name sticking out from under a group's pill helps nobody.
+      if (pills.any(name.rect.overlaps)) continue;
+      texts.names[name.id]!.paint(canvas, name.rect.topLeft);
+    }
+  }
+
+  Rect _nameRect(String personId) {
+    final spot = spotOf(personId);
+    final text = texts.names[personId]!;
+    final under =
+        camera.toScreen(Offset(spot.x, spot.y)) +
+        Offset(-text.width / 2, spot.radius * camera.zoom + _nameGap);
+    return under & text.size;
   }
 
   void _paintOrbits(Canvas canvas) {
@@ -241,25 +274,28 @@ class MapPainter extends CustomPainter {
     }
   }
 
-  /// Group names at every zoom, in their group's colour, never
-  /// overlapping: see [MapGroupNames].
-  void _paintGroupNames(Canvas canvas, Size size, List<MapArea> onScreen) {
+  /// Group id → its pill, never overlapping: see [MapGroupNames].
+  Map<String, Rect> _placeGroupNames(Size size, List<MapArea> onScreen) =>
+      MapGroupNames.place([
+        for (final area in onScreen)
+          GroupNameCandidate(
+            id: area.group.id,
+            people: area.group.personIds.length,
+            area: area.bounds,
+            top: area.top,
+            bottom: area.bottom,
+            size: _pillPadding.inflateSize(texts.groups[area.group.id]!.size),
+          ),
+      ], size);
+
+  /// Group names at every zoom, in their group's colour.
+  void _paintGroupNames(
+    Canvas canvas,
+    List<MapArea> onScreen,
+    Map<String, Rect> pills,
+  ) {
     final tones = {for (final area in onScreen) area.group.id: area.tone};
-    final candidates = [
-      for (final area in onScreen)
-        GroupNameCandidate(
-          id: area.group.id,
-          people: area.group.personIds.length,
-          area: area.bounds,
-          top: area.top,
-          bottom: area.bottom,
-          size: _pillPadding.inflateSize(texts.groups[area.group.id]!.size),
-        ),
-    ];
-    for (final MapEntry(key: id, value: pill) in MapGroupNames.place(
-      candidates,
-      size,
-    ).entries) {
+    for (final MapEntry(key: id, value: pill) in pills.entries) {
       final tone = tones[id]!;
       final rounded = RRect.fromRectAndRadius(
         pill,

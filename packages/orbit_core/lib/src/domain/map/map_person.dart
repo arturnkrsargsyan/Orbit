@@ -3,7 +3,7 @@ import 'package:orbit_core/src/domain/insights/person_effect.dart';
 import 'package:orbit_core/src/domain/people/person.dart';
 
 /// How long ago you last met someone, which the map shows as fading
-/// (vault: D037, on trial).
+/// (vault: D037, D055).
 enum MapRecency {
   /// Met within [MapPerson.recentDays].
   recent,

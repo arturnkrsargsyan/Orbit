@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
@@ -84,8 +85,7 @@ void main() {
   }
 
   Future<void> openAni(WidgetTester tester) async {
-    await tester.tap(find.text('People'));
-    await tester.pumpAndSettle();
+    await openPeopleList(tester);
     await tester.tap(find.text('Ani'));
     await tester.pumpAndSettle();
   }

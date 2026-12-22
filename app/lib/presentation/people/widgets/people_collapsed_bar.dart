@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/frosted_background.dart';
 import 'package:orbit/presentation/people/widgets/people_filter_button.dart';
 import 'package:orbit/presentation/people/widgets/people_sort_button.dart';
+import 'package:orbit/presentation/people/widgets/people_view_switch.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// The slim frosted bar that replaces the People title and search once they
-/// have scrolled away: a small title and the same actions, with search as
-/// an icon that takes you back to the field.
+/// have scrolled away: the Map | List switch and the same actions, with
+/// search as an icon that takes you back to the field. The lit tab already
+/// says People, so the title gives its place to the switch.
 class PeopleCollapsedBar extends StatelessWidget {
   const PeopleCollapsedBar({
     required this.sort,
@@ -16,6 +17,7 @@ class PeopleCollapsedBar extends StatelessWidget {
     required this.onSearch,
     required this.onSortChanged,
     required this.onOpenFilters,
+    required this.onViewChanged,
     super.key,
   });
 
@@ -24,6 +26,7 @@ class PeopleCollapsedBar extends StatelessWidget {
   final VoidCallback onSearch;
   final ValueChanged<PeopleSort> onSortChanged;
   final VoidCallback onOpenFilters;
+  final ValueChanged<PeopleView> onViewChanged;
 
   /// A standard toolbar: the smallest that keeps 48 px tap targets.
   static const double height = kToolbarHeight;
@@ -44,10 +47,12 @@ class PeopleCollapsedBar extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    'People',
-                    style: context.text.titleLarge,
-                    overflow: TextOverflow.ellipsis,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: PeopleViewSwitch(
+                      view: PeopleView.list,
+                      onChanged: onViewChanged,
+                    ),
                   ),
                 ),
                 IconButton(

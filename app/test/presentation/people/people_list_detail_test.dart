@@ -5,6 +5,7 @@ import 'package:orbit/presentation/people/widgets/person_details.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
@@ -29,8 +30,7 @@ void main() {
   );
 
   Future<void> openPeople(WidgetTester tester) async {
-    await tester.tap(find.text('People').first);
-    await tester.pumpAndSettle();
+    await openPeopleList(tester);
   }
 
   testWidgets('wide: a click opens the person beside the list', (tester) async {

@@ -22,6 +22,7 @@ class MapStyle {
     required this.name,
     required this.groupName,
     required this.surface,
+    required this.background,
     required this.groupTones,
   });
 
@@ -42,12 +43,21 @@ class MapStyle {
       orbit: colors.border,
       star: colors.textSecondary,
       initials: text.labelLarge!.copyWith(fontWeight: FontWeight.w600),
-      name: text.labelSmall!.copyWith(color: colors.textSecondary),
+      name: text.labelSmall!.copyWith(
+        color: colors.textSecondary,
+        // A soft edge in the background's colour, so a name stays readable
+        // where it crosses a line or someone else's dot.
+        shadows: [
+          for (var i = 0; i < _nameHalos; i++)
+            Shadow(color: colors.background, blurRadius: _nameHaloBlur),
+        ],
+      ),
       groupName: text.labelMedium!.copyWith(
         color: colors.textPrimary,
         fontWeight: FontWeight.w600,
       ),
       surface: colors.surface,
+      background: colors.background,
       groupTones: colors.groupTones,
     );
   }
@@ -68,7 +78,12 @@ class MapStyle {
   /// Lines stay behind the dots: visible, never louder than a dot.
   static const double _lineOpacity = 0.4;
 
-  /// Dot strength by how long since you met (vault: D037, on trial).
+  /// One soft shadow is too thin to hide a line; two are enough.
+  static const int _nameHalos = 2;
+  static const double _nameHaloBlur = 3;
+
+  /// Dot strength by how long since you met (vault: D037, D055). Only the
+  /// circle fades; names and initials stay readable.
   static const double _recentOpacity = 1;
   static const double _fadingOpacity = 0.6;
   static const double _fadedOpacity = 0.35;
@@ -89,6 +104,9 @@ class MapStyle {
 
   /// Behind a group's name, under its colour.
   final Color surface;
+
+  /// What a faded dot fades into.
+  final Color background;
 
   /// One picked per group by [toneOf].
   final List<Color> groupTones;
@@ -112,19 +130,24 @@ class MapStyle {
 
   /// The dot's colour: does time with them usually lift you, drain you, or
   /// neither (or is there too little to tell).
-  Color dotOf(MapPerson person) {
-    final base = switch (person.lift) {
-      Lift.lifts => lifts,
-      Lift.drains => drains,
-      Lift.steady || null => neutral,
-    };
-    return base.withValues(alpha: opacityOf(person.recency));
-  }
+  ///
+  /// Faded into the background but still opaque, so no line shows through
+  /// under the initials.
+  Color dotOf(MapPerson person) => Color.alphaBlend(
+    liftColor(person.lift).withValues(alpha: opacityOf(person.recency)),
+    background,
+  );
 
-  /// Initials that read on [dotOf], faded the same.
-  Color initialsOn(MapPerson person) =>
-      ColorContrast.textOn(dotOf(person).withValues(alpha: 1))
-          .withValues(alpha: opacityOf(person.recency));
+  /// A dot's colour at full strength.
+  Color liftColor(Lift? lift) => switch (lift) {
+    Lift.lifts => lifts,
+    Lift.drains => drains,
+    Lift.steady || null => neutral,
+  };
+
+  /// Initials at full strength, in whichever text colour reads on the
+  /// circle as faded.
+  Color initialsOn(MapPerson person) => ColorContrast.textOn(dotOf(person));
 
   static double opacityOf(MapRecency recency) => switch (recency) {
     MapRecency.recent => _recentOpacity,
@@ -147,6 +170,7 @@ class MapStyle {
       other.name == name &&
       other.groupName == groupName &&
       other.surface == surface &&
+      other.background == background &&
       listEquals(other.groupTones, groupTones);
 
   @override
@@ -163,6 +187,7 @@ class MapStyle {
     name,
     groupName,
     surface,
+    background,
     Object.hashAll(groupTones),
   );
 }

@@ -2,9 +2,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/ui/widgets/sliding_segments.dart';
+import 'package:orbit/presentation/home_shell/widgets/home_tab.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 /// Saturday 12 December 2026, noon UTC.
@@ -101,8 +103,7 @@ class InsightsWorld {
       plans: plans,
       size: size,
     );
-    await tester.tap(find.text('Insights').first);
-    await tester.pumpAndSettle();
+    await openTab(tester, HomeTab.insights);
   }
 }
 

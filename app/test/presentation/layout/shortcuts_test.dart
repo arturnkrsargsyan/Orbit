@@ -2,12 +2,15 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/insights/insights_screen.dart';
 import 'package:orbit/presentation/map/widgets/map_hover_name.dart';
+import 'package:orbit/presentation/map/widgets/map_search_sheet.dart';
 import 'package:orbit/presentation/map/widgets/map_view.dart';
-import 'package:orbit/presentation/people/widgets/people_list.dart';
+import 'package:orbit/presentation/people/widgets/people_view_switch.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
@@ -38,12 +41,12 @@ void main() {
     ],
   );
 
-  testWidgets('Ctrl+1–4 switch tabs', (tester) async {
+  testWidgets('Ctrl+1–3 switch tabs', (tester) async {
     await pumpOrbitApp(tester, size: wide, people: people());
     await ctrl(tester, LogicalKeyboardKey.digit2);
-    expect(find.byType(PeopleList), findsOneWidget);
-    await ctrl(tester, LogicalKeyboardKey.digit4);
     expect(find.byType(MapView), findsOneWidget);
+    await ctrl(tester, LogicalKeyboardKey.digit3);
+    expect(find.byType(InsightsScreen), findsOneWidget);
     await ctrl(tester, LogicalKeyboardKey.digit1);
     expect(find.text('How are you feeling?'), findsOneWidget);
   });
@@ -80,7 +83,13 @@ void main() {
   ) async {
     await pumpOrbitApp(tester, size: wide, people: people());
     await ctrl(tester, LogicalKeyboardKey.digit2);
+    // Behind the map the list's own Ctrl+F stays quiet: one sheet opens.
     await ctrl(tester, LogicalKeyboardKey.keyF);
+    expect(find.byType(MapSearchSheet), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.escape);
+    await showPeopleAs(tester, PeopleView.list);
+    await ctrl(tester, LogicalKeyboardKey.keyF);
+    expect(find.byType(MapSearchSheet), findsNothing);
     final focused = FocusManager.instance.primaryFocus?.context;
     expect(focused?.findAncestorWidgetOfExactType<TextField>(), isNotNull);
 
@@ -93,7 +102,7 @@ void main() {
 
   testWidgets('the Map names a person under the mouse', (tester) async {
     await pumpOrbitApp(tester, size: wide, people: people());
-    await ctrl(tester, LogicalKeyboardKey.digit4);
+    await ctrl(tester, LogicalKeyboardKey.digit2);
     final view = find.byType(MapView);
     final spot = tester.widget<MapView>(view).layout.spots['ani']!;
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);

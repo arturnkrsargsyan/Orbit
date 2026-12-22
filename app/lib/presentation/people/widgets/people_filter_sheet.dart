@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/filter_choices.dart';
@@ -8,14 +7,17 @@ import 'package:orbit/presentation/core/ui/widgets/orbit_sheet.dart';
 import 'package:orbit/presentation/people/widgets/people_filter_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// Opens the People filters. Changes are a draft until "Show N people", so
-/// the count says what you'll get before you leave the sheet. Returns the
-/// new filter, or null when dismissed.
+/// Opens the People filters, the same for the list and the map. Changes are
+/// a draft until "Show N people", so the count says what you'll get before
+/// you leave the sheet. Returns the new filter, or null when dismissed.
+///
+/// [onMap] leaves out what the map can't show: archived people.
 Future<PeopleFilter?> showPeopleFilterSheet(
   BuildContext context, {
   required PeopleFilter filter,
   required Map<TagKind, List<Tag>> tags,
   required int Function(PeopleFilter) countFor,
+  bool onMap = false,
 }) => OrbitSheet.showDraggable<PeopleFilter>(
   context: context,
   // The list drives the sheet: pulling down from its top slides the whole
@@ -27,6 +29,7 @@ Future<PeopleFilter?> showPeopleFilterSheet(
     initial: filter,
     tags: tags,
     countFor: countFor,
+    onMap: onMap,
     scrollController: scrollController,
   ),
 );
@@ -36,6 +39,7 @@ class _PeopleFilterSheet extends StatefulWidget {
     required this.initial,
     required this.tags,
     required this.countFor,
+    required this.onMap,
     this.scrollController,
   });
 
@@ -50,6 +54,7 @@ class _PeopleFilterSheet extends StatefulWidget {
   final PeopleFilter initial;
   final Map<TagKind, List<Tag>> tags;
   final int Function(PeopleFilter) countFor;
+  final bool onMap;
 
   /// Drags the sheet on phones; null in a dialog.
   final ScrollController? scrollController;
@@ -99,6 +104,13 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
                   ),
                 ],
               ),
+              if (widget.onMap)
+                Text(
+                  'Everyone else fades, so the map stays where it is.',
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
               for (final MapEntry(key: kind, value: title)
                   in FilterSection.tagKindTitles.entries)
                 if (widget.tags[kind] case final tags? when tags.isNotEmpty)
@@ -150,23 +162,25 @@ class _PeopleFilterSheetState extends State<_PeopleFilterSheet> {
                 ),
               ),
               FilterSection(
-                title: 'Last contact',
-                child: FilterChoices<LastContactFilter>(
-                  labels: PeopleFilterLabels.lastContact,
-                  selected: _draft.lastContact,
-                  onSelected: (contact) =>
-                      _update(_draft.copyWith(lastContact: contact)),
+                title: 'Last seen',
+                child: FilterChoices<LastSeenFilter>(
+                  labels: PeopleFilterLabels.lastSeen,
+                  selected: _draft.lastSeen,
+                  onSelected: (seen) =>
+                      _update(_draft.copyWith(lastSeen: seen)),
                 ),
               ),
-              const SizedBox(height: OrbitSpacing.md),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Show archived people'),
-                subtitle: const Text('Only them, instead of everyone else'),
-                value: _draft.showArchived,
-                onChanged: (show) =>
-                    _update(_draft.copyWith(showArchived: show)),
-              ),
+              if (!widget.onMap) ...[
+                const SizedBox(height: OrbitSpacing.md),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Show archived people'),
+                  subtitle: const Text('Only them, instead of everyone else'),
+                  value: _draft.showArchived,
+                  onChanged: (show) =>
+                      _update(_draft.copyWith(showArchived: show)),
+                ),
+              ],
             ],
           ),
         ),

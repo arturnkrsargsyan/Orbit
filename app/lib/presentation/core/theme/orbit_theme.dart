@@ -158,32 +158,6 @@ abstract final class OrbitTheme {
           borderSide: BorderSide(color: c.accent, width: 1.5),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: c.surface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        height: 68,
-        indicatorColor: c.accentSoft,
-        indicatorShape: const StadiumBorder(),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        // The selected icon takes the accent, so the clay shows in the
-        // chrome and not only as its dark tint.
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            size: 24,
-            color: states.contains(WidgetState.selected)
-                ? c.accent
-                : c.textSecondary,
-          ),
-        ),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => textTheme.labelMedium?.copyWith(
-            color: states.contains(WidgetState.selected)
-                ? c.textPrimary
-                : c.textSecondary,
-          ),
-        ),
-      ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: c.surface,
         elevation: 0,

@@ -7,11 +7,11 @@ class ColorDot extends StatelessWidget {
 
   final Color color;
 
-  static const double _size = 8;
+  static const double size = 8;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: _size,
+    dimension: size,
     child: DecoratedBox(
       decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     ),

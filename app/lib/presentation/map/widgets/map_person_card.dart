@@ -124,7 +124,7 @@ class MapPersonCard extends StatelessWidget {
                   null => Icons.hourglass_empty_rounded,
                 },
                 label: MapLabels.lift(lift),
-                color: style.dotOf(person).withValues(alpha: 1),
+                color: style.liftColor(lift),
               ),
               MapFactPill(
                 icon: Icons.hub_rounded,

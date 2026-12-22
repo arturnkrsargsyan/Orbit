@@ -33,7 +33,7 @@ class MapCardFrame extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: child),
+            Expanded(child: Semantics(container: true, child: child)),
             IconButton(
               tooltip: 'Close',
               icon: const Icon(Icons.close),

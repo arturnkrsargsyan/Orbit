@@ -64,6 +64,35 @@ void main() {
     expectNoOverlap(MapLayout.of(mapOf(people, links)));
   });
 
+  test('everyone has room for a name under their dot', () {
+    final people = crowd(60);
+    final layout = MapLayout.of(
+      mapOf(people, [
+        for (var g = 0; g < 6; g++)
+          ...everyPair([
+            for (var k = 0; k < 5; k++)
+              'p${(g * 5 + k).toString().padLeft(3, '0')}',
+          ]),
+      ]),
+    );
+    // Settling may leave a sliver short; a pixel or two doesn't show.
+    const tolerance = 2;
+    final spots = layout.spots.values.toList();
+    for (var i = 0; i < spots.length; i++) {
+      for (var j = i + 1; j < spots.length; j++) {
+        final a = spots[i];
+        final b = spots[j];
+        expect(
+          a.distanceTo(b),
+          greaterThanOrEqualTo(
+            a.radius + b.radius + MapLayout.dotGap - tolerance,
+          ),
+          reason: '$a and $b leave no room for a name',
+        );
+      }
+    }
+  });
+
   test('dot size follows how often you meet', () {
     final layout = MapLayout.of(
       mapOf(

@@ -9,8 +9,9 @@ import 'package:orbit_core/orbit_core.dart';
 part 'people_watcher_cubit.freezed.dart';
 part 'people_watcher_state.dart';
 
-/// The People list: everyone, with their last contact, plus the search,
-/// filter and sort the user picked. The sort is saved between launches;
+/// Everyone, with their last contact, plus the search, filter and sort the
+/// user picked: one search and one filter for the list and the map (vault:
+/// D054). The sort is saved between launches;
 /// search and filters start empty each time (Stage 04 answers).
 @injectable
 class PeopleWatcherCubit extends Cubit<PeopleWatcherState> {

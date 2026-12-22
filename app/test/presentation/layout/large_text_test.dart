@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/home_shell/widgets/home_tab.dart';
 import 'package:orbit_core/orbit_core.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/load_inter.dart';
 import '../insights/insights_helpers.dart';
 
@@ -62,20 +64,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openTab(WidgetTester tester, String label) async {
-    await tester.tap(find.text(label).last);
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('Today', (tester) async {
     await open(tester);
-    await openTab(tester, 'Today');
+    await openTab(tester, HomeTab.today);
     await scrollThrough(tester);
   });
 
   testWidgets('People and a person', (tester) async {
     await open(tester);
-    await openTab(tester, 'People');
+    await openPeopleList(tester);
     await tester.tap(find.text('Alexandra').first);
     await tester.pumpAndSettle();
     await scrollThrough(tester);
@@ -83,7 +80,7 @@ void main() {
 
   testWidgets('the person form', (tester) async {
     await open(tester);
-    await openTab(tester, 'People');
+    await openPeopleList(tester);
     await tester.tap(find.byIcon(Icons.person_add_alt_1_outlined).last);
     await tester.pumpAndSettle();
     await scrollThrough(tester);
@@ -91,7 +88,7 @@ void main() {
 
   testWidgets('the interaction form', (tester) async {
     await open(tester);
-    await openTab(tester, 'Today');
+    await openTab(tester, HomeTab.today);
     await tester.tap(find.text('Log interaction').last);
     await tester.pumpAndSettle();
     await scrollThrough(tester);
@@ -105,14 +102,20 @@ void main() {
     });
   }
 
-  testWidgets('the map', (tester) async {
+  testWidgets('the map with its legend and a card', (tester) async {
     await open(tester);
-    await openTab(tester, 'Map');
+    await openTab(tester, HomeTab.people);
+    expect(find.text('Lifts you'), findsOneWidget);
+    await tester.tap(find.byTooltip('Find someone'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Alexandra'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open profile'), findsOneWidget);
   });
 
   testWidgets('Settings', (tester) async {
     await open(tester);
-    await openTab(tester, 'Today');
+    await openTab(tester, HomeTab.today);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await scrollThrough(tester);

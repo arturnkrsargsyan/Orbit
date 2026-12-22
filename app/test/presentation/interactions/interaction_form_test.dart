@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
@@ -305,8 +306,7 @@ void main() {
   ) async {
     final data = seeded();
     await pump(tester, data);
-    await tester.tap(find.text('People'));
-    await tester.pumpAndSettle();
+    await openPeopleList(tester);
     await tester.tap(find.text('Ani'));
     await tester.pumpAndSettle();
     expect(find.text('Nothing logged with Ani yet.'), findsOneWidget);
@@ -344,8 +344,7 @@ void main() {
       ),
     );
     await pump(tester, data);
-    await tester.tap(find.text('People'));
-    await tester.pumpAndSettle();
+    await openPeopleList(tester);
 
     expect(find.byTooltip('Lately: 7 of 10'), findsNWidgets(2));
     expect(find.text('Yesterday'), findsOneWidget, reason: 'Ben, unrated');

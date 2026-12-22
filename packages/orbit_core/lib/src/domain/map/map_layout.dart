@@ -55,16 +55,18 @@ final class MapLayout {
   /// neighbouring closeness values read as separate orbits.
   static const double ringStep = 50;
 
-  /// The least space between two dots, so initials never touch and lines
-  /// between them stay visible.
-  static const double dotGap = 14;
+  /// The least space between two dots: room for the first name under each
+  /// (about 20 with its gap), and two of the smallest dots far enough
+  /// apart for names of eight or nine letters side by side.
+  static const double dotGap = 30;
 
   /// How far apart related people like to sit: close enough to read as
   /// together, far enough for the line between them to show.
-  static const double linkLength = 80;
+  static const double linkLength = 90;
 
-  /// How far a group's area reaches past its dots.
-  static const double areaPadding = 14;
+  /// How far a group's area reaches past its dots: far enough for the
+  /// lowest dot's name to end inside it.
+  static const double areaPadding = 22;
 
   /// The least clear space between a group's area and anything outside
   /// it: wider than [dotGap], so groups read apart at a glance.

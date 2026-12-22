@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/map/widgets/map_labels.dart';
+import 'package:orbit/presentation/map/widgets/map_person_names.dart';
 import 'package:orbit/presentation/map/widgets/map_style.dart';
 import 'package:orbit_core/orbit_core.dart';
 
@@ -29,8 +30,10 @@ final class MapTexts {
           ),
       },
       names = {
-        for (final person in map.people)
-          person.id: _laidOut(person.person.name, style.name),
+        for (final MapEntry(key: id, value: name) in MapPersonNames.shortNames(
+          map.people.map((p) => p.person),
+        ).entries)
+          id: _laidOut(name, style.name),
       },
       groups = {
         for (final group in map.groups)

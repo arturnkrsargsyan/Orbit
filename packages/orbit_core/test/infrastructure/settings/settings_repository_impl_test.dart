@@ -50,6 +50,16 @@ void main() {
     );
   });
 
+  test('the map legend is open until closed, and can open again', () async {
+    Future<bool?> open() async =>
+        (await repository.getMapLegendOpen()).getRight().toNullable();
+    expect(await open(), isTrue);
+    await repository.setMapLegendOpen(open: false);
+    expect(await open(), isFalse);
+    await repository.setMapLegendOpen(open: true);
+    expect(await open(), isTrue);
+  });
+
   test('the welcome is unseen until noted', () async {
     expect((await repository.getWelcomeSeen()).getRight().toNullable(), false);
     await repository.setWelcomeSeen();

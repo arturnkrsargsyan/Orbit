@@ -3,7 +3,7 @@ import 'package:orbit/presentation/core/extensions/context_x.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit_core/orbit_core.dart';
 
-/// One titled part of a filter sheet (People, Map).
+/// One titled part of a filter sheet.
 class FilterSection extends StatelessWidget {
   const FilterSection({required this.title, required this.child, super.key});
 

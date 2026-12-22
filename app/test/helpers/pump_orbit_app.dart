@@ -15,6 +15,7 @@ import 'package:orbit/application/interactions/interaction_performer/interaction
 import 'package:orbit/application/interactions/people_picker_watcher/people_picker_watcher_cubit.dart';
 import 'package:orbit/application/interactions/person_interactions_watcher/person_interactions_watcher_cubit.dart';
 import 'package:orbit/application/map/map_layout_runner.dart';
+import 'package:orbit/application/map/map_legend_holder/map_legend_holder_cubit.dart';
 import 'package:orbit/application/map/map_watcher/map_watcher_cubit.dart';
 import 'package:orbit/application/mood_widget/mood_widget.dart';
 import 'package:orbit/application/mood_widget/widget_nudges.dart';
@@ -339,6 +340,9 @@ Future<void> pumpOrbitApp(
           InsightsWatcherCubit(getIt<IInsightDataRepository>(), getIt<Clock>()),
     )
     ..registerSingleton<MapLayoutRunner>(const InlineMapLayoutRunner())
+    ..registerFactory<MapLegendHolderCubit>(
+      () => MapLegendHolderCubit(getIt<ISettingsRepository>()),
+    )
     ..registerFactory<MapWatcherCubit>(
       () => MapWatcherCubit(
         getIt<IInsightDataRepository>(),

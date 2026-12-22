@@ -54,6 +54,19 @@ class SettingsRepositoryImpl implements ISettingsRepository {
       });
 
   @override
+  FutureResult<bool> getMapLegendOpen() => guard(
+    'read whether the legend is open',
+    () async => await _store.read(SettingKeys.mapLegendClosed) == null,
+  );
+
+  @override
+  FutureResult<Unit> setMapLegendOpen({required bool open}) =>
+      guard('save whether the legend is open', () async {
+        await _flag(SettingKeys.mapLegendClosed, !open);
+        return unit;
+      });
+
+  @override
   FutureResult<bool> getWelcomeSeen() => guard(
     'read whether the welcome was seen',
     () async => await _store.read(SettingKeys.welcomeSeen) != null,

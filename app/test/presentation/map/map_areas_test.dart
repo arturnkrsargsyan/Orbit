@@ -22,6 +22,7 @@ void main() {
     name: TextStyle(),
     groupName: TextStyle(),
     surface: Colors.white,
+    background: Colors.white,
     groupTones: [Colors.teal, Colors.indigo],
   );
 

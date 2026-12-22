@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/home_shell/widgets/curved_nav_bar.dart';
+import 'package:orbit/presentation/home_shell/widgets/home_tab.dart';
+import 'package:orbit/presentation/people/widgets/people_view_switch.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
@@ -33,35 +37,32 @@ void main() {
     expect(find.text('Saturday, 12 December'), findsOneWidget);
   });
 
-  testWidgets('switches between the four tabs', (tester) async {
+  testWidgets('switches between the three tabs', (tester) async {
     await pumpOrbitApp(tester);
 
-    await tester.tap(find.text('People'));
-    await tester.pumpAndSettle();
+    await openTab(tester, HomeTab.people);
     expect(find.text('No one here yet'), findsOneWidget);
+    // One empty page for the map and the list: nothing to switch yet.
+    expect(find.byType(PeopleViewSwitch), findsNothing);
 
-    await tester.tap(find.text('Insights'));
-    await tester.pumpAndSettle();
+    await openTab(tester, HomeTab.insights);
     expect(
       find.text('Insights appear as you log. These are closest.'),
       findsOneWidget,
     );
-
-    await tester.tap(find.text('Map'));
-    await tester.pumpAndSettle();
-    expect(find.text('Your orbit is empty'), findsOneWidget);
   });
 
-  testWidgets('phones get a bottom bar, wide screens a side rail', (
+  testWidgets('phones get the curved bar, wide screens a side rail', (
     tester,
   ) async {
     await pumpOrbitApp(tester);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(CurvedNavBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
 
     await pumpOrbitApp(tester, size: const Size(1200, 800));
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+    expect(rail.destinations, hasLength(3));
+    expect(find.byType(CurvedNavBar), findsNothing);
   });
 
   testWidgets('Settings opens from Today and switches to dark mode', (

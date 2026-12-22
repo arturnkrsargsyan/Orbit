@@ -7,6 +7,9 @@ abstract final class SettingKeys {
   static const themePreference = 'theme_preference';
   static const peopleSort = 'people_sort';
 
+  /// Set while the map's legend is closed (vault: D055).
+  static const mapLegendClosed = 'map_legend_closed';
+
   /// Set once the welcome on first launch was shown.
   static const welcomeSeen = 'welcome_seen';
 

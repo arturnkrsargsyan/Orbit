@@ -1,12 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/home_shell/widgets/home_tab.dart';
 import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
+import 'package:orbit/presentation/map/widgets/map_legend.dart';
 import 'package:orbit/presentation/map/widgets/map_minimap.dart';
+import 'package:orbit/presentation/map/widgets/map_tools.dart';
 import 'package:orbit/presentation/map/widgets/map_view.dart';
 import 'package:orbit/presentation/people/person_screen.dart';
+import 'package:orbit/presentation/people/widgets/people_header.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
@@ -22,6 +27,7 @@ void main() {
     List<Person> people = const [],
     List<(String, String)> related = const [],
     Size size = const Size(400, 800),
+    FakeSettingsRepository? settings,
   }) async {
     final tags = FakeTagRepository();
     final relations = FakeRelationRepository(tags: tags);
@@ -45,10 +51,10 @@ void main() {
       tags: tags,
       people: FakePersonRepository(tags: tags, people: people),
       relations: relations,
+      settings: settings,
       size: size,
     );
-    await tester.tap(find.text('Map'));
-    await tester.pumpAndSettle();
+    await openTab(tester, HomeTab.people);
   }
 
   /// Where [id]'s dot is on screen while the camera is at home (zoom 1,
@@ -76,9 +82,9 @@ void main() {
   ];
   const related = [('ani', 'ben')];
 
-  testWidgets('no people: the empty orbit', (tester) async {
+  testWidgets('no people: the same empty page as the list', (tester) async {
     await openMap(tester);
-    expect(find.text('Your orbit is empty'), findsOneWidget);
+    expect(find.text('No one here yet'), findsOneWidget);
     expect(find.byTooltip('Back to me'), findsNothing);
   });
 
@@ -238,20 +244,63 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the map runs under the title, the minimap beside it', (
-    tester,
-  ) async {
-    await openMap(tester, people: family, related: related);
-    // The header's title, not the tab bar's label.
-    final title = find.descendant(
-      of: find.byType(MapView),
-      matching: find.text('Map'),
+  testWidgets('the map runs under the title; the legend, the minimap and '
+      'Back to me keep clear of each other', (tester) async {
+    await openMap(
+      tester,
+      people: family,
+      related: related,
+      size: const Size(320, 640),
     );
     final map = tester.getRect(find.byType(MapView));
-    expect(map.top, lessThanOrEqualTo(tester.getRect(title).top));
-    final minimap = tester.getRect(find.byType(MapMinimap));
-    expect(minimap.top, lessThan(tester.getRect(title).bottom));
-    expect(minimap.left, greaterThan(tester.getRect(title).right));
+    expect(map.top, lessThanOrEqualTo(tester.getRect(find.text('People')).top));
+    final corners = [
+      tester.getRect(find.byType(PeopleHeader)),
+      tester.getRect(find.byType(MapMinimap)),
+      tester.getRect(find.byType(MapTools)),
+      tester.getRect(find.byType(MapLegend)),
+      tester.getRect(find.byTooltip('Back to me')),
+    ];
+    for (final (i, a) in corners.indexed) {
+      for (final b in corners.skip(i + 1)) {
+        expect(a.overlaps(b), isFalse, reason: '$a and $b');
+      }
+    }
+  });
+
+  testWidgets('the legend closes to an icon, and stays closed', (tester) async {
+    final settings = FakeSettingsRepository();
+    await openMap(tester, people: family, settings: settings);
+    expect(find.text('Not sure yet'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close legend'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not sure yet'), findsNothing);
+    expect(settings.mapLegendOpen, isFalse);
+
+    // The next time Orbit opens.
+    await openMap(tester, people: family, settings: settings);
+    expect(find.text('Not sure yet'), findsNothing);
+    await tester.tap(find.byTooltip('What the map shows'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not sure yet'), findsOneWidget);
+    expect(settings.mapLegendOpen, isTrue);
+  });
+
+  testWidgets('an open card takes the legend’s place', (tester) async {
+    await openMap(tester, people: family, related: related);
+    await tester.tapAt(dotOf(tester, 'ani'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapLegend), findsNothing);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapLegend), findsOneWidget);
+  });
+
+  testWidgets('adding a person starts from the map', (tester) async {
+    await openMap(tester, people: family);
+    await tester.tap(find.byTooltip('Add person'));
+    await tester.pumpAndSettle();
+    expect(find.text('New person'), findsOneWidget);
   });
 
   testWidgets('the card shows each fact as a pill', (tester) async {
@@ -325,35 +374,40 @@ void main() {
       await filterBy(tester, 'colleague');
       // The sheet only offers tags someone on the map has.
       expect(find.widgetWithText(FilterChip, 'friend'), findsOneWidget);
-      await tester.tap(find.text('Show 1 of 3'));
+      await tester.tap(find.text('Show 1 person'));
       await tester.pumpAndSettle();
       expect(find.text('1 of 3 stand out'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Clear filter'));
+      await tester.tap(find.byTooltip('Show everyone'));
       await tester.pumpAndSettle();
       expect(find.textContaining('stand out'), findsNothing);
     });
 
-    testWidgets('recently seen and Clear all', (tester) async {
+    testWidgets('last seen and Clear all; nothing about archived people', (
+      tester,
+    ) async {
       await openMap(tester, people: tagged);
       await tester.tap(find.byTooltip('Filter'));
       await tester.pumpAndSettle();
+      expect(find.text('Show archived people'), findsNothing);
       // Nobody has been met: all are "not in 3 months".
+      await tester.ensureVisible(find.text('Not in 3 months'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Not in 3 months'));
       await tester.pumpAndSettle();
-      expect(find.text('Show 3 of 3'), findsOneWidget);
+      expect(find.text('Show 3 people'), findsOneWidget);
       await tester.tap(find.text('In the last month'));
       await tester.pumpAndSettle();
-      expect(find.text('Show 0 of 3'), findsOneWidget);
+      expect(find.text('Show 0 people'), findsOneWidget);
       await tester.tap(find.text('Clear all'));
       await tester.pumpAndSettle();
-      expect(find.text('Show everyone'), findsOneWidget);
+      expect(find.text('Show 3 people'), findsOneWidget);
     });
 
     testWidgets('the filter row fits a phone width', (tester) async {
       await openMap(tester, people: tagged, size: const Size(320, 640));
       await filterBy(tester, 'colleague');
-      await tester.tap(find.text('Show 1 of 3'));
+      await tester.tap(find.text('Show 1 person'));
       await tester.pumpAndSettle();
       expect(find.text('1 of 3 stand out'), findsOneWidget);
       expect(tester.takeException(), isNull);

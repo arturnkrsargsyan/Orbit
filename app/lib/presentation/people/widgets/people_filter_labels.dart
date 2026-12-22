@@ -1,4 +1,4 @@
-import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
+import 'package:orbit_core/orbit_core.dart';
 
 /// Wording for the People filters, shared by the sheet and the chips.
 abstract final class PeopleFilterLabels {
@@ -8,9 +8,10 @@ abstract final class PeopleFilterLabels {
     DesiredGapFilter.content: 'Happy as is',
   };
 
-  static const lastContact = {
-    LastContactFilter.notInTwoWeeks: 'Not in 2 weeks',
-    LastContactFilter.notInAMonth: 'Not in a month',
-    LastContactFilter.never: 'Never',
+  static const lastSeen = {
+    LastSeenFilter.lastMonth: 'In the last month',
+    LastSeenFilter.notInAMonth: 'Not in a month',
+    LastSeenFilter.notInThreeMonths: 'Not in 3 months',
+    LastSeenFilter.never: 'Never',
   };
 }

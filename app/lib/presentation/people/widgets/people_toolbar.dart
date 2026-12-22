@@ -36,6 +36,13 @@ class PeopleToolbar extends StatefulWidget {
 class _PeopleToolbarState extends State<PeopleToolbar> {
   late final _controller = TextEditingController(text: widget.query);
 
+  /// A search typed or cleared on the map shows here too.
+  @override
+  void didUpdateWidget(PeopleToolbar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.query != _controller.text) _controller.text = widget.query;
+  }
+
   @override
   void dispose() {
     _controller.dispose();

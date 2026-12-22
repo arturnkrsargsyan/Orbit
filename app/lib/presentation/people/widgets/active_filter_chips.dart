@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:orbit/application/people/people_watcher/people_watcher_cubit.dart';
 import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/people/widgets/people_filter_labels.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -19,7 +18,7 @@ class ActiveFilterChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gap = filter.desiredGap;
-    final contact = filter.lastContact;
+    final seen = filter.lastSeen;
     return Wrap(
       spacing: OrbitSpacing.sm,
       runSpacing: OrbitSpacing.sm,
@@ -42,10 +41,10 @@ class ActiveFilterChips extends StatelessWidget {
             PeopleFilterLabels.desiredGap[gap]!,
             () => onChanged(filter.copyWith(desiredGap: null)),
           ),
-        if (contact != null)
+        if (seen != null)
           _chip(
-            PeopleFilterLabels.lastContact[contact]!,
-            () => onChanged(filter.copyWith(lastContact: null)),
+            PeopleFilterLabels.lastSeen[seen]!,
+            () => onChanged(filter.copyWith(lastSeen: null)),
           ),
         if (filter.showArchived)
           _chip(

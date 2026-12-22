@@ -8,7 +8,7 @@ import 'package:orbit_core/src/domain/map/map_person.dart';
 import 'package:orbit_core/src/domain/people/person.dart';
 import 'package:orbit_core/src/domain/relations/relation.dart';
 
-/// Everything the Map tab draws, worked out from one snapshot (vault: D037
+/// Everything the map draws, worked out from one snapshot (vault: D037
 /// People map as a sky). Pure: same data and day, same map.
 ///
 /// Archived people and their relations are left out.

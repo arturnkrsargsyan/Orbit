@@ -19,6 +19,11 @@ abstract interface class ISettingsRepository {
   FutureResult<PeopleSort> getPeopleSort();
   FutureResult<Unit> setPeopleSort(PeopleSort sort);
 
+  /// Whether the map's legend is open (vault: D055); open until closed
+  /// once.
+  FutureResult<bool> getMapLegendOpen();
+  FutureResult<Unit> setMapLegendOpen({required bool open});
+
   /// Whether the welcome on first launch was shown (vault: D038).
   FutureResult<bool> getWelcomeSeen();
   FutureResult<Unit> setWelcomeSeen();

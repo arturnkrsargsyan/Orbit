@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit/presentation/home_shell/widgets/home_tab.dart';
 import 'package:orbit_core/orbit_core.dart';
 import 'package:orbit_core/testing.dart';
 
+import '../../helpers/home_tabs.dart';
 import '../../helpers/pump_orbit_app.dart';
 
 void main() {
@@ -135,9 +137,8 @@ void main() {
     // Another tab, another page, another day.
     final waysOut = <Future<void> Function()>[
       () async {
-        await tester.tap(find.text('People'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Today').last);
+        await openTab(tester, HomeTab.people);
+        await openTab(tester, HomeTab.today);
       },
       () async {
         await tester.tap(find.byTooltip('Settings'));

@@ -14,6 +14,7 @@ class FakeSettingsRepository implements ISettingsRepository {
   FakeSettingsRepository({
     this._theme = ThemePreference.system,
     this.peopleSort = PeopleSort.name,
+    this.mapLegendOpen = true,
     this.welcomeSeen = true,
     this.syncOnOpen = SyncOnOpen.ask,
     this.widgetPrompts = const WidgetPrompts(),
@@ -37,6 +38,9 @@ class FakeSettingsRepository implements ISettingsRepository {
 
   /// The saved People order.
   PeopleSort peopleSort;
+
+  /// Whether the map's legend is open.
+  bool mapLegendOpen;
   final _changes = StreamController<ThemePreference>.broadcast();
 
   /// What was saved last.
@@ -76,6 +80,15 @@ class FakeSettingsRepository implements ISettingsRepository {
   @override
   FutureResult<Unit> setPeopleSort(PeopleSort sort) async {
     peopleSort = sort;
+    return const Right(unit);
+  }
+
+  @override
+  FutureResult<bool> getMapLegendOpen() async => Right(mapLegendOpen);
+
+  @override
+  FutureResult<Unit> setMapLegendOpen({required bool open}) async {
+    mapLegendOpen = open;
     return const Right(unit);
   }
 

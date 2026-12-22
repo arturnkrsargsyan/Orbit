@@ -50,18 +50,12 @@ abstract final class MapLabels {
     _ => '$count connections',
   };
 
-  /// "Recently seen" filter choices, in the dots' fading steps.
-  static const seenFilters = {
-    MapSeenFilter.lastMonth: 'In the last month',
-    MapSeenFilter.notInAMonth: 'Not in a month',
-    MapSeenFilter.notInThreeMonths: 'Not in 3 months',
-  };
-
-  /// The filter sheet's button: "Show everyone", "Show 12 of 200".
-  static String filterButton(int? matching, int total) =>
-      matching == null ? 'Show everyone' : 'Show $matching of $total';
-
-  /// The note on the map while a filter is on: "12 of 200 stand out".
-  static String filtered(int matching, int total) =>
-      '$matching of $total stand out';
+  /// The note on the map while a search or a filter is on: "12 of 200
+  /// stand out", "“an” · 3 of 200".
+  static String standingOut(int matching, int total, {String query = ''}) {
+    final search = query.trim();
+    return search.isEmpty
+        ? '$matching of $total stand out'
+        : '“$search” · $matching of $total';
+  }
 }

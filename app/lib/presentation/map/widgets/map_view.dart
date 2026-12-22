@@ -12,10 +12,9 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/ui/widgets/page_shortcuts.dart';
 import 'package:orbit/presentation/map/widgets/map_areas.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
-import 'package:orbit/presentation/map/widgets/map_filter_sheet.dart';
 import 'package:orbit/presentation/map/widgets/map_hit_test.dart';
 import 'package:orbit/presentation/map/widgets/map_hover_name.dart';
-import 'package:orbit/presentation/map/widgets/map_labels.dart';
+import 'package:orbit/presentation/map/widgets/map_legend.dart';
 import 'package:orbit/presentation/map/widgets/map_link_card.dart';
 import 'package:orbit/presentation/map/widgets/map_minimap.dart';
 import 'package:orbit/presentation/map/widgets/map_painter.dart';
@@ -25,6 +24,8 @@ import 'package:orbit/presentation/map/widgets/map_selection.dart';
 import 'package:orbit/presentation/map/widgets/map_stars.dart';
 import 'package:orbit/presentation/map/widgets/map_style.dart';
 import 'package:orbit/presentation/map/widgets/map_texts.dart';
+import 'package:orbit/presentation/map/widgets/map_tools.dart';
+import 'package:orbit/presentation/people/widgets/people_header.dart';
 import 'package:orbit_core/orbit_core.dart';
 
 /// The map you travel across (vault: D037): drag to move, pinch or scroll
@@ -32,22 +33,48 @@ import 'package:orbit_core/orbit_core.dart';
 /// slide to their new places instead of jumping.
 ///
 /// Tap a dot for its card, a line for its sentence, empty space to put
-/// them away. Search, filters, the minimap and Back to me float over the
-/// corners.
+/// them away. Search, filters, Add person, the minimap, the legend and Back
+/// to me float over the corners.
 class MapView extends StatefulWidget {
   const MapView({
     required this.map,
     required this.layout,
     required this.header,
+    required this.query,
+    required this.onQueryChanged,
+    required this.matching,
+    required this.activeFilters,
+    required this.onOpenFilters,
+    required this.onShowEveryone,
+    required this.onAddPerson,
+    required this.legendOpen,
+    required this.onLegendChanged,
     super.key,
   });
 
   final PeopleMap map;
   final MapLayout layout;
 
-  /// The tab's title, drawn see-through over the top of the map with the
-  /// minimap beside it.
-  final PreferredSizeWidget header;
+  /// The tab's title row, [PeopleHeader.height] high, drawn over the top of
+  /// the map.
+  final Widget header;
+
+  /// The search shared with the list.
+  final String query;
+  final ValueChanged<String> onQueryChanged;
+
+  /// Who the search and filters let stand out; null without any.
+  final Set<String>? matching;
+  final int activeFilters;
+  final VoidCallback onOpenFilters;
+
+  /// Clears the search and the filters.
+  final VoidCallback onShowEveryone;
+  final VoidCallback onAddPerson;
+
+  /// Null until it's known whether you closed it before.
+  final bool? legendOpen;
+  final ValueChanged<bool> onLegendChanged;
 
   @override
   State<MapView> createState() => _MapViewState();
@@ -69,9 +96,9 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   /// so Connections fits people above it, not under it.
   static const double _cardRoom = 200;
 
-  /// Connections zooms in no further than where names show anyway: one
-  /// connection shouldn't fill the screen.
-  static const double _fitMaxZoom = MapPainter.namesZoom;
+  /// How close Connections and search zoom in: a clear step nearer than
+  /// home, not so close that one person fills the screen.
+  static const double _closeUpZoom = 1.4;
 
   /// How much of the background shows at the very top, fading to none
   /// below the title: the sky shows through, the title still reads over
@@ -96,10 +123,6 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   late Map<String, MapPerson> _people = _peopleOf(widget.map);
   late Map<String, MapGroup> _groupOf = _groupsOf(widget.map);
   MapSelection _selection = MapSelection.none;
-  MapFilter _filter = const MapFilter();
-
-  /// Who [_filter] lets stand out; null without a filter.
-  Set<String>? _matching;
 
   double _zoomAtStart = MapCamera.homeZoom;
 
@@ -126,7 +149,6 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
       _people = _peopleOf(widget.map);
       _groupOf = _groupsOf(widget.map);
       _selection = _stillThere(_selection);
-      _matching = _filter.matchingIn(widget.map);
     }
     if (oldWidget.layout != widget.layout) {
       _from = {
@@ -254,19 +276,19 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
         _fitMargin,
         _cardRoom,
       ),
-      maxZoom: _fitMaxZoom,
+      maxZoom: _closeUpZoom,
     );
   }
 
   /// The status bar and the title.
   double get _headerBottom =>
-      MediaQuery.paddingOf(context).top + widget.header.preferredSize.height;
+      MediaQuery.paddingOf(context).top + PeopleHeader.height;
 
-  /// Where the minimap starts: in the title's row.
-  double get _minimapTop => MediaQuery.paddingOf(context).top + OrbitSpacing.sm;
+  /// Where the buttons and the minimap start: under the title's row.
+  double get _toolsTop => _headerBottom + OrbitSpacing.sm;
 
   /// What the header and minimap cover at the top.
-  double get _topRoom => math.max(_headerBottom, _minimapTop + MapMinimap.size);
+  double get _topRoom => _toolsTop + MapMinimap.size;
 
   void _toggleConnections() {
     final personId = _selection.personId!;
@@ -280,32 +302,24 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
   }
 
   Future<void> _search() async {
-    final personId = await showMapSearchSheet(context, widget.map.people);
+    final personId = await showMapSearchSheet(
+      context,
+      people: widget.map.people,
+      query: widget.query,
+      onQueryChanged: widget.onQueryChanged,
+    );
     if (personId == null || !mounted) return;
+    // Found: the search is done, and everyone else is back.
+    widget.onQueryChanged('');
     final spot = widget.layout.spots[personId]!;
     setState(() => _selection = MapSelection(personId: personId));
     _camera.flyTo(
       Offset(spot.x, spot.y),
-      zoom: math.max(_camera.zoom, MapPainter.namesZoom),
+      zoom: math.max(_camera.zoom, _closeUpZoom),
     );
   }
 
-  Future<void> _openFilters() async {
-    final filter = await showMapFilterSheet(
-      context,
-      filter: _filter,
-      map: widget.map,
-    );
-    if (filter == null || !mounted) return;
-    _setFilter(filter);
-  }
-
-  void _setFilter(MapFilter filter) => setState(() {
-    _filter = filter;
-    _matching = filter.matchingIn(widget.map);
-  });
-
-  /// The person under the mouse, named beside the pointer (D039).
+  /// The person under the mouse, their full name beside the pointer (D039).
   String? _hoverId;
   Offset _hoverAt = Offset.zero;
 
@@ -436,7 +450,7 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                               areas: _areas,
                               stars: _stars,
                               selection: _selection,
-                              matching: _matching,
+                              matching: widget.matching,
                               repaint: _repaint,
                             ),
                           ),
@@ -450,7 +464,8 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                   left: 0,
                   right: 0,
                   top: 0,
-                  // Only words: drags over it still move the map.
+                  height: _headerBottom,
+                  // Only shade: drags over it still move the map.
                   child: IgnorePointer(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -463,55 +478,40 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                           ],
                         ),
                       ),
-                      child: widget.header,
                     ),
                   ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: MediaQuery.paddingOf(context).top,
+                  child: widget.header,
                 ),
                 Positioned(
                   left: OrbitSpacing.lg,
                   // Clear of the minimap on the right.
                   right: OrbitSpacing.lg * 2 + MapMinimap.size,
-                  top: _headerBottom + OrbitSpacing.sm,
-                  child: Wrap(
-                    spacing: OrbitSpacing.sm,
-                    runSpacing: OrbitSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      IconButton.filledTonal(
-                        tooltip: 'Find someone',
-                        icon: const Icon(Icons.search),
-                        onPressed: _search,
-                      ),
-                      IconButton.filledTonal(
-                        tooltip: 'Filter',
-                        onPressed: _openFilters,
-                        icon: Badge(
-                          isLabelVisible: !_filter.isEmpty,
-                          label: Text('${_filter.activeCount}'),
-                          child: const Icon(Icons.tune),
-                        ),
-                      ),
-                      if (_matching case final matching?)
-                        InputChip(
-                          label: Text(
-                            MapLabels.filtered(matching.length, count),
-                          ),
-                          onPressed: _openFilters,
-                          onDeleted: () => _setFilter(const MapFilter()),
-                          deleteButtonTooltipMessage: 'Clear filter',
-                        ),
-                    ],
+                  top: _toolsTop,
+                  child: MapTools(
+                    query: widget.query,
+                    matching: widget.matching?.length,
+                    total: count,
+                    activeFilters: widget.activeFilters,
+                    onSearch: _search,
+                    onOpenFilters: widget.onOpenFilters,
+                    onAddPerson: widget.onAddPerson,
+                    onShowEveryone: widget.onShowEveryone,
                   ),
                 ),
                 Positioned(
                   right: OrbitSpacing.lg,
-                  top: _minimapTop,
+                  top: _toolsTop,
                   child: MapMinimap(
                     map: widget.map,
                     layout: widget.layout,
                     camera: _camera,
                     style: _style!,
-                    matching: _matching,
+                    matching: widget.matching,
                   ),
                 ),
                 Positioned(
@@ -521,13 +521,36 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      IconButton.filledTonal(
-                        tooltip: 'Back to me',
-                        icon: const Icon(Icons.my_location),
-                        onPressed: () => _camera.flyTo(
-                          Offset.zero,
-                          zoom: MapCamera.homeZoom,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomLeft,
+                              heightFactor: 1,
+                              // An open card says it all in words, and needs
+                              // the room.
+                              child: switch (widget.legendOpen) {
+                                final open? when _selection.isEmpty =>
+                                  MapLegend(
+                                    style: _style!,
+                                    open: open,
+                                    onChanged: widget.onLegendChanged,
+                                  ),
+                                _ => null,
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: OrbitSpacing.sm),
+                          IconButton.filledTonal(
+                            tooltip: 'Back to me',
+                            icon: const Icon(Icons.my_location),
+                            onPressed: () => _camera.flyTo(
+                              Offset.zero,
+                              zoom: MapCamera.homeZoom,
+                            ),
+                          ),
+                        ],
                       ),
                       if (_card() case final card?) ...[
                         const SizedBox(height: OrbitSpacing.sm),

@@ -10,7 +10,7 @@ import 'package:orbit_core/orbit_core.dart';
 part 'map_watcher_cubit.freezed.dart';
 part 'map_watcher_state.dart';
 
-/// The Map tab's people and where they sit, kept up to date as you log
+/// The map's people and where they sit, kept up to date as you log
 /// (vault: D037 People map as a sky). Building the map and laying it out
 /// are in core; this feeds them and runs the layout off the UI thread.
 @injectable

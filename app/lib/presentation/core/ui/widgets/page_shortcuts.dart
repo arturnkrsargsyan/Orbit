@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// They listen to the keyboard itself rather than to focus, so they work
 /// without clicking into the page first. They act only while the page is
 /// the one in view: its route on top (no form, sheet or dialog over it) and
-/// its tab selected. Keys without Ctrl leave text fields alone, so the
+/// its tab selected, and not a view kept alive but hidden (People's map
+/// behind its list). Keys without Ctrl leave text fields alone, so the
 /// arrows still move the cursor while typing.
 class PageShortcuts extends StatefulWidget {
   const PageShortcuts({
@@ -38,6 +39,8 @@ class _PageShortcutsState extends State<PageShortcuts> {
 
   bool get _inView {
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    // Hidden views have their tickers off.
+    if (!TickerMode.getValuesNotifier(context).value.enabled) return false;
     final route = context.findAncestorWidgetOfExactType<RouteDataScope>();
     return route?.routeData.isActive ?? true;
   }

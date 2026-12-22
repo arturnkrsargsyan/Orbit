@@ -5,6 +5,7 @@ import 'package:orbit/presentation/core/ui/layout/readable_width.dart';
 import 'package:orbit/presentation/core/ui/widgets/empty_state.dart';
 import 'package:orbit/presentation/people/person_screen.dart';
 import 'package:orbit/presentation/people/widgets/people_list.dart';
+import 'package:orbit/presentation/people/widgets/people_view_switch.dart';
 
 /// People on a wide screen: the list on the left, the person you click on
 /// the right, instead of a new page (vault: D039).
@@ -13,18 +14,20 @@ class PeopleListDetail extends StatefulWidget {
     required this.state,
     required this.onOpenFilters,
     required this.onAddPerson,
+    required this.onViewChanged,
     super.key,
   });
 
   final PeopleWatcherState state;
   final VoidCallback onOpenFilters;
   final VoidCallback onAddPerson;
+  final ValueChanged<PeopleView> onViewChanged;
 
   /// Whether there's room for both at [width] (of the tab's content).
   static bool fits(double width) => width >= OrbitBreakpoints.listAndDetail;
 
   /// As wide as a phone: the list was made for that.
-  static const double _listWidth = 380;
+  static const double listWidth = 380;
 
   @override
   State<PeopleListDetail> createState() => _PeopleListDetailState();
@@ -40,7 +43,7 @@ class _PeopleListDetailState extends State<PeopleListDetail> {
     return Row(
       children: [
         SizedBox(
-          width: PeopleListDetail._listWidth,
+          width: PeopleListDetail.listWidth,
           // Its own scaffold, so Add person sits under the list and the
           // person's Log interaction under them.
           child: Scaffold(
@@ -54,6 +57,7 @@ class _PeopleListDetailState extends State<PeopleListDetail> {
               state: widget.state,
               selectedId: selectedId,
               onOpenFilters: widget.onOpenFilters,
+              onViewChanged: widget.onViewChanged,
               onOpenPerson: (person) => setState(() => _selectedId = person.id),
             ),
           ),
