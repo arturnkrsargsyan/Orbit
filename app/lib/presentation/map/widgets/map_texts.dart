@@ -8,7 +8,7 @@ import 'package:orbit_core/orbit_core.dart';
 /// per frame: with 200 people that's the difference between a smooth pan
 /// and a stutter.
 ///
-/// Initials and "You" are laid out at map size and scaled with the zoom;
+/// Initials and "You" are laid out at map size and scaled with the dots;
 /// names and group names stay one size on screen.
 final class MapTexts {
   MapTexts(PeopleMap map, MapStyle style)

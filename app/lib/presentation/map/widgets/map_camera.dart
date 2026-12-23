@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:orbit_core/orbit_core.dart';
 
 /// Which part of the map is on screen: the map point at the view's centre
 /// and the zoom (vault: D037). Moves by hand (pan, pinch, wheel) or on
@@ -15,6 +16,15 @@ class MapCamera extends ChangeNotifier {
 
   /// Far enough out to see 200 people at once.
   static const double minZoom = 0.3;
+
+  /// Dots stop shrinking here while the map goes on to [minZoom], so faces
+  /// stay recognisable and whoever you meet often stays bigger (vault:
+  /// D060). The most that's safe: at [minZoom], two of the biggest dots as
+  /// near as the layout lets them come just touch.
+  static const double minDotZoom =
+      minZoom *
+      (MapLayout.maxDotRadius * 2 + MapLayout.groupGap) /
+      (MapLayout.maxDotRadius * 2);
 
   /// Close enough to read every name, not so close a dot fills the screen.
   static const double maxZoom = 3;
@@ -45,6 +55,9 @@ class MapCamera extends ChangeNotifier {
 
   Offset get centre => _centre;
   double get zoom => _zoom;
+
+  /// The zoom dots and what's in them are drawn at.
+  double get dotZoom => math.max(_zoom, minDotZoom);
 
   Offset toScreen(Offset world) =>
       (world - _centre) * _zoom + viewSize.center(Offset.zero);

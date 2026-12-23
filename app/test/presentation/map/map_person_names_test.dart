@@ -51,6 +51,29 @@ void main() {
     );
   });
 
+  group('who needs a name', () {
+    const far = MapPersonNames.besideFacesFrom - 0.01;
+    bool needed(
+      double zoom, {
+      bool hasPhoto = true,
+      bool isSingledOut = false,
+    }) => MapPersonNames.isNeeded(
+      zoom: zoom,
+      hasPhoto: hasPhoto,
+      isSingledOut: isSingledOut,
+    );
+
+    test('a face only close up; without a photo always', () {
+      expect(needed(MapPersonNames.besideFacesFrom), isTrue);
+      expect(needed(far), isFalse);
+      expect(needed(far, hasPhoto: false), isTrue);
+    });
+
+    test('someone you asked for, at any zoom', () {
+      expect(needed(far, isSingledOut: true), isTrue);
+    });
+  });
+
   group('what the map calls them', () {
     Map<String, String> short(List<String> names) => MapPersonNames.shortNames([
       for (final (i, name) in names.indexed)

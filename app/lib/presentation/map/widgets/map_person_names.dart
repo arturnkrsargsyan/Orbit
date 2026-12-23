@@ -23,12 +23,26 @@ class PersonNameCandidate {
   final bool isPicked;
 }
 
-/// First names on the map (vault: D055): always there, except where two
-/// would overlap; then the closer person's stays and the other waits for
-/// more zoom.
+/// First names on the map (vault: D055, D060): there unless far out a face
+/// says it instead. Where two would overlap, the closer person's stays and
+/// the other waits for more zoom.
 abstract final class MapPersonNames {
   /// The least space between two names side by side, so they read as two.
   static const double spacing = 4;
+
+  /// Closer than this, faces have their names too. Further out names start
+  /// to collide, and a group with only some of its names looks as if the
+  /// others were missing.
+  static const double besideFacesFrom = 0.8;
+
+  /// Whether someone needs a name at [zoom]. Without a photo, always:
+  /// nothing else says who it is. Someone you tapped, searched for or
+  /// filtered to ([isSingledOut]) too.
+  static bool isNeeded({
+    required double zoom,
+    required bool hasPhoto,
+    required bool isSingledOut,
+  }) => !hasPhoto || isSingledOut || zoom >= besideFacesFrom;
 
   /// Ids of those whose names show.
   static Set<String> place(List<PersonNameCandidate> candidates) {

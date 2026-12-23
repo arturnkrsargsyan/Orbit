@@ -1,11 +1,13 @@
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/core/ui/widgets/person_avatar.dart';
 import 'package:orbit/presentation/home_shell/widgets/home_tab.dart';
+import 'package:orbit/presentation/map/widgets/map_camera.dart';
 import 'package:orbit/presentation/map/widgets/map_view.dart';
 import 'package:orbit/presentation/people/photo/photo_frame.dart';
 import 'package:orbit_core/orbit_core.dart';
@@ -154,6 +156,53 @@ void main() {
     await loadPictures(tester);
     expect(anisPhoto(), findsOneWidget);
     expect(find.text('AP'), findsNothing);
+  });
+
+  testWidgets('zoomed all the way out: a face without a name, or a name '
+      'without a face', (tester) async {
+    for (final hasPhoto in [true, false]) {
+      await pumpOrbitApp(
+        tester,
+        people: FakePersonRepository(
+          people: [ani],
+          photos: {if (hasPhoto) 'ani': redAndBlueJpeg()},
+        ),
+      );
+      await openTab(tester, HomeTab.people);
+      await loadPictures(tester);
+      final view = find.byType(MapView);
+      final you = tester.getCenter(view);
+      // Far more than it takes to get to the furthest zoom.
+      await tester.sendEventToBinding(
+        PointerScrollEvent(position: you, scrollDelta: const Offset(0, 5000)),
+      );
+      await tester.pumpAndSettle();
+
+      final spot = tester.widget<MapView>(view).layout.spots['ani']!;
+      final dot = you + Offset(spot.x, spot.y) * MapCamera.minZoom;
+      final radius = spot.radius * MapCamera.minDotZoom;
+      final face = await colorsAt(tester, [
+        dot - Offset(radius / 2, 0),
+        dot + Offset(radius / 2, 0),
+      ]);
+      expect(face[0].r > 0.8 && face[0].b < 0.3, hasPhoto);
+      expect(face[1].b > 0.8 && face[1].r < 0.3, hasPhoto);
+
+      // Where "Ani" goes under the dot, next to plain background.
+      final background = (await colorsAt(tester, [
+        dot + Offset(-40, radius + 12),
+      ])).single;
+      final under = await colorsAt(tester, [
+        for (var x = -8.0; x <= 8; x++)
+          for (var y = 6.0; y <= 18; y++) dot + Offset(x, radius + y),
+      ]);
+      final isNamed = under.any(
+        (color) =>
+            (color.computeLuminance() - background.computeLuminance()).abs() >
+            0.3,
+      );
+      expect(isNamed, !hasPhoto);
+    }
   });
 
   testWidgets('a damaged photo leaves the initials', (tester) async {

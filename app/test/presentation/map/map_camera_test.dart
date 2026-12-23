@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbit/presentation/map/widgets/map_camera.dart';
+import 'package:orbit_core/orbit_core.dart';
 
 void main() {
   MapCamera camera() =>
@@ -35,6 +36,77 @@ void main() {
     expect(cam.zoom, MapCamera.maxZoom);
     cam.zoomTo(0.001, focal: Offset.zero);
     expect(cam.zoom, MapCamera.minZoom);
+  });
+
+  test('dots shrink with the map, but stop before it does', () {
+    final cam = camera();
+    expect(cam.dotZoom, MapCamera.homeZoom);
+    cam.zoomTo(MapCamera.minZoom, focal: Offset.zero);
+    expect(cam.dotZoom, MapCamera.minDotZoom);
+    expect(cam.dotZoom, greaterThan(cam.zoom));
+  });
+
+  test('all the way out, 200 people of all sizes still don’t overlap', () {
+    const count = 200;
+    final today = LocalDate(2026, 6, 1);
+    final people = [
+      for (var i = 0; i < count; i++)
+        Person(
+          id: 'p$i',
+          name: 'P$i',
+          closeness: Score(i % Score.max + 1),
+          createdAt: DateTime.utc(2026),
+          // Two in three are in a group of about eight.
+          tags: [
+            if (i % 3 != 2)
+              Tag(id: 'g${i % 17}', kind: TagKind.group, label: 'G${i % 17}'),
+          ],
+        ),
+    ];
+    // Met between 0 and 10 times, so dots come in every size.
+    const mostMeetings = 10;
+    final layout = MapLayout.of(
+      PeopleMap.build(
+        InsightData(
+          moods: const [],
+          interactions: [
+            for (var i = 0; i < count; i++)
+              for (var time = 0; time < i * 7 % (mostMeetings + 1); time++)
+                Interaction(
+                  id: 'i$i-$time',
+                  moment: LocalMoment.fromLocal(
+                    DateTime(2026, 5, 1 + time),
+                    Duration.zero,
+                  ),
+                  type: InteractionType.inPerson,
+                  participantIds: {'p$i'},
+                ),
+          ],
+          people: people,
+          plans: const [],
+        ),
+        const [],
+        today: today,
+      ),
+    );
+    // The layout settles by small pushes, so a gap can end a hair short;
+    // under half a pixel nobody sees it.
+    const hair = 0.5;
+    final spots = layout.spots.values.toList();
+    expect({
+      for (final spot in spots) spot.radius,
+    }, hasLength(mostMeetings + 1));
+    for (var i = 0; i < count; i++) {
+      for (var j = i + 1; j < count; j++) {
+        expect(
+          spots[i].distanceTo(spots[j]) * MapCamera.minZoom,
+          greaterThanOrEqualTo(
+            (spots[i].radius + spots[j].radius) * MapCamera.minDotZoom - hair,
+          ),
+          reason: '${spots[i]} and ${spots[j]} overlap',
+        );
+      }
+    }
   });
 
   test('dragging right moves the map right', () {

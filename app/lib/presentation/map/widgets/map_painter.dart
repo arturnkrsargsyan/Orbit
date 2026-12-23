@@ -38,10 +38,6 @@ class MapPainter extends CustomPainter {
   /// readable; all ten would look like a target.
   static const List<int> orbitClosenesses = [10, 7, 4, 1];
 
-  /// Initials show once a dot is at least this big on screen; smaller,
-  /// two letters can't be read.
-  static const double initialsMinRadius = 9;
-
   /// A thread, not a stroke: who knows whom at a glance, behind everyone.
   static const double _lineWidth = 0.7;
 
@@ -99,8 +95,11 @@ class MapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final zoom = camera.zoom;
+    final dotZoom = camera.dotZoom;
     // Anything this far out of view may still reach into it.
-    final visible = camera.visibleWorld.inflate(MapLayout.maxDotRadius);
+    final visible = camera.visibleWorld.inflate(
+      MapLayout.maxDotRadius * dotZoom / zoom,
+    );
 
     stars.paint(
       canvas,
@@ -134,7 +133,7 @@ class MapPainter extends CustomPainter {
       final spot = spotOf(person.id);
       if (!visible.contains(Offset(spot.x, spot.y))) continue;
       final centre = camera.toScreen(Offset(spot.x, spot.y));
-      final radius = spot.radius * zoom;
+      final radius = spot.radius * dotZoom;
       final isLit = _stands(person.id, lit);
       final dot = style.dotOf(person);
       canvas.drawCircle(
@@ -142,8 +141,8 @@ class MapPainter extends CustomPainter {
         radius,
         Paint()..color = isLit ? dot : dot.withValues(alpha: dot.a * _dimmed),
       );
-      // Stepped back, a dot is only a dot: its initials would be noise.
-      if (isLit && radius >= initialsMinRadius) {
+      // Stepped back, a dot is only a dot: a face or initials would be noise.
+      if (isLit) {
         if (photos[person.id] case final photo?) {
           _paintPhoto(
             canvas,
@@ -151,7 +150,7 @@ class MapPainter extends CustomPainter {
             Rect.fromCircle(center: centre, radius: radius * (1 - _photoRing)),
           );
         } else {
-          _paintScaled(canvas, texts.initials[person.id]!, centre, zoom);
+          _paintScaled(canvas, texts.initials[person.id]!, centre, dotZoom);
         }
       }
       if (person.id == selection.personId) {
@@ -190,17 +189,24 @@ class MapPainter extends CustomPainter {
       ..restore();
   }
 
-  /// First names under the dots that stand out. Placed for everyone and
-  /// not only for those in view, so panning never makes a name come or go.
+  /// First names under the dots that stand out and need one. Placed for
+  /// everyone and not only for those in view, so panning never makes a name come or go.
   void _paintNames(
     Canvas canvas,
     Size size,
     Set<String>? lit,
     Iterable<Rect> pills,
   ) {
+    // Connections or a filter: whoever still stands out was asked for.
+    final isNarrowed = lit != null || matching != null;
     final candidates = [
       for (final person in map.people)
-        if (_stands(person.id, lit))
+        if (_stands(person.id, lit) &&
+            MapPersonNames.isNeeded(
+              zoom: camera.zoom,
+              hasPhoto: photos[person.id] != null,
+              isSingledOut: isNarrowed || person.id == selection.personId,
+            ))
           PersonNameCandidate(
             id: person.id,
             closeness: person.closeness,
@@ -223,7 +229,7 @@ class MapPainter extends CustomPainter {
     final text = texts.names[personId]!;
     final under =
         camera.toScreen(Offset(spot.x, spot.y)) +
-        Offset(-text.width / 2, spot.radius * camera.zoom + _nameGap);
+        Offset(-text.width / 2, spot.radius * camera.dotZoom + _nameGap);
     return under & text.size;
   }
 
@@ -299,11 +305,9 @@ class MapPainter extends CustomPainter {
 
   void _paintYou(Canvas canvas) {
     final centre = camera.toScreen(Offset.zero);
-    final radius = MapLayout.youRadius * camera.zoom;
+    final radius = MapLayout.youRadius * camera.dotZoom;
     canvas.drawCircle(centre, radius, Paint()..color = style.you);
-    if (radius >= initialsMinRadius) {
-      _paintScaled(canvas, texts.you, centre, camera.zoom);
-    }
+    _paintScaled(canvas, texts.you, centre, camera.dotZoom);
   }
 
   /// Group id → its pill, never overlapping: see [MapGroupNames].
