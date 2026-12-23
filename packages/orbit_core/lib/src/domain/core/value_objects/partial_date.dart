@@ -5,7 +5,7 @@ import 'package:orbit_core/src/domain/core/result.dart';
 import 'package:orbit_core/src/domain/core/value_objects/local_date.dart';
 
 /// A date where any part may be unknown: "14 March", "June 2019", "2019".
-/// Used for birthdays and the date you met (vault: D027, D030).
+/// Used for birthdays and the date you met (vault: D030, D061).
 ///
 /// Rules: a day needs a month; a day must exist in its month (29 February
 /// only without a year or in a leap year).
@@ -51,7 +51,6 @@ final class PartialDate {
   final int? year;
 
   bool get isEmpty => day == null && month == null && year == null;
-  bool get hasDayAndMonth => day != null && month != null;
 
   /// Full years on [today]. Needs the year; without day and month it counts
   /// calendar years only.

@@ -25,7 +25,7 @@ class People extends Table with SyncMetadata {
 
   TextColumn get notes => text().nullable()();
 
-  // Birthday: day + month together, year optional (vault: D027).
+  // Birthday: each part optional, a day needs a month (vault: D061).
   IntColumn get birthDay =>
       integer().nullable().check(birthDay.isBetweenValues(1, 31))();
   IntColumn get birthMonth =>
@@ -49,8 +49,7 @@ class People extends Table with SyncMetadata {
 
   @override
   List<String> get customConstraints => const [
-    'CHECK ((birth_day IS NULL) = (birth_month IS NULL))',
-    'CHECK (birth_year IS NULL OR birth_day IS NOT NULL)',
+    'CHECK (birth_day IS NULL OR birth_month IS NOT NULL)',
     'CHECK (met_day IS NULL OR met_month IS NOT NULL)',
   ];
 }

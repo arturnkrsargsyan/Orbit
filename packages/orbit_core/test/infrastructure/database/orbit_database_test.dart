@@ -41,40 +41,55 @@ void main() {
       await expectLater(insertPerson(db, name: '   '), rejected);
     });
 
-    test('birthday needs day and month together; year is optional', () async {
-      await insertPerson(
-        db,
-        extraColumns: ', birth_day, birth_month',
-        extraValues: ', 14, 3',
-      );
-      await expectLater(
-        insertPerson(
+    test(
+      'birthday: a month or a year alone is fine, a day needs a month',
+      () async {
+        await insertPerson(
           db,
-          id: 'p2',
-          extraColumns: ', birth_day',
-          extraValues: ', 14',
-        ),
-        rejected,
-      );
-      await expectLater(
-        insertPerson(
+          extraColumns: ', birth_day, birth_month',
+          extraValues: ', 14, 3',
+        );
+        await insertPerson(
           db,
-          id: 'p3',
+          id: 'month',
+          extraColumns: ', birth_month',
+          extraValues: ', 3',
+        );
+        await insertPerson(
+          db,
+          id: 'year',
           extraColumns: ', birth_year',
           extraValues: ', 1990',
-        ),
-        rejected,
-      );
-      await expectLater(
-        insertPerson(
-          db,
-          id: 'p4',
-          extraColumns: ', birth_day, birth_month',
-          extraValues: ', 32, 1',
-        ),
-        rejected,
-      );
-    });
+        );
+        await expectLater(
+          insertPerson(
+            db,
+            id: 'p2',
+            extraColumns: ', birth_day',
+            extraValues: ', 14',
+          ),
+          rejected,
+        );
+        await expectLater(
+          insertPerson(
+            db,
+            id: 'p3',
+            extraColumns: ', birth_day, birth_year',
+            extraValues: ', 14, 1990',
+          ),
+          rejected,
+        );
+        await expectLater(
+          insertPerson(
+            db,
+            id: 'p4',
+            extraColumns: ', birth_day, birth_month',
+            extraValues: ', 32, 1',
+          ),
+          rejected,
+        );
+      },
+    );
 
     test('date met: year alone is fine, a day needs a month', () async {
       await insertPerson(db, extraColumns: ', met_year', extraValues: ', 2019');

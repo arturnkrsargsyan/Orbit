@@ -62,8 +62,9 @@ class OrbitDatabase extends _$OrbitDatabase {
   /// v4 (vault: D050 Both-ways connections): tags have `mutual`.
   /// v5 (vault: D058, D059): tags may be of kind `appearance`, and people
   /// have a photo.
+  /// v6 (vault: D061): a birthday may be just a month or just a year.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +95,9 @@ class OrbitDatabase extends _$OrbitDatabase {
           await customStatement(statement);
         }
       },
+      // A looser check on the birthday, so `people` is rebuilt like `tags`
+      // in v2. The old rule was stricter: every saved birthday still fits.
+      from5To6: (m, schema) => m.alterTable(TableMigration(schema.people)),
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

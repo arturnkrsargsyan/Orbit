@@ -6,8 +6,8 @@ import 'package:orbit/presentation/core/theme/theme.dart';
 import 'package:orbit/presentation/core/utils/date_labels.dart';
 
 /// A date where every part is optional: Day ▾, Month ▾ and a typed Year in
-/// one row. You often know a birthday without the year, or only the year
-/// you met (D027, D030).
+/// one row. You often know only the month of a birthday, or only the year
+/// you met (D030, D061).
 ///
 /// Stateful for the year's text field and focus: a problem is shown once
 /// the user leaves the year, not while "19…" is still being typed.

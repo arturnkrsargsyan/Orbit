@@ -38,15 +38,10 @@ void main() {
     expect(created.tags, hasLength(2));
   });
 
-  test('rejects a blank name, a month-only birthday and a mood tag', () async {
+  test('rejects a blank name and a mood tag', () async {
     final tired = await h.tag(TagKind.mood, 'tired');
     final cases = [
       PersonInput(name: ' ', closeness: Score(5)),
-      PersonInput(
-        name: 'Anna',
-        closeness: Score(5),
-        birthday: PartialDate(month: 3),
-      ),
       PersonInput(name: 'Anna', closeness: Score(5), tagIds: {tired.id}),
     ];
     for (final input in cases) {
@@ -56,6 +51,20 @@ void main() {
       );
     }
     expect(await h.people.watchAll().firstValue(), isEmpty);
+  });
+
+  test('keeps whatever is known of a birthday', () async {
+    final known = [
+      PartialDate(month: 3),
+      PartialDate(year: 1990),
+      PartialDate(month: 3, year: 1990),
+    ];
+    for (final birthday in known) {
+      final person = (await h.people.create(
+        PersonInput(name: 'Anna', closeness: Score(5), birthday: birthday),
+      )).orThrow();
+      expect(person.birthday, birthday);
+    }
   });
 
   test('update replaces tags; a re-added tag reuses its link row', () async {

@@ -191,10 +191,6 @@ class PersonRepositoryImpl implements IPersonRepository {
   Future<String> _validate(PersonInput input) async {
     final name = cleanText(input.name);
     if (name == null) invalid('A person needs a name');
-    final birthday = input.birthday;
-    if (!birthday.isEmpty && !birthday.hasDayAndMonth) {
-      invalid('A birthday needs a day and a month');
-    }
     await _db.requireTags(input.tagIds, PersonInput.allowedTagKinds);
     return name;
   }

@@ -13,9 +13,8 @@ import 'package:orbit_core/src/testing/fake_clock.dart';
 import 'package:orbit_core/src/testing/fake_tag_repository.dart';
 import 'package:orbit_core/src/testing/fake_watch.dart';
 
-/// An in-memory [IPersonRepository] with the real one's checks (a name,
-/// a goal of at least a day, a birthday with day and month). Tag IDs are
-/// resolved through [tags].
+/// An in-memory [IPersonRepository] with the real one's check (a name).
+/// Tag IDs are resolved through [tags].
 class FakePersonRepository implements IPersonRepository {
   FakePersonRepository({
     FakeTagRepository? tags,
@@ -145,9 +144,6 @@ class FakePersonRepository implements IPersonRepository {
   Failure? _validate(PersonInput input) {
     if (input.name.trim().isEmpty) {
       return const ValidationFailure('A person needs a name');
-    }
-    if (!input.birthday.isEmpty && !input.birthday.hasDayAndMonth) {
-      return const ValidationFailure('A birthday needs a day and a month');
     }
     return null;
   }

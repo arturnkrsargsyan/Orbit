@@ -29,6 +29,7 @@ void main() {
     3: '7f24dff053a74e7fd2e044e73cd98d28559891bdd8110f7176af10d1b8a828c1',
     4: '6289703a70621ec90a26b5ef7a3e89b7132947c4e819c7d7b2f1a67f455ee904',
     5: 'c7b9b3937c290d3ac728d9610feadbe2053b12c3d5507fcd63fbec72dc7bacd3',
+    6: '807336ab14d087f8714437a2472db0d0ccd7109276a4f3602cf4ae3cff694710',
   };
 
   for (final MapEntry(key: version, value: fingerprint)
@@ -182,5 +183,69 @@ void main() {
       "UPDATE person_photos SET photo = NULL, hlc = '0002'",
     );
     expect((await db.select(db.personPhotos).getSingle()).changeSeq, 7);
+  });
+
+  test('v5 to v6 keeps people and everything pointing at them, and takes a '
+      'birthday of just a month or a year', () async {
+    final schema = await verifier.schemaAt(5);
+    final raw = schema.rawDatabase;
+    final db = OrbitDatabase(schema.newConnection());
+    addTearDown(db.close);
+    for (final statement in ChangeTracking.createStatements([db.people])) {
+      raw.execute(statement);
+    }
+    const stampColumns = 'created_at, updated_at, hlc, device_id';
+    const stamp = "1, 1, '0001', 'phone'";
+    raw
+      ..execute(
+        'INSERT INTO people ($stampColumns, id, name, closeness, birth_day, '
+        "birth_month, birth_year, met_year, notes) VALUES ($stamp, 'p1', "
+        "'Anna', 7, 14, 3, 1990, 2019, 'Likes tea')",
+      )
+      ..execute(
+        'INSERT INTO people ($stampColumns, id, name, closeness) '
+        "VALUES ($stamp, 'p2', 'Ben', 4)",
+      )
+      ..execute(
+        'INSERT INTO tags ($stampColumns, id, label, kind) '
+        "VALUES ($stamp, 't1', 'friend', 'role')",
+      )
+      ..execute(
+        'INSERT INTO person_tags ($stampColumns, person_id, tag_id) '
+        "VALUES ($stamp, 'p1', 't1')",
+      )
+      ..execute(
+        'INSERT INTO person_photos ($stampColumns, person_id, photo) '
+        "VALUES ($stamp, 'p1', 'AAAA')",
+      );
+
+    await verifier.migrateAndValidate(db, db.schemaVersion);
+
+    final people = {for (final p in await db.select(db.people).get()) p.id: p};
+    final anna = people['p1']!;
+    expect((anna.name, anna.closeness, anna.notes), ('Anna', 7, 'Likes tea'));
+    expect((anna.birthDay, anna.birthMonth, anna.birthYear), (14, 3, 1990));
+    expect(anna.metYear, 2019);
+    expect(anna.changeSeq, 1, reason: 'the row keeps its place in sync');
+    expect(people['p2']!.changeSeq, 2);
+    expect(await db.select(db.personTags).get(), hasLength(1));
+    expect(await db.select(db.personPhotos).get(), hasLength(1));
+    expect(
+      await db.customSelect('PRAGMA foreign_key_check').get(),
+      isEmpty,
+      reason: 'links still find their person in the rebuilt table',
+    );
+
+    await db.customStatement(
+      "UPDATE people SET birth_month = 5, hlc = '0002' WHERE id = 'p2'",
+    );
+    await db.customStatement(
+      'INSERT INTO people ($stampColumns, id, name, closeness, birth_year) '
+      "VALUES ($stamp, 'p3', 'Cara', 5, 1988)",
+    );
+    final after = {
+      for (final p in await db.select(db.people).get()) p.id: p.changeSeq,
+    };
+    expect(after, {'p1': 1, 'p2': 3, 'p3': 4}, reason: 'triggers are back');
   });
 }

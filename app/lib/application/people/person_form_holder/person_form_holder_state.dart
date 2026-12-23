@@ -22,17 +22,15 @@ abstract class DateDraft with _$DateDraft {
 
   int? get year => int.tryParse(yearText);
 
-  /// What's wrong, in plain words, or null when the date is fine. A
-  /// birthday needs a day and a month (D027); a date met can be just a year.
-  String? error({required bool needsDayAndMonth}) {
+  /// What's wrong, in plain words, or null when the date is fine. Any part
+  /// may be left out, but a day alone says nothing without its month (D030,
+  /// D061).
+  String? get error {
     if (isEmpty) return null;
     if (yearText.isNotEmpty && (yearText.length != 4 || year == null)) {
       return 'Use a 4-digit year';
     }
     if (day != null && month == null) return 'Pick a month too';
-    if (needsDayAndMonth && (day == null || month == null)) {
-      return 'Pick the day and month too';
-    }
     return PartialDate.validate(
       day: day,
       month: month,
@@ -71,9 +69,9 @@ abstract class PersonFormHolderState with _$PersonFormHolderState {
 
   bool get isEditing => editingId != null;
 
-  String? get birthdayError => birthday.error(needsDayAndMonth: true);
+  String? get birthdayError => birthday.error;
 
-  String? get metDateError => metDate.error(needsDayAndMonth: false);
+  String? get metDateError => metDate.error;
 
   /// Two Annas are allowed; this only points it out (Stage 04 answers).
   bool get hasSameNameAsSomeone =>

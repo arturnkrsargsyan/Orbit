@@ -24,8 +24,10 @@ abstract final class PersonLabels {
   };
 
   /// "14 March · turns 31 in 3 days", "14 March · 30 years old", or just
-  /// "14 March" without a year.
+  /// "14 March" without a year. For a birthday without its day, see
+  /// [_birthdayWithoutDay].
   static String birthday(PartialDate birthday, LocalDate today) {
+    if (birthday.day == null) return _birthdayWithoutDay(birthday, today);
     final date = DateLabels.partialDate(
       PartialDate(day: birthday.day, month: birthday.month),
     );
@@ -35,8 +37,29 @@ abstract final class PersonLabels {
     if (soon != null && soon > 0) {
       return '$date · turns ${age + 1} ${soon == 1 ? 'tomorrow' : 'in $soon days'}';
     }
-    return '$date · ${age == 1 ? '1 year' : '$age years'} old';
+    return '$date · ${_yearsOld(age)}';
   }
+
+  /// "March", "1990 · turns 36 this year", "March 1990 · 36 years old".
+  ///
+  /// Within the year (or the month) of the birthday you can't tell whether
+  /// it has been already, so it says what they turn instead of guessing an
+  /// age that may be one off.
+  static String _birthdayWithoutDay(PartialDate birthday, LocalDate today) {
+    final date = DateLabels.partialDate(birthday);
+    final PartialDate(:month, :year) = birthday;
+    if (year == null) return date;
+    if (month == null || month == today.month) {
+      final turning = today.year - year;
+      final period = month == null ? 'year' : 'month';
+      return turning > 0 ? '$date · turns $turning this $period' : date;
+    }
+    final age = birthday.yearsOn(today);
+    return age == null ? date : '$date · ${_yearsOld(age)}';
+  }
+
+  static String _yearsOld(int age) =>
+      '${age == 1 ? '1 year' : '$age years'} old';
 
   /// "June 2019 · known for 6 years"; without a year only the date.
   static String metDate(PartialDate met, LocalDate today) {

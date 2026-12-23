@@ -69,9 +69,11 @@ void main() {
     await cubit.startNew();
     cubit
       ..setName('Ben')
-      ..setBirthday(const DateDraft(yearText: '1990'));
-    expect(cubit.state.birthdayError, 'Pick the day and month too');
+      ..setBirthday(const DateDraft(day: 14));
+    expect(cubit.state.birthdayError, 'Pick a month too');
     expect(cubit.state.canSave, isFalse);
+    cubit.setBirthday(const DateDraft(day: 14, yearText: '1990'));
+    expect(cubit.state.birthdayError, 'Pick a month too');
 
     cubit.setBirthday(const DateDraft(day: 31, month: 4));
     expect(cubit.state.birthdayError, 'That day doesn’t exist in this month');
@@ -86,6 +88,25 @@ void main() {
     cubit.setMetDate(const DateDraft(yearText: '2019'));
     expect(cubit.state.metDateError, isNull);
     expect(cubit.state.toInput()!.metDate, PartialDate(year: 2019));
+  });
+
+  test('a birthday can be saved with only the parts you know', () async {
+    await cubit.startNew();
+    cubit.setName('Ben');
+    final known = {
+      const DateDraft(month: 3): PartialDate(month: 3),
+      const DateDraft(yearText: '1990'): PartialDate(year: 1990),
+      const DateDraft(month: 3, yearText: '1990'): PartialDate(
+        month: 3,
+        year: 1990,
+      ),
+      const DateDraft(day: 14, month: 3): PartialDate(day: 14, month: 3),
+    };
+    for (final MapEntry(key: draft, value: date) in known.entries) {
+      cubit.setBirthday(draft);
+      expect(cubit.state.birthdayError, isNull);
+      expect(cubit.state.toInput()!.birthday, date);
+    }
   });
 
   test('desired closeness is optional and can be cleared', () async {

@@ -194,6 +194,42 @@ void main() {
     expect(data.people.people.first.name, 'Ani P.');
   });
 
+  testWidgets('a birthday can be just a year', (tester) async {
+    final data = seeded();
+    await pumpOrbitApp(
+      tester,
+      clock: clock(),
+      tags: data.tags,
+      people: data.people,
+      size: const Size(320, 640),
+    );
+    await openPeople(tester);
+    await tester.tap(find.text('Add person'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sam');
+
+    final list = find.byType(ListView).last;
+    await tester.dragUntilVisible(
+      find.text('More'),
+      list,
+      const Offset(0, -100),
+    );
+    await tester.ensureVisible(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+
+    final year = find.widgetWithText(TextField, 'Year').first;
+    await tester.dragUntilVisible(year, list, const Offset(0, -200));
+    await tester.ensureVisible(year);
+    await tester.enterText(year, '1990');
+    await tester.pumpAndSettle();
+    expect(find.text('1990 · turns 36 this year'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+    expect(data.people.people.last.birthday, PartialDate(year: 1990));
+  });
+
   testWidgets('More stays open while a date in it needs fixing', (
     tester,
   ) async {

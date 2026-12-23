@@ -2468,11 +2468,422 @@ i1.GeneratedColumn<String> _column_58(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL CHECK (kind IN (\'mood\', \'interaction\', \'mistake\', \'role\', \'trait\', \'habit\', \'feeling\', \'relation\', \'group\', \'appearance\'))',
     );
+
+final class Schema6 extends i0.VersionedSchema {
+  Schema6({required super.database}) : super(version: 6);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    people,
+    personPhotos,
+    tags,
+    personTags,
+    interactions,
+    interactionParticipants,
+    interactionTags,
+    moodEntries,
+    moodTags,
+    relations,
+    plans,
+    planPeople,
+    settings,
+    changeCounter,
+    syncPeers,
+    peopleName,
+    tagsKindLabel,
+    personTagsTag,
+    interactionsOccurredAt,
+    interactionParticipantsPerson,
+    interactionTagsTag,
+    moodEntriesOccurredAt,
+    moodEntriesInteraction,
+    moodTagsTag,
+    relationsFrom,
+    relationsTo,
+    planPeoplePerson,
+  ];
+  late final Shape0 people = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'people',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY (id)',
+        'CHECK (birth_day IS NULL OR birth_month IS NOT NULL)',
+        'CHECK (met_day IS NULL OR met_month IS NOT NULL)',
+      ],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 personPhotos = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'person_photos',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (person_id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_21,
+        _column_57,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape15 tags = Shape15(
+    source: i0.VersionedTable(
+      entityName: 'tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_19,
+        _column_58,
+        _column_55,
+        _column_56,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 personTags = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'person_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (person_id, tag_id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_21,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 interactions = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'interactions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 interactionParticipants = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'interaction_participants',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (interaction_id, person_id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_29,
+        _column_21,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 interactionTags = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'interaction_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (interaction_id, tag_id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_29,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 moodEntries = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'mood_entries',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_23,
+        _column_24,
+        _column_30,
+        _column_31,
+        _column_32,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 moodTags = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'mood_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (mood_entry_id, tag_id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_33,
+        _column_22,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 relations = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'relations',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY (id)',
+        'CHECK (from_person_id <> to_person_id)',
+      ],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_31,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 plans = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'plans',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY (id)',
+        'CHECK (when_month IS NULL OR when_year IS NOT NULL)',
+        'CHECK (when_day IS NULL OR when_month IS NOT NULL)',
+        'CHECK ((status = \'open\') = (ended_at IS NULL))',
+      ],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_37,
+        _column_31,
+        _column_38,
+        _column_39,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_32,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape10 planPeople = Shape10(
+    source: i0.VersionedTable(
+      entityName: 'plan_people',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (plan_id, person_id)'],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_43,
+        _column_21,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape11 settings = Shape11(
+    source: i0.VersionedTable(
+      entityName: 'settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY ("key")'],
+      columns: [_column_44, _column_45],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 changeCounter = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'change_counter',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (id)'],
+      columns: [_column_46, _column_47],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape13 syncPeers = Shape13(
+    source: i0.VersionedTable(
+      entityName: 'sync_peers',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY (device_id)'],
+      columns: [
+        _column_3,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_51,
+        _column_52,
+        _column_53,
+        _column_54,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index peopleName = i1.Index(
+    'people_name',
+    'CREATE INDEX people_name ON people (name)',
+  );
+  final i1.Index tagsKindLabel = i1.Index(
+    'tags_kind_label',
+    'CREATE INDEX tags_kind_label ON tags (kind, label)',
+  );
+  final i1.Index personTagsTag = i1.Index(
+    'person_tags_tag',
+    'CREATE INDEX person_tags_tag ON person_tags (tag_id)',
+  );
+  final i1.Index interactionsOccurredAt = i1.Index(
+    'interactions_occurred_at',
+    'CREATE INDEX interactions_occurred_at ON interactions (occurred_at)',
+  );
+  final i1.Index interactionParticipantsPerson = i1.Index(
+    'interaction_participants_person',
+    'CREATE INDEX interaction_participants_person ON interaction_participants (person_id)',
+  );
+  final i1.Index interactionTagsTag = i1.Index(
+    'interaction_tags_tag',
+    'CREATE INDEX interaction_tags_tag ON interaction_tags (tag_id)',
+  );
+  final i1.Index moodEntriesOccurredAt = i1.Index(
+    'mood_entries_occurred_at',
+    'CREATE INDEX mood_entries_occurred_at ON mood_entries (occurred_at)',
+  );
+  final i1.Index moodEntriesInteraction = i1.Index(
+    'mood_entries_interaction',
+    'CREATE INDEX mood_entries_interaction ON mood_entries (interaction_id)',
+  );
+  final i1.Index moodTagsTag = i1.Index(
+    'mood_tags_tag',
+    'CREATE INDEX mood_tags_tag ON mood_tags (tag_id)',
+  );
+  final i1.Index relationsFrom = i1.Index(
+    'relations_from',
+    'CREATE INDEX relations_from ON relations (from_person_id)',
+  );
+  final i1.Index relationsTo = i1.Index(
+    'relations_to',
+    'CREATE INDEX relations_to ON relations (to_person_id)',
+  );
+  final i1.Index planPeoplePerson = i1.Index(
+    'plan_people_person',
+    'CREATE INDEX plan_people_person ON plan_people (person_id)',
+  );
+}
+
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -2496,6 +2907,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from4To5(migrator, schema);
         return 5;
+      case 5:
+        final schema = Schema6(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from5To6(migrator, schema);
+        return 6;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -2507,11 +2923,13 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
   required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
   required Future<void> Function(i1.Migrator m, Schema5 schema) from4To5,
+  required Future<void> Function(i1.Migrator m, Schema6 schema) from5To6,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
     from2To3: from2To3,
     from3To4: from3To4,
     from4To5: from4To5,
+    from5To6: from5To6,
   ),
 );
